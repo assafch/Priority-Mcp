@@ -213,13 +213,39 @@ export function toMcpError(err: unknown): McpError {
   return new McpError(ErrorCode.InternalError, String(err));
 }
 
+/** Recursively extract Priority's `InterfaceErrors` messages (form-level or subform-level). */
+function extractInterfaceErrors(node: unknown, out: string[], depth = 0): void {
+  if (depth > 8 || node === null || typeof node !== 'object') return;
+  if (Array.isArray(node)) {
+    for (const item of node) extractInterfaceErrors(item, out, depth + 1);
+    return;
+  }
+  const obj = node as Record<string, unknown>;
+  for (const [key, val] of Object.entries(obj)) {
+    if (key.toLowerCase() === 'interfaceerrors') {
+      const items = Array.isArray(val) ? val : [val];
+      for (const item of items) {
+        if (typeof item === 'string' && item.trim()) {
+          out.push(item.trim());
+        } else if (item && typeof item === 'object') {
+          const rec = item as Record<string, unknown>;
+          const text = rec.text ?? rec.message ?? rec.Message;
+          if (typeof text === 'string' && text.trim()) out.push(text.trim());
+        }
+      }
+    } else if (val && typeof val === 'object') {
+      extractInterfaceErrors(val, out, depth + 1);
+    }
+  }
+}
+
 /**
  * Parse Priority's sometimes-cryptic error responses into a readable message.
  */
 export function parsePriorityErrorBody(body: unknown): { message: string; code?: string } {
   if (typeof body === 'object' && body !== null) {
     const obj = body as Record<string, unknown>;
-    // Priority wraps errors in odata.error or error
+    // Priority wraps OData errors in odata.error or error
     const odataErr = (obj['odata.error'] ?? obj.error) as Record<string, unknown> | undefined;
     if (odataErr) {
       const msg =
@@ -231,7 +257,17 @@ export function parsePriorityErrorBody(body: unknown): { message: string; code?:
         code: odataErr.code as string | undefined,
       };
     }
+    // Priority wraps form/subform business-rule rejections in FORM.InterfaceErrors.text
+    const interfaceErrors: string[] = [];
+    extractInterfaceErrors(obj, interfaceErrors);
+    if (interfaceErrors.length) {
+      return { message: [...new Set(interfaceErrors)].join('; ') };
+    }
     if (obj.message) return { message: String(obj.message) };
+    const serialized = JSON.stringify(obj);
+    if (serialized && serialized !== '{}') {
+      return { message: serialized.length > 500 ? `${serialized.slice(0, 500)}…` : serialized };
+    }
   }
   return { message: typeof body === 'string' ? body : 'Unknown error' };
 }
