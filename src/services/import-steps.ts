@@ -10,7 +10,6 @@ import {
   runActivation,
 } from '../lib/form-activation.js';
 import {
-  BONDED_WAREHOUSE,
   CANCELLED_DOC_STATUS,
   DRAFT_DOC_STATUS,
   FINAL_DOC_STATUS,
@@ -18,6 +17,7 @@ import {
   type ReleaseFact,
   VAT_DECLARATION_PART,
   computeOfficialSteps,
+  getBondedWarehouse,
   lineIsCosted,
   reconcileImportCosts,
 } from '../lib/impfile-official.js';
@@ -676,15 +676,16 @@ export async function createBondedReceipt(
       `לחשבונית ${ivnum} כבר יש יותר מקבלה אחת שאינה מבוטלת (${live.map((r) => `${String(r.DOCNO)} ${String(r.STATDES)}`).join(', ')}) — בודקים במסך.`,
     ]);
   }
+  const bondedWh = getBondedWarehouse(config.priorityBondedWarehouse);
   const current = live[0];
-  if (current && str(current.TOWARHSNAME) !== BONDED_WAREHOUSE) {
+  if (current && str(current.TOWARHSNAME) !== bondedWh) {
     return out.refused([
       `לחשבונית ${ivnum} כבר יש קבלה למחסן אחר: ${String(current.DOCNO)} (${String(current.TOWARHSNAME)}).`,
     ]);
   }
   if (current && str(current.STATDES) === FINAL_DOC_STATUS) {
     return out.alreadyDone(
-      `הקבלה ${String(current.DOCNO)} של החשבונית ${ivnum} כבר סופית במחסן ${BONDED_WAREHOUSE}.`,
+      `הקבלה ${String(current.DOCNO)} של החשבונית ${ivnum} כבר סופית במחסן ${bondedWh}.`,
       { docno: current.DOCNO, documentStatus: current.STATDES, invoice: ivnum },
     );
   }
@@ -712,7 +713,7 @@ export async function createBondedReceipt(
   const header: Row = {
     CURDATE: p.date,
     SUPNAME: facts.supplier,
-    TOWARHSNAME: BONDED_WAREHOUSE,
+    TOWARHSNAME: bondedWh,
     TOLOCNAME: '0',
     IVNUM: ivnum,
     CODE: currency,
@@ -770,7 +771,7 @@ export async function createBondedReceipt(
         const entered = enteredByOthers(appeared);
         if (
           nowLive.length > 1 ||
-          str(appeared.TOWARHSNAME) !== BONDED_WAREHOUSE ||
+          str(appeared.TOWARHSNAME) !== bondedWh ||
           str(appeared.STATDES) === FINAL_DOC_STATUS ||
           entered.length
         ) {
@@ -915,10 +916,10 @@ export async function createBondedReceipt(
         { receiptLines: afterLines },
       );
     }
-    // "A draft in BONDED" is stated only if the re-read shows exactly that.
-    if (str(after.STATDES) !== DRAFT_DOC_STATUS || str(after.TOWARHSNAME) !== BONDED_WAREHOUSE) {
+    // "A draft in the bonded warehouse" is stated only if the re-read shows exactly that.
+    if (str(after.STATDES) !== DRAFT_DOC_STATUS || str(after.TOWARHSNAME) !== bondedWh) {
       return stop(
-        `הכמויות בקבלה ${receipt} נכונות, אך היא במחסן "${String(after.TOWARHSNAME)}" ובסטטוס "${String(after.STATDES)}" — ולא טיוטה במחסן ${BONDED_WAREHOUSE}. בודקים במסך.`,
+        `הכמויות בקבלה ${receipt} נכונות, אך היא במחסן "${String(after.TOWARHSNAME)}" ובסטטוס "${String(after.STATDES)}" — ולא טיוטה במחסן ${bondedWh}. בודקים במסך.`,
         { receiptLines: afterLines, documentStatus: after.STATDES },
       );
     }
@@ -943,7 +944,7 @@ export async function createBondedReceipt(
       ledgerPath,
       { impfnum: p.impfnum, step, phase: 'done', docno: receipt },
       out.done(
-        `הקבלה ${receipt} בטיוטה במחסן ${BONDED_WAREHOUSE}: ${afterLines.length} שורות, כל כמות שווה לכמות החשבונית ${ivnum} (נקרא מחדש מפריוריטי).`,
+        `הקבלה ${receipt} בטיוטה במחסן ${bondedWh}: ${afterLines.length} שורות, כל כמות שווה לכמות החשבונית ${ivnum} (נקרא מחדש מפריוריטי).`,
         {
           docno: receipt,
           documentStatus: after.STATDES,
@@ -1583,6 +1584,18 @@ export async function createReleaseDraft(
   const badDate = futureDate(p.date, now());
   if (badDate) return out.refused([badDate]);
 
+  const bondedWh = getBondedWarehouse(config.priorityBondedWarehouse);
+  const toWarehouse = p.toWarehouse.trim();
+  const toLocation = p.toLocation.trim() || '0';
+  if (!toWarehouse) {
+    return out.refused(['חובה לציין מחסן יעד (toWarehouse) במפורש — אין ברירת מחדל.']);
+  }
+  if (toWarehouse.toLowerCase() === bondedWh.toLowerCase()) {
+    return out.refused([
+      `מחסן היעד אינו יכול להיות מחסן הערובה (${bondedWh}) — יש לציין את מחסן הקליטה הסופי.`,
+    ]);
+  }
+
   const loaded = await readFacts(client, p.impfnum);
   if ('error' in loaded) return out.refused([loaded.error]);
   const { facts, snapshot } = loaded;
@@ -1756,10 +1769,10 @@ export async function createReleaseDraft(
   const header: Row = {
     CURDATE: p.date,
     IMPFNUM: p.impfnum,
-    WARHSNAME: BONDED_WAREHOUSE,
+    WARHSNAME: bondedWh,
     LOCNAME: '0',
-    TOWARHSNAME: p.toWarehouse,
-    TOLOCNAME: p.toLocation,
+    TOWARHSNAME: toWarehouse,
+    TOLOCNAME: toLocation,
     DOCREF: p.declaration,
   };
   const post: PlannedWrite = {
@@ -1773,6 +1786,8 @@ export async function createReleaseDraft(
       current && continues ? planFor(continues, rows(current[RELEASE_LINES])).writes : [post],
       {
         ...(continues ? { continues } : {}),
+        toWarehouse,
+        toLocation,
         afterwards:
           'אחרי יצירת הכותרת: קריאת השורות שפריוריטי משך מתכולת התיק, השוואה ליתרה בערובה, וכתיבת הכמות בכל שורה. התעודה נשארת בטיוטה; לא נכתב סטטוס.',
         balanceInBond: [...balance].map(([part, qty]) => ({ part, qty })),
@@ -1965,8 +1980,8 @@ export async function createReleaseDraft(
       str(after.DOCREF) !== p.declaration
         ? `הצהרת יבוא ${String(after.DOCREF)} ולא ${p.declaration}`
         : null,
-      str(after.TOWARHSNAME) !== p.toWarehouse || str(after.TOLOCNAME) !== p.toLocation
-        ? `יעד ${String(after.TOWARHSNAME)}/${String(after.TOLOCNAME)} ולא ${p.toWarehouse}/${p.toLocation}`
+      str(after.TOWARHSNAME) !== toWarehouse || str(after.TOLOCNAME) !== toLocation
+        ? `יעד ${String(after.TOWARHSNAME)}/${String(after.TOLOCNAME)} ולא ${toWarehouse}/${toLocation}`
         : null,
     ].filter((x): x is string => x !== null);
     if (differs.length) {

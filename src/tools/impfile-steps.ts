@@ -235,8 +235,15 @@ ${COMMON}`,
         .max(200)
         .optional()
         .describe('Partial release: parts and quantities. Omit to release the whole balance.'),
-      toWarehouse: z.string().min(1).max(20).default('Main').describe('Receiving warehouse'),
-      toLocation: z.string().min(1).max(20).default('0').describe('Receiving location'),
+      toWarehouse: z
+        .string()
+        .trim()
+        .min(1)
+        .max(20)
+        .describe(
+          'REQUIRED receiving warehouse WARHSNAME (no default — must be explicitly chosen and confirmed with the owner; cannot be the bonded warehouse)',
+        ),
+      toLocation: z.string().trim().min(1).max(20).default('0').describe('Receiving location'),
       allowWithoutCostInvoice: z
         .boolean()
         .default(false)

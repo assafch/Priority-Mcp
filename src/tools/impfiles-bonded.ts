@@ -4,7 +4,7 @@ import { toMcpError } from '../client/errors.js';
 import { ODataBuilder } from '../client/odata-builder.js';
 import type { PriorityClient } from '../client/priority-client.js';
 import type { Config } from '../config.js';
-import { VAT_DECLARATION_PART } from '../lib/impfile-official.js';
+import { VAT_DECLARATION_PART, getBondedWarehouse } from '../lib/impfile-official.js';
 import { FINAL_DOC_STATUS } from '../lib/impfile-stage.js';
 import { goodsReadback } from '../lib/impfiles-logic.js';
 import { escapeODataString, sanitizeODataValue } from '../lib/sanitize.js';
@@ -12,7 +12,6 @@ import { textResult } from '../lib/write-guard.js';
 import { loadStage } from '../services/import-stage.js';
 
 type Row = Record<string, unknown>;
-const BONDED_WAREHOUSE = 'BONDED';
 
 /** Shared closed-gate result for the release / line-costs guidance tools. */
 function fileClosedWarning(
@@ -31,7 +30,7 @@ function fileClosedWarning(
  * live 2026-07-18: 'BONDED' is a type-D bonded warehouse (BONDED='Y'); location '0' is the bonded
  * holding location (excluded from inventory value) and 'RELEASED' is the costed/released location.
  */
-export function registerBondedTools(server: McpServer, client: PriorityClient, _config: Config) {
+export function registerBondedTools(server: McpServer, client: PriorityClient, config: Config) {
   const warehouseConfig = async (warehouse: string): Promise<Row[]> => {
     const qb = new ODataBuilder()
       .eq('WARHSNAME', sanitizeODataValue(warehouse))
@@ -92,16 +91,16 @@ warehouse can be TYPE='D' without being bonded (e.g. the main warehouse) — BON
     {
       warehouse: z
         .string()
-        .default(BONDED_WAREHOUSE)
-        .describe("Warehouse WARHSNAME (default 'BONDED')"),
+        .optional()
+        .describe('Warehouse WARHSNAME (defaults to PRIORITY_BONDED_WAREHOUSE or BONDED)'),
     },
     async (p) => {
       try {
-        const rows = await warehouseConfig(p.warehouse);
-        if (!rows.length)
-          return textResult({ warehouse: p.warehouse, found: false, isBonded: false });
+        const warehouse = p.warehouse?.trim() || getBondedWarehouse(config.priorityBondedWarehouse);
+        const rows = await warehouseConfig(warehouse);
+        if (!rows.length) return textResult({ warehouse, found: false, isBonded: false });
         return textResult({
-          warehouse: p.warehouse,
+          warehouse,
           found: true,
           // BONDED='Y' is the authoritative bonded flag; TYPE='D' alone does NOT mean bonded.
           isBonded: rows.some((r) => r.BONDED === 'Y'),
