@@ -97,11 +97,28 @@ describe('bonded_release_finalize', () => {
     const { approvalCode } = await run();
     const r = await run({ dryRun: false, approvalCode: approvalCode as string });
     expect(r.status, JSON.stringify(r)).toBe('done');
+    expect(r.stockMovement).toBe('moved_on_finalize');
     expect(world.writes).toEqual([
       { method: 'PATCH', path: "DOCUMENTS_J(DOCNO='BD1',TYPE='J')", body: { STATDES: 'סופית' } },
     ]);
     expect(r.stockAfter).toEqual({
       P1: { 'BONDED/0': 0, 'Main/0': 10 },
+      P2: { 'BONDED/0': 0, 'Main/0': 5 },
+    });
+  });
+
+  it('returns done when Priority already moved release stock on draft creation (delta 0, no duplication)', async () => {
+    const world = releaseWorld();
+    world.stock = { P1: { 'BONDED/0': 0, 'Main/0': 347 }, P2: { 'BONDED/0': 0, 'Main/0': 5 } };
+    world.frozenStock = true;
+    const { run } = setup(world);
+    const { approvalCode } = await run();
+    const r = await run({ dryRun: false, approvalCode: approvalCode as string });
+    expect(r.status, JSON.stringify(r)).toBe('done');
+    expect(r.documentStatus).toBe('סופית');
+    expect(r.stockMovement).toBe('booked_on_draft');
+    expect(r.stockAfter).toEqual({
+      P1: { 'BONDED/0': 0, 'Main/0': 347 },
       P2: { 'BONDED/0': 0, 'Main/0': 5 },
     });
   });

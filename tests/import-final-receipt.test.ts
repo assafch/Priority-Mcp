@@ -226,7 +226,22 @@ describe('bonded_receipt_finalize', () => {
     const { approvalCode } = await run();
     const r = await run({ dryRun: false, approvalCode: approvalCode as string });
     expect(r.status).toBe('unverified');
+    expect(r.documentStatus).toBe('סופית');
     expect(r.verification.reason).toContain('המלאי');
+  });
+
+  it('returns done when Priority already booked the receipt stock on draft creation (delta 0, bonded holds qty)', async () => {
+    const world = receiptWorld();
+    world.stock = { P1: { 'BONDED/0': 10, 'Main/0': 3 }, P2: { 'BONDED/0': 5 } };
+    world.frozenStock = true;
+    const { run } = setup(world);
+    const { approvalCode } = await run();
+    const r = await run({ dryRun: false, approvalCode: approvalCode as string });
+    expect(r.status).toBe('done');
+    expect(r.documentStatus).toBe('סופית');
+    expect(r.stockMovement).toBe('booked_on_draft');
+    expect(r.stockBefore).toEqual({ P1: { 'BONDED/0': 10 }, P2: { 'BONDED/0': 5 } });
+    expect(r.stockAfter).toEqual({ P1: { 'BONDED/0': 10 }, P2: { 'BONDED/0': 5 } });
   });
 
   it('a final receipt of another invoice is refused, not already-done', async () => {
