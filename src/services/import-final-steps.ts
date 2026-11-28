@@ -198,21 +198,47 @@ const stockView = (stock: Stock, places: string[]) =>
     ]),
   );
 
-/** Expected change per part and place vs what the stock shows; the mismatches. */
-function stockMismatches(
+/**
+ * Expected change per part and place vs what the stock shows.
+ *
+ * In Priority, both DOCUMENTS_P (bonded receipt) and DOCUMENTS_J (bonded release) can book their
+ * stock movement already when the DRAFT is created (verified live on pilot 2026-11-28: receipt
+ * stayed 400→400, release stayed 0→0 / 347→347). Finalizing then leaves stock unchanged (delta 0)
+ * instead of moving it a second time.
+ *
+ * Returns:
+ *   - `{ ok: true, mode: 'moved_on_finalize' }` when every entry moved by its expected delta;
+ *   - `{ ok: true, mode: 'booked_on_draft' }` when every entry stayed at delta 0 AND (for receipts,
+ *     where every delta is positive) the bonded warehouse already holds at least the line qty;
+ *   - `{ ok: false, mismatches }` otherwise (including 0→0 on a receipt where nothing is in bond,
+ *     or any unexpected/partial delta).
+ */
+function verifyStockChange(
   before: Stock,
   after: Stock,
   expected: Array<{ part: string; place: string; delta: number }>,
-): string[] {
+  allowDraftBooked: 'receipt' | 'release',
+):
+  | { ok: true; mode: 'moved_on_finalize' | 'booked_on_draft' }
+  | { ok: false; mismatches: string[] } {
   const problems: string[] = [];
+  let allUnchanged = expected.length > 0;
+  let receiptAlreadyPresent = true;
   for (const e of expected) {
     const was = before.get(e.part)?.get(e.place) ?? 0;
     const is = after.get(e.part)?.get(e.place) ?? 0;
-    if (Math.abs(is - was - e.delta) > 1e-6) {
-      problems.push(`${e.part} ב-${e.place}: השתנה ב-${is - was}, צפוי ${e.delta}`);
+    const diff = is - was;
+    if (Math.abs(diff) > 1e-6) allUnchanged = false;
+    if (e.delta > 0 && was + 1e-6 < e.delta) receiptAlreadyPresent = false;
+    if (Math.abs(diff - e.delta) > 1e-6) {
+      problems.push(`${e.part} ב-${e.place}: השתנה ב-${diff}, צפוי ${e.delta}`);
     }
   }
-  return problems;
+  if (problems.length === 0) return { ok: true, mode: 'moved_on_finalize' };
+  if (allUnchanged && (allowDraftBooked === 'release' || receiptAlreadyPresent)) {
+    return { ok: true, mode: 'booked_on_draft' };
+  }
+  return { ok: false, mismatches: problems };
 }
 
 const sumBy = (lines: Row[], field: string): Map<string, number> => {
@@ -526,25 +552,36 @@ async function finalizeDocument(
     } catch (err) {
       return unverified(
         `${d.what} סופית, אך לא ניתן היה לקרוא את המלאי אחרי השינוי (${describeError(err)}). בודקים מלאי במסך.`,
+        { documentStatus: status },
       );
     }
     const stock = {
       stockBefore: stockView(before, d.places),
       stockAfter: stockView(after, d.places),
     };
-    const mismatches = stockMismatches(before, after, fresh.expected);
-    if (mismatches.length) {
+    const verified = verifyStockChange(
+      before,
+      after,
+      fresh.expected,
+      d.step === 'receiptFinal' ? 'receipt' : 'release',
+    );
+    if (!verified.ok) {
       return unverified(
-        `${d.what} סופית (נקרא מחדש), אך המלאי לא השתנה כצפוי: ${mismatches.join('; ')}. לא שולחים שוב; בודקים במסך.`,
-        { ...stock, ...(d.note ? { note: d.note } : {}) },
+        `${d.what} סופית (נקרא מחדש), אך המלאי לא השתנה כצפוי: ${verified.mismatches.join('; ')}. לא שולחים שוב; בודקים במסך.`,
+        { documentStatus: status, ...stock, ...(d.note ? { note: d.note } : {}) },
       );
     }
+    const doneMsg =
+      verified.mode === 'booked_on_draft'
+        ? `${d.what} סופית, והמלאי שכבר נרשם בטיוטה נשאר ללא שינוי וללא כפילות (נקרא מחדש מפריוריטי).`
+        : `${d.what} סופית, והמלאי השתנה בדיוק בכמויות השורות (נקרא מחדש מפריוריטי).`;
     return recordAfter(
       c.ledgerPath,
       { ...record, phase: 'done' },
-      out.done(`${d.what} סופית, והמלאי השתנה בדיוק בכמויות השורות (נקרא מחדש מפריוריטי).`, {
+      out.done(doneMsg, {
         ...fresh.extra,
         documentStatus: status,
+        stockMovement: verified.mode,
         sent,
         ...stock,
         nextStep: d.next,
