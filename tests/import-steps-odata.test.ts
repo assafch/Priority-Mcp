@@ -169,16 +169,53 @@ describe('pinvoice_set_declaration', () => {
     expect(world.writes).toEqual([]);
   });
 
-  it('refuses a country it cannot check against the countries table', async () => {
-    const world = draftInvoiceWorld();
-    const r = await setup(world).call('pinvoice_set_declaration', {
+  it('writes country with a warning when COUNTRIES is not exposed to API, and refuses an unknown country when COUNTRIES is exposed', async () => {
+    const unexposed = draftInvoiceWorld();
+    const ok = await setup(unexposed).call('pinvoice_set_declaration', {
       ...DECL,
       country: 'Germany',
       dryRun: false,
     });
-    expect(r.status).toBe('refused');
-    expect(r.reasons.join(' ')).toMatch(/ארץ המוצא/);
-    expect(world.writes).toEqual([]);
+    expect(ok.status).toBe('done');
+    expect(unexposed.writes.filter((w) => w.path.startsWith('IMPFILEIV('))).toHaveLength(2);
+
+    const exposed = draftInvoiceWorld();
+    exposed.countries = [{ COUNTRYNAME: 'France' }];
+    const refused = await setup(exposed).call('pinvoice_set_declaration', {
+      ...DECL,
+      country: 'Germany',
+      dryRun: false,
+    });
+    expect(refused.status).toBe('refused');
+    expect(refused.reasons.join(' ')).toMatch(/ארץ המוצא/);
+    expect(exposed.writes).toEqual([]);
+  });
+
+  it('allows updating country of origin on a FINAL goods invoice while the file is open', async () => {
+    const world = draftInvoiceWorld();
+    world.pinvoices[0].IVNUM = 'GI1';
+    (world.file.IMPFILEINV_SUBFORM as Row[])[0].IVNUM = 'GI1';
+    for (const l of invoiceLines(world)) {
+      l.CUSTOMSNUM = 'D1';
+      l.CUSTOMSDATE = '2026-01-05T00:00:00Z';
+    }
+    const r = await setup(world).call('pinvoice_set_declaration', {
+      ...DECL,
+      invoiceNumber: 'GI1',
+      country: 'Argentina',
+      dryRun: false,
+    });
+    expect(r.status).toBe('done');
+    expect(world.writes.map((w) => [w.path, w.body])).toEqual([
+      [
+        "IMPFILEIV(IVNUM='GI1',DEBIT='D',TYPE='P')/IMPFILEIVS_SUBFORM(KLINE=1)",
+        { COUNTRYNAME: 'Argentina' },
+      ],
+      [
+        "IMPFILEIV(IVNUM='GI1',DEBIT='D',TYPE='P')/IMPFILEIVS_SUBFORM(KLINE=2)",
+        { COUNTRYNAME: 'Argentina' },
+      ],
+    ]);
   });
 
   it('writes a country that exists, on the file-view lines of the same products', async () => {

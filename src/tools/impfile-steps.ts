@@ -77,15 +77,18 @@ export function registerImpfileStepTools(
 
   server.tool(
     'pinvoice_set_declaration',
-    `שלב 2 — הצהרת יבוא בכל שורת סחורה. Writes the import declaration number and date
-(PINVOICEITEMS.CUSTOMSNUM / CUSTOMSDATE) on every PRODUCT line of a DRAFT goods invoice that is
-linked to the import file. The field locks once the invoice is final, so this must run before the
-invoice is closed. Skips the ${"מע'מ"} line and zero-quantity lines; writes only lines that differ.
-Refuses when: the file is closed; the invoice is final, not linked to this file, or not from the
-file's goods supplier; the file HEADER declaration is empty or different (set it first with
-impfile_update). country (optional) is written only if it can be checked against Priority's
-countries table; where that table is not exposed to the API the tool refuses the country and the
-declaration can be written without it.
+    `שלב 2 — הצהרת יבוא וארץ מוצא בכל שורת סחורה. Writes the import declaration number and date
+(PINVOICEITEMS.CUSTOMSNUM / CUSTOMSDATE) on every PRODUCT line of a DRAFT goods invoice linked
+to the import file, and optionally country of origin (IMPFILEIVS_SUBFORM.COUNTRYNAME).
+The declaration fields lock once the invoice is final; country of origin on IMPFILEIVS_SUBFORM
+can still be updated on a FINAL goods invoice while the import file itself is open (when every
+product line already carries the declaration). Skips the ${"מע'מ"} line and zero-quantity lines;
+writes only lines that differ.
+Refuses when: the file is closed; the invoice is not linked to this file or not from the file's
+goods supplier; the invoice is final and still needs declaration writes; the file HEADER
+declaration is empty or different (set it first with impfile_update). When COUNTRIES is exposed
+to the API, country is checked against it first; when COUNTRIES is not exposed (400/404), Priority
+validates COUNTRYNAME directly on write and the tool re-reads to verify.
 ${COMMON}`,
     {
       impfnum,

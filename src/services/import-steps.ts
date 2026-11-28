@@ -422,9 +422,11 @@ export async function setDeclaration(
     const res = await client.list<Row>('IMPFILEIV', qb.build(), { cache: false });
     return rows(res?.value?.[0]?.[VIEW_LINES]).filter(isProductLine);
   };
+  const warnings: string[] = [];
   if (p.country) {
-    // Country of origin is validated against Priority's own table; if that cannot be read the
-    // value is not written (it would be a guess).
+    // Validate against Priority's COUNTRIES table when exposed to the API. When the tenant has not
+    // enabled API access on COUNTRIES (400/404), proceed with a warning: Priority itself validates
+    // COUNTRYNAME on PATCH IMPFILEIVS_SUBFORM and rejects unknown names, and we re-read afterwards.
     try {
       const qb = new ODataBuilder()
         .filter(`COUNTRYNAME eq '${escapeODataString(p.country)}'`)
@@ -434,6 +436,19 @@ export async function setDeclaration(
       if (!res?.value?.length) {
         return out.refused([`ארץ המוצא "${p.country}" לא נמצאה בטבלת הארצות של פריוריטי.`]);
       }
+    } catch (err) {
+      const status = err instanceof PriorityError ? err.statusCode : undefined;
+      if (status === 400 || status === 404) {
+        warnings.push(
+          `טבלת הארצות (COUNTRIES) אינה פתוחה ל-API — פריוריטי עצמו יאמת את ארץ המוצא "${p.country}" בעת הכתיבה.`,
+        );
+      } else {
+        return out.refused([
+          `לא ניתן לאמת את ארץ המוצא "${p.country}" מול טבלת הארצות של פריוריטי (${describeError(err)}). לא כותבים ארץ מוצא בלי אימות: ממלאים אותה במסך, או מריצים בלי country.`,
+        ]);
+      }
+    }
+    try {
       const viewLines = await readViewLines();
       if (viewLines.length === 0) {
         return out.refused([
@@ -455,7 +470,7 @@ export async function setDeclaration(
       }
     } catch (err) {
       return out.refused([
-        `לא ניתן לאמת את ארץ המוצא "${p.country}" מול טבלת הארצות של פריוריטי (${describeError(err)}). לא כותבים ארץ מוצא בלי אימות: ממלאים אותה במסך, או מריצים בלי country.`,
+        `לא ניתן היה לקרוא את שורות החשבונית ${p.invoiceNumber} בתצוגת "חשבוניות לתיקי יבוא" (${describeError(err)}).`,
       ]);
     }
   }
@@ -466,9 +481,15 @@ export async function setDeclaration(
       { invoice: p.invoiceNumber },
     );
   }
-  const reasons = gate(step, facts, { invoiceNumber: p.invoiceNumber });
+  const countryOnly = plan.every((w) => 'COUNTRYNAME' in w.body);
+  const reasons = gate(step, facts, { invoiceNumber: p.invoiceNumber, countryOnly });
   if (reasons.length) return out.refused(reasons);
-  if (p.dryRun) return out.preview(plan, { invoice: p.invoiceNumber });
+  if (p.dryRun) {
+    return out.preview(plan, {
+      invoice: p.invoiceNumber,
+      ...(warnings.length ? { warnings } : {}),
+    });
+  }
   if (config.priorityReadOnly) return out.blocked();
 
   const begun = beginStep(

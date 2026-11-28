@@ -38,6 +38,8 @@ export interface GateInput {
   releaseDocno?: string;
   /** lineCosts: allow the repair path on a release that is already final */
   onFinalRelease?: boolean;
+  /** declaration: true when every planned write is only COUNTRYNAME on IMPFILEIVS_SUBFORM */
+  countryOnly?: boolean;
   /** releaseDraft: allow a partial release before any cost invoice is linked */
   allowWithoutCostInvoice?: boolean;
 }
@@ -70,7 +72,7 @@ function declarationGate(facts: FileFacts, input: GateInput): string[] {
   const invoice = facts.invoices.find((iv) => iv.ivnum === input.invoiceNumber);
   if (!invoice) {
     reasons.push(`החשבונית ${input.invoiceNumber} אינה מקושרת לתיק ${facts.impfnum}.`);
-  } else if (invoice.isFinal) {
+  } else if (invoice.isFinal && !input.countryOnly) {
     reasons.push(
       `החשבונית ${invoice.ivnum} אינה טיוטה — הצהרת היבוא בשורות ננעלת כשהחשבונית סופית.`,
     );
