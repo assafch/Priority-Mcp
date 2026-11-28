@@ -14,6 +14,39 @@ describe('parsePriorityErrorBody', () => {
   it('handles string body', () => {
     expect(parsePriorityErrorBody('raw error')).toEqual({ message: 'raw error' });
   });
+
+  it('parses Priority FORM.InterfaceErrors (single object, array, and nested subform)', () => {
+    expect(
+      parsePriorityErrorBody({
+        FORM: { InterfaceErrors: { text: 'הזמנת הרכש עדיין בטיוטה' } },
+      }),
+    ).toEqual({ message: 'הזמנת הרכש עדיין בטיוטה' });
+
+    expect(
+      parsePriorityErrorBody({
+        FORM: {
+          InterfaceErrors: [{ text: 'שגיאה ראשונה' }, { text: 'שגיאה שנייה' }],
+        },
+      }),
+    ).toEqual({ message: 'שגיאה ראשונה; שגיאה שנייה' });
+
+    expect(
+      parsePriorityErrorBody({
+        FORM: {
+          PINVOICEITEMS_SUBFORM: {
+            InterfaceErrors: { text: 'קוד מטבע לא קיים' },
+          },
+        },
+      }),
+    ).toEqual({ message: 'קוד מטבע לא קיים' });
+  });
+
+  it('falls back to serialized JSON for unrecognized non-empty error objects', () => {
+    expect(parsePriorityErrorBody({ detail: 'unexpected shape' })).toEqual({
+      message: '{"detail":"unexpected shape"}',
+    });
+    expect(parsePriorityErrorBody({})).toEqual({ message: 'Unknown error' });
+  });
 });
 
 describe('toMcpError', () => {

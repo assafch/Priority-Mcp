@@ -750,7 +750,12 @@ Links to the file via header IMPFNUM + OTYPE='P'; DEBIT='D'.
           "The invoice number printed on the supplier's invoice → BOOKNUM. Never the supplier's sales-order (SO) number, an order confirmation or our PO number.",
         ),
       invoiceDate: z.string().min(1).describe('IVDATE (YYYY-MM-DD)'),
-      currency: z.string().min(1).describe('CODE (foreign for goods; ILS for broker)'),
+      currency: z
+        .string()
+        .min(1)
+        .describe(
+          'CODE as defined in Priority (foreign e.g. EUR/USD/$ for goods; local currency e.g. ש"ח for domestic broker invoices)',
+        ),
       impfnum: z.string().min(1).describe('IMPFNUM to link'),
       po: z.string().optional().describe('goods: linked PO (ORDNAME)'),
       goodsLines: z
