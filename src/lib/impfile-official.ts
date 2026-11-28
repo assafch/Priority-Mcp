@@ -22,7 +22,19 @@
  * reported as done on missing data.
  */
 
-export const BONDED_WAREHOUSE = 'BONDED';
+export const DEFAULT_BONDED_WAREHOUSE = 'BONDED';
+
+/**
+ * Active bonded warehouse code (`WARHSNAME`), configurable per Priority tenant via
+ * `PRIORITY_BONDED_WAREHOUSE` (defaults to `'BONDED'` when unset).
+ */
+export function getBondedWarehouse(override?: string): string {
+  return (
+    override?.trim() || process.env.PRIORITY_BONDED_WAREHOUSE?.trim() || DEFAULT_BONDED_WAREHOUSE
+  );
+}
+
+export const BONDED_WAREHOUSE = DEFAULT_BONDED_WAREHOUSE;
 export const FINAL_DOC_STATUS = 'סופית';
 export const DRAFT_DOC_STATUS = 'טיוטא';
 export const CANCELLED_DOC_STATUS = 'מבוטלת';
@@ -333,11 +345,13 @@ export function computeOfficialSteps(facts: FileFacts): OfficialStage {
     detail: string[] = [],
   ) => steps.push({ n, key, title, sop, program, state, detail });
 
+  const bondedWh = getBondedWarehouse();
+
   // 1 — the file exists
   push(1, 'fileOpened', 'פתיחת תיק יבוא', 'תיקי יבוא, שלב א׳', 'תיקי יבוא (IMPFILES)', 'done', [
-    ...(facts.warehouse === BONDED_WAREHOUSE
+    ...(facts.warehouse === bondedWh
       ? []
-      : [`מחסן הערובה בתיק הוא "${facts.warehouse ?? ''}" ולא ${BONDED_WAREHOUSE}.`]),
+      : [`מחסן הערובה בתיק הוא "${facts.warehouse ?? ''}" ולא ${bondedWh}.`]),
   ]);
 
   // 2 — invoices linked, with import declaration and country of origin on each goods line
@@ -404,13 +418,13 @@ export function computeOfficialSteps(facts: FileFacts): OfficialStage {
       state = 'unknown';
       detail.push('לא ניתן היה לקרוא את קבלות הסחורה.');
     } else if (
-      facts.receipts.some((r) => r.status === FINAL_DOC_STATUS && r.warehouse === BONDED_WAREHOUSE)
+      facts.receipts.some((r) => r.status === FINAL_DOC_STATUS && r.warehouse === bondedWh)
     ) {
       state = 'done';
     } else {
       state = 'missing';
       const wrong = facts.receipts.filter(
-        (r) => r.status !== CANCELLED_DOC_STATUS && r.warehouse !== BONDED_WAREHOUSE,
+        (r) => r.status !== CANCELLED_DOC_STATUS && r.warehouse !== bondedWh,
       );
       if (wrong.length) {
         detail.push(
@@ -418,7 +432,7 @@ export function computeOfficialSteps(facts: FileFacts): OfficialStage {
         );
       }
       const drafts = facts.receipts.filter(
-        (r) => r.status === DRAFT_DOC_STATUS && r.warehouse === BONDED_WAREHOUSE,
+        (r) => r.status === DRAFT_DOC_STATUS && r.warehouse === bondedWh,
       );
       if (drafts.length) detail.push(`קבלה בטיוטה: ${drafts.map((r) => r.docno).join(', ')}.`);
       if (!wrong.length && !drafts.length) {
@@ -434,7 +448,7 @@ export function computeOfficialSteps(facts: FileFacts): OfficialStage {
     push(
       4,
       'bondedReceipt',
-      `קבלת הסחורה למחסן הערובה (${BONDED_WAREHOUSE})`,
+      `קבלת הסחורה למחסן הערובה (${bondedWh})`,
       'מחסן ערובה, שלב ב׳',
       'קבלות סחורה מספק (DOCUMENTS_P)',
       state,

@@ -69,7 +69,7 @@ function setup(world: World, config: Config = testConfig) {
   }, config);
   return { ...h, ledgerPath };
 }
-const RELEASE = { impfnum: 'IM1', date: '2026-01-20', declaration: 'D1' };
+const RELEASE = { impfnum: 'IM1', date: '2026-01-20', declaration: 'D1', toWarehouse: 'Main' };
 const RUN = { ...RELEASE, dryRun: false };
 const posts = (world: World) => world.writes.filter((w) => w.method === 'POST');
 const patches = (world: World) => world.writes.filter((w) => w.method === 'PATCH');
@@ -77,12 +77,63 @@ const LINE = (docno: string, kline: number) =>
   `DOCUMENTS_J(DOCNO='${docno}',TYPE='J')/TRANSORDER_J_SUBFORM(KLINE=${kline},TYPE='J')`;
 
 describe('bonded_release_draft', () => {
-  it('previews by default and sends nothing', async () => {
+  it('previews by default, echoes toWarehouse, and sends nothing', async () => {
     const world = closedWorld();
     const r = await setup(world).call('bonded_release_draft', RELEASE);
-    expect(r).toMatchObject({ status: 'preview', piloted: true });
-    expect(r.wouldSend[0]).toMatchObject({ method: 'POST', body: { IMPFNUM: 'IM1' } });
+    expect(r).toMatchObject({
+      status: 'preview',
+      piloted: true,
+      toWarehouse: 'Main',
+      toLocation: '0',
+    });
+    expect(r.wouldSend[0]).toMatchObject({
+      method: 'POST',
+      body: { IMPFNUM: 'IM1', TOWARHSNAME: 'Main' },
+    });
     expect(world.writes).toEqual([]);
+  });
+
+  it('requires an explicit receiving warehouse (no silent Main default) and refuses the bonded warehouse', async () => {
+    const world = closedWorld();
+    const t = setup(world);
+    await expect(
+      t.call('bonded_release_draft', { impfnum: 'IM1', date: '2026-01-20', declaration: 'D1' }),
+    ).rejects.toThrow();
+    const bondedTarget = await t.call('bonded_release_draft', { ...RUN, toWarehouse: 'BONDED' });
+    expect(bondedTarget.status).toBe('refused');
+    expect(bondedTarget.reasons.join(' ')).toMatch(/BONDED/);
+    expect(world.writes).toEqual([]);
+
+    const ext = await t.call('bonded_release_draft', { ...RUN, toWarehouse: 'Ext3PL' });
+    expect(ext).toMatchObject({ status: 'done', verified: true, toWarehouse: 'Ext3PL' });
+    expect(posts(world)[0].body).toMatchObject({ TOWARHSNAME: 'Ext3PL', TOLOCNAME: '0' });
+  });
+
+  it('honors custom PRIORITY_BONDED_WAREHOUSE config for source and target refusal', async () => {
+    const prev = process.env.PRIORITY_BONDED_WAREHOUSE;
+    process.env.PRIORITY_BONDED_WAREHOUSE = 'BOND2';
+    try {
+      const world = closedWorld({
+        file: { IMPFNUM: 'IM1', CLOSED: 'Y', WARHSNAME: 'BOND2', DOCREF: 'D1' },
+        receipts: [{ DOCNO: 'GR1', STATDES: 'סופית', TOWARHSNAME: 'BOND2', IVNUM: 'GI1' }],
+      });
+      const t = setup(world, { ...testConfig, priorityBondedWarehouse: 'BOND2' });
+      const sameWh = await t.call('bonded_release_draft', { ...RUN, toWarehouse: 'bond2' });
+      expect(sameWh.status).toBe('refused');
+      expect(sameWh.reasons.join(' ')).toMatch(/BOND2/);
+      expect(world.writes).toEqual([]);
+
+      const ok = await t.call('bonded_release_draft', { ...RUN, toWarehouse: 'Ext3PL' });
+      expect(ok).toMatchObject({ status: 'done', verified: true, toWarehouse: 'Ext3PL' });
+      expect(posts(world)[0].body).toMatchObject({
+        WARHSNAME: 'BOND2',
+        TOWARHSNAME: 'Ext3PL',
+        TOLOCNAME: '0',
+      });
+    } finally {
+      if (prev === undefined) Reflect.deleteProperty(process.env, 'PRIORITY_BONDED_WAREHOUSE');
+      else process.env.PRIORITY_BONDED_WAREHOUSE = prev;
+    }
   });
 
   it('full release: one header with exactly seven fields, then every line quantity', async () => {

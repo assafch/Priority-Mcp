@@ -11,11 +11,11 @@ import {
 import { runCostingProgram } from '../lib/costing-program.js';
 import type { ActivationSpec, ActivationTrace } from '../lib/form-activation.js';
 import {
-  BONDED_WAREHOUSE,
   CANCELLED_DOC_STATUS,
   DRAFT_DOC_STATUS,
   FINAL_DOC_STATUS,
   VAT_DECLARATION_PART,
+  getBondedWarehouse,
   lineIsCosted,
 } from '../lib/impfile-official.js';
 import { computeStage } from '../lib/impfile-stage.js';
@@ -260,9 +260,11 @@ async function readReceipt(client: PriorityClient, docno: string): Promise<Row |
 
 async function inspectReceipt(
   client: PriorityClient,
+  config: Config,
   c: Ctx,
   p: FinalizeParams,
 ): Promise<Inspection> {
+  const bondedWh = getBondedWarehouse(config.priorityBondedWarehouse);
   const { out } = c;
   const stop = (outcome: StepOutcome): Inspection => ({ kind: 'stop', outcome });
   const loaded = await readFacts(client, p.impfnum);
@@ -303,9 +305,9 @@ async function inspectReceipt(
 
   const reasons: string[] = [];
   if (facts.closed) reasons.push('התיק סגור — הקבלה לערובה שייכת לשלבים שלפני סגירת התיק.');
-  if (str(doc.TOWARHSNAME) !== BONDED_WAREHOUSE || str(doc.TOLOCNAME) !== '0') {
+  if (str(doc.TOWARHSNAME) !== bondedWh || str(doc.TOLOCNAME) !== '0') {
     reasons.push(
-      `הקבלה ${p.docno} היא למחסן ${String(doc.TOWARHSNAME ?? '')}/${String(doc.TOLOCNAME ?? '')}, לא ${BONDED_WAREHOUSE}/0.`,
+      `הקבלה ${p.docno} היא למחסן ${String(doc.TOWARHSNAME ?? '')}/${String(doc.TOLOCNAME ?? '')}, לא ${bondedWh}/0.`,
     );
   }
   if (!goods.isFinal) {
@@ -385,7 +387,7 @@ async function inspectReceipt(
       pquant: num(l.PQUANT),
     })),
   };
-  const BONDED = place(BONDED_WAREHOUSE, '0');
+  const BONDED = place(bondedWh, '0');
   return {
     kind: 'ok',
     state,
@@ -402,6 +404,7 @@ export async function finalizeBondedReceipt(
   p: FinalizeParams,
   deps: FinalDeps = {},
 ): Promise<StepOutcome> {
+  const bondedWh = getBondedWarehouse(config.priorityBondedWarehouse);
   const step = 'receiptFinal' as const;
   const c = ctx(step, p.impfnum, `${p.impfnum}/${p.docno}`, deps);
   const write: PlannedWrite = {
@@ -412,11 +415,11 @@ export async function finalizeBondedReceipt(
   return finalizeDocument(client, config, p, c, {
     step,
     write,
-    inspect: () => inspectReceipt(client, c, p),
+    inspect: () => inspectReceipt(client, config, c, p),
     send: () =>
       client.updateComposite('DOCUMENTS_P', RECEIPT_KEYS(p.docno), { STATDES: FINAL_DOC_STATUS }),
     reread: async () => str((await readReceipt(client, p.docno))?.STATDES),
-    places: [place(BONDED_WAREHOUSE, '0')],
+    places: [place(bondedWh, '0')],
     what: `הקבלה ${p.docno}`,
     next: 'bonded_fill_detail (מילוי פירוט למחסן ערובה).',
   });
@@ -560,9 +563,11 @@ const NOT_CLOSED =
 
 async function inspectRelease(
   client: PriorityClient,
+  config: Config,
   c: Ctx,
   p: FinalizeParams,
 ): Promise<Inspection> {
+  const bondedWh = getBondedWarehouse(config.priorityBondedWarehouse);
   const { out } = c;
   const stop = (outcome: StepOutcome): Inspection => ({ kind: 'stop', outcome });
   const loaded = await readFacts(client, p.impfnum);
@@ -657,7 +662,7 @@ async function inspectRelease(
       .sort((a, b) => Number(a.kline) - Number(b.kline) || a.part.localeCompare(b.part)),
   };
   const target = place(raw.TOWARHSNAME, raw.TOLOCNAME);
-  const BONDED = place(BONDED_WAREHOUSE, '0');
+  const BONDED = place(bondedWh, '0');
   if (target === BONDED) {
     return stop(
       out.refused([`תעודת השחרור ${p.docno} היא אל ${BONDED} עצמו — אין לאן לשחרר.`], base),
@@ -693,10 +698,11 @@ export async function finalizeBondedRelease(
   p: FinalizeParams,
   deps: FinalDeps = {},
 ): Promise<StepOutcome> {
+  const bondedWh = getBondedWarehouse(config.priorityBondedWarehouse);
   const step = 'releaseFinal' as const;
   const c = ctx(step, p.impfnum, `${p.impfnum}/${p.docno}`, deps);
   const first = await readReleaseDoc(client, p.docno).catch(() => undefined);
-  const places = [place(BONDED_WAREHOUSE, '0'), place(first?.TOWARHSNAME, first?.TOLOCNAME)];
+  const places = [place(bondedWh, '0'), place(first?.TOWARHSNAME, first?.TOLOCNAME)];
   return finalizeDocument(client, config, p, c, {
     step,
     write: {
@@ -704,7 +710,7 @@ export async function finalizeBondedRelease(
       endpoint: client.resolveCompositeUrl('DOCUMENTS_J', RELEASE_KEYS(p.docno)),
       body: { STATDES: FINAL_DOC_STATUS },
     },
-    inspect: () => inspectRelease(client, c, p),
+    inspect: () => inspectRelease(client, config, c, p),
     send: () =>
       runWithReleaseFinalScope(() =>
         client.updateComposite('DOCUMENTS_J', RELEASE_KEYS(p.docno), { STATDES: FINAL_DOC_STATUS }),

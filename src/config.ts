@@ -85,6 +85,7 @@ const configSchema = z
       .string()
       .optional()
       .transform((v) => (v ? v.split(',').map((s) => s.trim()) : [])),
+    priorityBondedWarehouse: z.string().trim().min(1).optional(),
     priorityReadOnly: z.string().optional().transform(parseReadOnly),
     priorityCoalesceReads: z
       .enum(['true', 'false'])
@@ -172,6 +173,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     priorityLanguage: env.PRIORITY_LANGUAGE,
     priorityCustomPrefix: env.PRIORITY_CUSTOM_PREFIX,
     priorityCustomEntities: env.PRIORITY_CUSTOM_ENTITIES,
+    priorityBondedWarehouse: env.PRIORITY_BONDED_WAREHOUSE,
     priorityReadOnly: env.PRIORITY_READ_ONLY,
     priorityCoalesceReads: env.PRIORITY_COALESCE_READS,
     priorityReportConcurrency: env.PRIORITY_REPORT_CONCURRENCY,

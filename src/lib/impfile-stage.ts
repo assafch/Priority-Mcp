@@ -1,3 +1,4 @@
+import { BONDED_WAREHOUSE, getBondedWarehouse } from './impfile-official.js';
 import type { ImpfileSnapshot } from './impfiles-logic.js';
 
 /**
@@ -8,7 +9,7 @@ import type { ImpfileSnapshot } from './impfiles-logic.js';
  * that failed is passed as null and yields 'unknown', which blocks — a step is never reported
  * as satisfied on missing data.
  */
-export const BONDED_WAREHOUSE = 'BONDED';
+export { BONDED_WAREHOUSE };
 export const FINAL_DOC_STATUS = 'סופית';
 export const DRAFT_DOC_STATUS = 'טיוטא';
 export const CANCELLED_DOC_STATUS = 'מבוטלת';
@@ -96,17 +97,16 @@ export function computeStage(input: StageInput): StageResult {
   }
 
   // 2. final receipt into the bonded warehouse
+  const bondedWh = getBondedWarehouse();
   let bondedReceipt: StepState;
   if (receipts === null) {
     bondedReceipt = 'unknown';
     closeBlocking.push('לא ניתן היה לקרוא את קבלות הסחורה — לא ניתן לאשר קבלה לערובה.');
-  } else if (
-    receipts.some((r) => r.STATDES === FINAL_DOC_STATUS && r.TOWARHSNAME === BONDED_WAREHOUSE)
-  ) {
+  } else if (receipts.some((r) => r.STATDES === FINAL_DOC_STATUS && r.TOWARHSNAME === bondedWh)) {
     bondedReceipt = 'done';
   } else {
     bondedReceipt = 'missing';
-    closeBlocking.push(`לא נמצאה קבלה סופית למחסן ${BONDED_WAREHOUSE} מול חשבונית הסחורה.`);
+    closeBlocking.push(`לא נמצאה קבלה סופית למחסן ${bondedWh} מול חשבונית הסחורה.`);
   }
 
   // 3. detail filled

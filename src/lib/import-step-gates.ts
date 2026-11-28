@@ -1,10 +1,10 @@
 import {
-  BONDED_WAREHOUSE,
   CANCELLED_DOC_STATUS,
   FINAL_DOC_STATUS,
   type FileFacts,
   type OfficialStage,
   computeOfficialSteps,
+  getBondedWarehouse,
 } from './impfile-official.js';
 
 /**
@@ -79,11 +79,12 @@ function declarationGate(facts: FileFacts, input: GateInput): string[] {
 }
 
 function receiptGate(facts: FileFacts): string[] {
+  const bondedWh = getBondedWarehouse();
   const reasons: string[] = [];
   if (facts.closed) reasons.push(CLOSED);
-  if (facts.warehouse !== BONDED_WAREHOUSE) {
+  if (facts.warehouse !== bondedWh) {
     reasons.push(
-      `מחסן הערובה בתיק הוא "${facts.warehouse ?? ''}" ולא ${BONDED_WAREHOUSE} — יש לתקן את התיק לפני הקבלה.`,
+      `מחסן הערובה בתיק הוא "${facts.warehouse ?? ''}" ולא ${bondedWh} — יש לתקן את התיק לפני הקבלה.`,
     );
   }
   const goods = facts.invoices.filter((iv) => iv.isGoods);
@@ -122,6 +123,7 @@ function receiptGate(facts: FileFacts): string[] {
 /** Every goods invoice must be final and have its own final receipt into the bonded warehouse. */
 function goodsNotReceived(facts: FileFacts): string[] {
   if (facts.receipts === null) return [];
+  const bondedWh = getBondedWarehouse();
   const receipts = facts.receipts;
   const missing = facts.invoices
     .filter((iv) => iv.isGoods)
@@ -129,31 +131,29 @@ function goodsNotReceived(facts: FileFacts): string[] {
       (iv) =>
         !iv.isFinal ||
         !receipts.some(
-          (r) =>
-            r.ivnum === iv.ivnum &&
-            r.status === FINAL_DOC_STATUS &&
-            r.warehouse === BONDED_WAREHOUSE,
+          (r) => r.ivnum === iv.ivnum && r.status === FINAL_DOC_STATUS && r.warehouse === bondedWh,
         ),
     )
     .map((iv) => iv.ivnum);
   return missing.length
     ? [
-        `חשבוניות סחורה בלי קבלה סופית למחסן ${BONDED_WAREHOUSE}: ${missing.join(', ')} — קודם מקבלים את כל חשבוניות הסחורה של התיק.`,
+        `חשבוניות סחורה בלי קבלה סופית למחסן ${bondedWh}: ${missing.join(', ')} — קודם מקבלים את כל חשבוניות הסחורה של התיק.`,
       ]
     : [];
 }
 
 function fillDetailGate(facts: FileFacts): string[] {
+  const bondedWh = getBondedWarehouse();
   const reasons: string[] = [];
   if (facts.closed) reasons.push(CLOSED);
   if (facts.receipts === null) reasons.push(UNREAD_RECEIPTS);
   else {
     const hasFinal = facts.receipts.some(
-      (r) => r.status === FINAL_DOC_STATUS && r.warehouse === BONDED_WAREHOUSE,
+      (r) => r.status === FINAL_DOC_STATUS && r.warehouse === bondedWh,
     );
     if (!hasFinal) {
       reasons.push(
-        `אין קבלה סופית למחסן ${BONDED_WAREHOUSE} שמקושרת לחשבונית הסחורה — מילוי הפירוט בא אחרי הקבלה.`,
+        `אין קבלה סופית למחסן ${bondedWh} שמקושרת לחשבונית הסחורה — מילוי הפירוט בא אחרי הקבלה.`,
       );
     } else reasons.push(...goodsNotReceived(facts));
   }
