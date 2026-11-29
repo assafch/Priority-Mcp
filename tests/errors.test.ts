@@ -103,4 +103,31 @@ describe('toMcpError', () => {
     expect(mcp.message).toContain('not enabled for the API');
     expect(mcp.message).toContain('priority_list_forms');
   });
+
+  it('adds a missing-key $expand/$select hint for HTTP 200 truncated JSON responses', () => {
+    const obligoErr = new PriorityError(
+      'Priority returned a success response with an invalid JSON body.',
+      200,
+      undefined,
+      undefined,
+      '{"value":[{"CUSTNAME":"C1001",',
+      undefined,
+      { form: 'OBLIGO', keyed: false },
+    );
+    const obligoMsg = toMcpError(obligoErr).message;
+    expect(obligoMsg).toContain('Priority 23');
+    expect(obligoMsg).toContain('For OBLIGO, include its key field (CUST) in $select');
+
+    const unknownErr = new PriorityError(
+      'Priority returned a success response with an invalid JSON body.',
+      200,
+      undefined,
+      undefined,
+      '{"value":[{"X":1',
+      undefined,
+      { form: 'CUSTOM_FORM', keyed: false },
+    );
+    const unknownMsg = toMcpError(unknownErr).message;
+    expect(unknownMsg).toContain("priority_describe_form({ form: 'CUSTOM_FORM' })");
+  });
 });

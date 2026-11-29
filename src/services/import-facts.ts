@@ -61,7 +61,16 @@ function toReleaseLine(line: Row): ReleaseLineFact {
 }
 
 const RELEASE_EXPAND = 'TRANSORDER_J_SUBFORM($expand=TRANSIMPFILE_SUBFORM)';
-const RELEASE_SELECT = ['DOCNO', 'IMPFNUM', 'STATDES', 'CURDATE', 'UDATE', 'DOCREF', 'IVNUM'];
+const RELEASE_SELECT = [
+  'DOCNO',
+  'TYPE',
+  'IMPFNUM',
+  'STATDES',
+  'CURDATE',
+  'UDATE',
+  'DOCREF',
+  'IVNUM',
+];
 
 /**
  * A "מע'מ" line with no quantity on a release: Priority pulls the VAT-from-declaration line of
@@ -114,7 +123,7 @@ async function readDeclarationGaps(
   try {
     const qb = new ODataBuilder()
       .filter(`${orChain('IVNUM', ivnums.slice(0, MAX_IN_FILTER))} and IVTYPE eq 'P'`)
-      .select('IVNUM', 'DEBIT')
+      .select('IVNUM', 'DEBIT', 'IVTYPE')
       .expand('PINVOICEITEMS_SUBFORM($select=PARTNAME,TQUANT,QPRICE,CUSTOMSNUM)')
       .top(200);
     const res = await client.list<Row>('PINVOICES', qb.build(), { cache: false });

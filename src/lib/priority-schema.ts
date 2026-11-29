@@ -105,12 +105,15 @@ export const FORM_SCHEMA: Record<string, FormSchema> = {
     lineSubform: 'PORDERITEMS_SUBFORM',
   },
   // Customer balance/credit snapshot — CUSTOMERS itself has NO balance field on this install.
+  // Entity key is CUST (Edm.Int64 internal ID, not CUSTNAME); CUST must be projected in $select
+  // whenever expanding OBLIGO_FNCITEMS_SUBFORM (Priority 23 truncates the JSON stream otherwise).
   // ACC_DEBIT = true GL A/R balance, CHEQUE_DEBIT = post-dated cheques in hand,
   // CREDIT = combined credit exposure, MAX_CREDIT = credit limit, CREDIT_REST = available.
   OBLIGO: {
-    key: ['CUSTNAME'],
+    key: ['CUST'],
     nameField: 'CUSTDES',
     defaultSelect: [
+      'CUST',
       'CUSTNAME',
       'CUSTDES',
       'ACC_DEBIT',

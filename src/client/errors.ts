@@ -125,6 +125,18 @@ export function hintForError(err: PriorityError): string {
     return ` Hint: the field '${prop[1]}' does not exist${onForm}. Call ${describe} or priority_get_entity_metadata to get the exact (UPPERCASE) field names before retrying. If the field IS on the Priority screen, it may exist for FILTERING but not for $select on this install (verified: PINVOICES.VATFLAG filters fine but cannot be selected) — drop it from $select and keep it in $filter.`;
   }
 
+  // Truncated/invalid JSON on an HTTP 200 response. On Priority 23 (and older OData runtimes),
+  // combining $expand with $select while omitting the parent form's entity key field(s) — e.g.
+  // OBLIGO without CUST — causes Priority to cut the JSON stream right before the expanded subform.
+  if (err.statusCode === 200 && low.includes('invalid json body')) {
+    const form = err.resource?.form;
+    const keys = form ? FORM_SCHEMA[form]?.key : undefined;
+    const keyAdvice = keys?.length
+      ? ` For ${form}, include its key field${keys.length > 1 ? 's' : ''} (${keys.join(', ')}) in $select.`
+      : ` Check the form's key field(s) with priority_describe_form${form ? `({ form: '${form}' })` : ''} and include them in $select.`;
+    return ` Hint: Priority OData (notably Priority 23) truncates HTTP 200 JSON responses mid-stream when $expand is combined with $select without the parent form's key field(s).${keyAdvice} Or omit $select to confirm.`;
+  }
+
   return '';
 }
 

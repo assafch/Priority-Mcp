@@ -276,7 +276,7 @@ type Inspection =
 async function readReceipt(client: PriorityClient, docno: string): Promise<Row | undefined> {
   const qb = new ODataBuilder()
     .filter(`DOCNO eq '${escapeODataString(docno)}'`)
-    .select('DOCNO', 'STATDES', 'TOWARHSNAME', 'TOLOCNAME', 'IVNUM', 'UDATE')
+    .select('DOCNO', 'TYPE', 'STATDES', 'TOWARHSNAME', 'TOLOCNAME', 'IVNUM', 'UDATE')
     .expand(`${RECEIPT_LINES}($select=KLINE,PARTNAME,TQUANT,PQUANT)`)
     .top(2);
   const res = await client.list<Row>('DOCUMENTS_P', qb.build(), { cache: false });

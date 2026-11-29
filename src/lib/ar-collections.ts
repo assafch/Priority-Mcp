@@ -3,6 +3,10 @@
  *
  * Key Priority ERP accounting invariants handled here:
  *  - OBLIGO.ACC_DEBIT is the true GL A/R balance; OBLIGO.CHEQUE_DEBIT holds post-dated cheques.
+ *  - OBLIGO's OData entity key is CUST (Edm.Int64 internal ID, not CUSTNAME). CUST MUST be
+ *    included in $select whenever expanding OBLIGO_FNCITEMS_SUBFORM: Priority 23 (and older
+ *    OData runtimes) truncates the HTTP 200 JSON stream mid-response right before the expanded
+ *    subform when the parent entity's key field is missing from $select.
  *  - OBLIGO_FNCITEMS_SUBFORM holds open journal items (invoices, consolidated invoices, credit
  *    memos with negative SUM1, and unallocated receipt lines). Its sum reconciles to ACC_DEBIT.
  *  - Aging buckets are computed strictly on positive open items, and collectible netOverdue is
@@ -16,7 +20,10 @@
 const DAY_MS = 86_400_000;
 const RECONCILIATION_TOLERANCE = 0.05;
 
+export const OBLIGO_KEY = ['CUST'] as const;
+
 export const OBLIGO_AR_SELECT = [
+  ...OBLIGO_KEY,
   'CUSTNAME',
   'CUSTDES',
   'ACC_DEBIT',
@@ -261,6 +268,20 @@ export function isTruthyFlag(raw: unknown): boolean {
     return false;
   }
   return true;
+}
+
+/**
+ * Guard against Priority 23 OData JSON stream truncation on OBLIGO when expanding
+ * OBLIGO_FNCITEMS_SUBFORM: the entity key field (CUST) must be present in $select.
+ */
+export function assertObligoKeySelected(selectFields: readonly string[]): void {
+  const set = new Set(selectFields);
+  const missing = OBLIGO_KEY.filter((key) => !set.has(key));
+  if (missing.length > 0) {
+    throw new Error(
+      `OBLIGO $select must include key field (${OBLIGO_KEY.join(', ')}) when expanding OBLIGO_FNCITEMS_SUBFORM; missing: ${missing.join(', ')}`,
+    );
+  }
 }
 
 /**

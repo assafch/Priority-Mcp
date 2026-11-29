@@ -171,7 +171,9 @@ OData value rules (important):
     search use priority_search_customers / priority_search_products (they fall back automatically).
 Use 'expand' to pull a record's sub-forms (line items) inline, e.g. expand=['AINVOICEITEMS_SUBFORM'].
 Discover exact field/sub-form names with priority_get_entity_metadata or priority_describe_form first.
-For large forms, pass 'select' to project only the fields you need — unprojected rows can be large.`,
+For large forms, pass 'select' to project only the fields you need — unprojected rows can be large.
+When combining 'select' and 'expand', always include the parent form's entity key field(s) in 'select'
+(e.g. CUST for OBLIGO, IVNUM/DEBIT/IVTYPE for invoice forms) — Priority 23 truncates the JSON response otherwise.`,
     {
       form: z.string().min(1).describe("Form/entity name, e.g. 'AINVOICES'"),
       filter: z

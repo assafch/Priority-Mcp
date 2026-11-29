@@ -6,8 +6,10 @@ import { z } from 'zod';
 import { PriorityClient } from '../src/client/priority-client.js';
 import type { Config } from '../src/config.js';
 import {
+  OBLIGO_AR_SELECT,
   analyzeReceiptsAndCheques,
   assertCompositeKeySelected,
+  assertObligoKeySelected,
   normalizeObligoCustomer,
   parsePriorityDate,
   resolveAsOfDate,
@@ -84,6 +86,12 @@ describe('AR collections pure helpers', () => {
     expect(resolveAsOfDate('2026-11-29').isoDate).toBe('2026-11-29');
     expect(() => resolveAsOfDate('2026-02-30')).toThrow(/Invalid calendar date/);
     expect(() => resolveAsOfDate('29/11/2026')).toThrow(/expected YYYY-MM-DD/);
+  });
+
+  it('enforces the OBLIGO entity-key guard (CUST) for Priority 23 $expand compatibility', () => {
+    expect(OBLIGO_AR_SELECT).toContain('CUST');
+    expect(() => assertObligoKeySelected(OBLIGO_AR_SELECT)).not.toThrow();
+    expect(() => assertObligoKeySelected(['CUSTNAME', 'ACC_DEBIT'])).toThrow(/CUST/);
   });
 
   it('enforces the TINVOICES composite-key OOM guard', () => {
@@ -612,6 +620,8 @@ describe('priority_ar_open_items tool', () => {
     });
 
     const obligoUrl = urls.find((u) => u.includes('/OBLIGO?')) ?? '';
+    const obligoSelect = new URL(obligoUrl).searchParams.get('$select')?.split(',') ?? [];
+    expect(obligoSelect).toContain('CUST');
     expect(obligoUrl).toContain(
       '$expand=OBLIGO_FNCITEMS_SUBFORM($select=IVNUM,FNCDATE,BALDATE,SUM1,CODE,FNCPATNAME,DETAILS,ACCNAME)',
     );
@@ -820,7 +830,48 @@ describe('priority_ar_open_items tool', () => {
       unreconciledCount: 0,
     });
     expect(urls[0]).toContain('ACC_DEBIT ge 0.01');
+    const listSelect = new URL(urls[0]).searchParams.get('$select')?.split(',') ?? [];
+    expect(listSelect).toContain('CUST');
     expect(urls.some((u) => u.includes('/OPENINVOICES'))).toBe(false);
+  });
+
+  it('includes OBLIGO key field CUST in non-overdue list mode $select with $expand', async () => {
+    const h = harness(registerArCollectionsTools);
+    const urls: string[] = [];
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (rawUrl: string) => {
+        const url = decodeURIComponent(String(rawUrl));
+        urls.push(url);
+        return respond({
+          value: [
+            {
+              CUST: 10042,
+              CUSTNAME: 'C3010',
+              CUSTDES: 'Alpha Co',
+              ACC_DEBIT: 1200,
+              OBLIGO_FNCITEMS_SUBFORM: [
+                { IVNUM: 'IV-10', FNCDATE: '2026-11-15T00:00:00Z', SUM1: 1200 },
+              ],
+            },
+          ],
+        });
+      }),
+    );
+
+    const res = await h.call('priority_ar_open_items', {
+      minAccDebit: 0.01,
+      overdueOnly: false,
+      limit: 10,
+      asOfDate: '2026-11-29',
+    });
+
+    expect(res.mode).toBe('list');
+    expect(res.customers).toHaveLength(1);
+    const selectFields = new URL(urls[0]).searchParams.get('$select')?.split(',') ?? [];
+    expect(selectFields).toContain('CUST');
+    expect(urls[0]).toContain('$expand=OBLIGO_FNCITEMS_SUBFORM');
   });
 
   it('degrades gracefully with warnings when OPENINVOICES or ORDERS fails', async () => {

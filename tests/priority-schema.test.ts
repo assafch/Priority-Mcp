@@ -53,9 +53,12 @@ describe('priority-schema', () => {
 
   it('defines OBLIGO AR balance breakdown fields and TINVOICES composite key', () => {
     const obligo = getSchema('OBLIGO');
+    expect(obligo?.key).toEqual(['CUST']);
     expect(obligo?.lineSubform).toBe('OBLIGO_FNCITEMS_SUBFORM');
     expect(obligo?.defaultSelect).toEqual(
       expect.arrayContaining([
+        'CUST',
+        'CUSTNAME',
         'ACC_DEBIT',
         'CHEQUE_DEBIT',
         'ORD_DEBIT',
