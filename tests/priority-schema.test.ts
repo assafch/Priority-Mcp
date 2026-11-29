@@ -33,8 +33,43 @@ describe('priority-schema', () => {
   it('only lists verified-existing search fields for CUSTOMERS', () => {
     const s = getSchema('CUSTOMERS');
     expect(s?.searchFields).toEqual(['CUSTDES', 'CUSTNAME', 'PHONE', 'EMAIL', 'WTAXNUM']);
-    // SNAME / CUSTBALANCE do NOT exist on this install and must not be projected.
+    // SNAME / CUSTBALANCE / CREDITLIMIT do NOT exist on this install and must not be projected.
     expect(s?.defaultSelect).not.toContain('SNAME');
     expect(s?.defaultSelect).not.toContain('CUSTBALANCE');
+    expect(s?.defaultSelect).not.toContain('CREDITLIMIT');
+    expect(s?.defaultSelect).toEqual(
+      expect.arrayContaining([
+        'PCUSTNAME',
+        'PAYCODE',
+        'PAYDES',
+        'STATDES',
+        'MAX_CREDIT',
+        'MAX_OBLIGO',
+        'CTYPENAME',
+        'SPEC1',
+      ]),
+    );
+  });
+
+  it('defines OBLIGO AR balance breakdown fields and TINVOICES composite key', () => {
+    const obligo = getSchema('OBLIGO');
+    expect(obligo?.lineSubform).toBe('OBLIGO_FNCITEMS_SUBFORM');
+    expect(obligo?.defaultSelect).toEqual(
+      expect.arrayContaining([
+        'ACC_DEBIT',
+        'CHEQUE_DEBIT',
+        'ORD_DEBIT',
+        'DOC_DEBIT',
+        'IV_DEBIT',
+        'CREDIT',
+        'OBLIGO',
+        'MAX_CREDIT',
+        'MAX_OBLIGO',
+      ]),
+    );
+    expect(isCompositeKey('TINVOICES')).toBe(true);
+    expect(getSchema('TINVOICES')?.key).toEqual(['IVNUM', 'DEBIT', 'IVTYPE']);
+    expect(getDateField('TINVOICES')).toBe('IVDATE');
+    expect(getSchema('TINVOICES')?.lineSubform).toBe('TPAYMENT_SUBFORM');
   });
 });

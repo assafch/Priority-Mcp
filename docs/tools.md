@@ -2,7 +2,7 @@
 
 This catalog describes code, not current tenant permissions. Use `priority_get_capabilities` for policy and dated form-readability evidence; follow `nextSkip`. A successful form probe does not enable an unavailable handler or prove a write.
 
-126 registered definitions. All 105 legacy names remain in the default full profile, subject to allow/block policy. The opt-in operations profile is capped at 25 implemented tools; hidden dependencies still require explicit policy permission. Every tool has risk annotations and an object output schema; JSON text and structured content agree.
+128 registered definitions. All 105 legacy names remain in the default full profile, subject to allow/block policy. The opt-in operations profile is capped at 25 implemented tools; hidden dependencies still require explicit policy permission. Every tool has risk annotations and an object output schema; JSON text and structured content agree.
 
 | Tool | Domain | Mode | Implementation |
 | --- | --- | --- | --- |
@@ -21,6 +21,8 @@ This catalog describes code, not current tenant permissions. Use `priority_get_c
 | `priority_list_customers` | customers | read | implemented |
 | `priority_search_customers` | customers | read | implemented |
 | `priority_update_customer` | customers | write | implemented |
+| `priority_ar_open_items` | debts | read | implemented |
+| `priority_customer_receipts_cheques` | debts | read | implemented |
 | `priority_get_aging_report` | debts | read | unavailable |
 | `priority_get_open_debts` | debts | read | implemented |
 | `priority_get_overdue_invoices` | debts | read | unavailable |

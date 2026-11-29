@@ -7,9 +7,18 @@ export interface PriorityCustomer {
   EMAIL?: string;
   WTAXNUM?: string;
   STATDES?: string;
-  SNAME?: string; // sales rep
+  AGENTNAME?: string;
+  SNAME?: string; // legacy sales rep fallback
+  PCUSTNAME?: string;
+  PAYCODE?: string;
+  PAYDES?: string;
+  MAX_CREDIT?: number;
+  MAX_OBLIGO?: number;
+  CTYPENAME?: string;
+  SPEC1?: string;
+  CUSTREMARK?: string;
   CUSTBALANCE?: number;
-  CREDITLIMIT?: number;
+  CREDITLIMIT?: number; // legacy credit-limit fallback
   [key: string]: unknown;
 }
 

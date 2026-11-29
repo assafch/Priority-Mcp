@@ -33,7 +33,15 @@ function mapCustomer(c: PriorityCustomer) {
     name: c.CUSTDES,
     status: c.STATDES,
     balance: c.CUSTBALANCE,
-    creditLimit: c.CREDITLIMIT,
+    creditLimit: c.MAX_CREDIT ?? c.CREDITLIMIT,
+    maxCredit: c.MAX_CREDIT,
+    maxObligo: c.MAX_OBLIGO,
+    parentCustomerId: c.PCUSTNAME,
+    payCode: c.PAYCODE,
+    payDes: c.PAYDES,
+    customerType: c.CTYPENAME,
+    spec1: c.SPEC1,
+    ...(c.CUSTREMARK !== undefined ? { remark: c.CUSTREMARK } : {}),
     // Sales rep is AGENTNAME on this install (legacy SNAME kept as a fallback).
     salesRep: (c.AGENTNAME as string | undefined) ?? c.SNAME,
     phone: c.PHONE,
@@ -156,7 +164,7 @@ Example queries an AI might need:
 
 Use this when you know the exact customer ID. If you don't know it, use priority_search_customers or priority_list_customers first.
 The CUSTNAME is Priority's unique identifier for the customer (e.g. "C1001", "ACME").
-Returns all fields including contacts, balance, credit limit, and metadata.`,
+Returns all fields including credit profile (MAX_CREDIT, MAX_OBLIGO, PAYCODE, PAYDES, STATDES), branch hierarchy (PCUSTNAME), classification (CTYPENAME, SPEC1), remarks (CUSTREMARK), and metadata.`,
     {
       customerId: z.string().min(1).describe('The CUSTNAME (customer ID) in Priority'),
       expand: z
@@ -215,7 +223,7 @@ Returns up to 20 matches by default. Use priority_get_customer for full details 
 
   server.tool(
     'priority_get_customer_balance',
-    `Get a customer's financial summary: open balance, credit limit, and available credit.
+    `Get a customer's financial summary from OBLIGO: true GL AR balance (accDebit), post-dated cheques (chequeDebit), open orders/delivery docs (ordDebit, docDebit, ivDebit), combined credit exposure (balance = CREDIT), total obligo, and limits (creditLimit = MAX_CREDIT, maxObligo = MAX_OBLIGO, availableCredit).
 
 Quick way to check a customer's credit standing before placing an order or extending terms.`,
     {
@@ -223,14 +231,28 @@ Quick way to check a customer's credit standing before placing an order or exten
     },
     async (params) => {
       try {
-        // CUSTOMERS has no balance/credit-limit fields on this install — the balance snapshot
-        // lives in the OBLIGO form (CREDIT = open A/R balance, MAX_CREDIT = limit,
-        // CREDIT_REST = available credit).
+        // CUSTOMERS has no balance field on this install — the balance snapshot lives in OBLIGO
+        // (ACC_DEBIT = true GL AR balance, CHEQUE_DEBIT = post-dated cheques, CREDIT = combined
+        // credit exposure, MAX_CREDIT = credit limit, MAX_OBLIGO = obligo limit, CREDIT_REST = available).
         const result = await client.list<Record<string, unknown>>(
           'OBLIGO',
           new ODataBuilder()
             .eq('CUSTNAME', sanitizeODataValue(params.customerId))
-            .select('CUSTNAME', 'CUSTDES', 'CREDIT', 'MAX_CREDIT', 'CREDIT_REST', 'CODE')
+            .select(
+              'CUSTNAME',
+              'CUSTDES',
+              'ACC_DEBIT',
+              'CHEQUE_DEBIT',
+              'ORD_DEBIT',
+              'DOC_DEBIT',
+              'IV_DEBIT',
+              'CREDIT',
+              'MAX_CREDIT',
+              'CREDIT_REST',
+              'OBLIGO',
+              'MAX_OBLIGO',
+              'CODE',
+            )
             .top(1)
             .build(),
         );
@@ -241,12 +263,23 @@ Quick way to check a customer's credit standing before placing an order or exten
             note: 'No OBLIGO balance row found.',
           });
         }
+        const numOrZero = (v: unknown) => {
+          const n = Number(v);
+          return Number.isFinite(n) ? n : 0;
+        };
         return textResult({
           customerId: o.CUSTNAME,
           name: o.CUSTDES,
-          balance: Number(o.CREDIT) || 0,
-          creditLimit: Number(o.MAX_CREDIT) || 0,
-          availableCredit: Number(o.CREDIT_REST) || 0,
+          balance: numOrZero(o.CREDIT),
+          creditLimit: numOrZero(o.MAX_CREDIT),
+          availableCredit: numOrZero(o.CREDIT_REST),
+          accDebit: numOrZero(o.ACC_DEBIT),
+          chequeDebit: numOrZero(o.CHEQUE_DEBIT),
+          ordDebit: numOrZero(o.ORD_DEBIT),
+          docDebit: numOrZero(o.DOC_DEBIT),
+          ivDebit: numOrZero(o.IV_DEBIT),
+          obligo: numOrZero(o.OBLIGO),
+          maxObligo: numOrZero(o.MAX_OBLIGO),
           currency: o.CODE,
         });
       } catch (err) {
@@ -346,9 +379,8 @@ Note: This calculates from open invoice data — for the company-wide aging repo
       // CUST_AGED_BALANCES is not exposed as an OData entity on this install.
       return unavailableHere(
         'The CUST_AGED_BALANCES form is not exposed to the API on this installation.',
-        'Use priority_get_customer_balance (OBLIGO) for the open balance, or priority_get_open_debts / ' +
-          'priority_get_unpaid_invoices_for_customer (OPENINVOICES) for the open invoices. For true aging ' +
-          'buckets, expose an aged-debts form (e.g. AGEDEBTS_WORKAREA) to the API in Priority.',
+        'Use priority_ar_open_items (live OBLIGO + OBLIGO_FNCITEMS_SUBFORM open items and aging buckets) ' +
+          'or priority_get_customer_balance (OBLIGO) for the customer balance breakdown.',
       );
     },
   );
@@ -372,7 +404,15 @@ Disabled when PRIORITY_READ_ONLY=true.`,
       phone: z.string().optional().describe('Phone number'),
       email: z.string().email().optional().describe('Email address'),
       taxId: z.string().optional().describe('Tax ID (WTAXNUM)'),
-      creditLimit: z.number().optional().describe('Credit limit'),
+      creditLimit: z.number().optional().describe('Credit limit (MAX_CREDIT)'),
+      maxObligo: z.number().optional().describe('Maximum obligo limit (MAX_OBLIGO)'),
+      status: z.string().optional().describe('Customer status description (STATDES)'),
+      payCode: z.string().optional().describe('Payment terms code (PAYCODE)'),
+      remark: z.string().optional().describe('Customer remark (CUSTREMARK)'),
+      parentCustomerId: z
+        .string()
+        .optional()
+        .describe('Parent customer ID for multi-branch hierarchies (PCUSTNAME)'),
       salesRep: z.string().optional().describe('Sales rep name (AGENTNAME)'),
       dryRun: z.boolean().default(true).describe('Preview only — set false to actually create'),
     },
@@ -382,7 +422,12 @@ Disabled when PRIORITY_READ_ONLY=true.`,
         if (params.phone) body.PHONE = params.phone;
         if (params.email) body.EMAIL = params.email;
         if (params.taxId) body.WTAXNUM = params.taxId;
-        if (params.creditLimit !== undefined) body.CREDITLIMIT = params.creditLimit;
+        if (params.creditLimit !== undefined) body.MAX_CREDIT = params.creditLimit;
+        if (params.maxObligo !== undefined) body.MAX_OBLIGO = params.maxObligo;
+        if (params.status !== undefined) body.STATDES = params.status;
+        if (params.payCode !== undefined) body.PAYCODE = params.payCode;
+        if (params.remark !== undefined) body.CUSTREMARK = params.remark;
+        if (params.parentCustomerId !== undefined) body.PCUSTNAME = params.parentCustomerId;
         // Sales rep is AGENTNAME on this install (SNAME does not exist here → the old write 400'd).
         if (params.salesRep) body.AGENTNAME = params.salesRep;
 
@@ -409,8 +454,12 @@ Disabled when PRIORITY_READ_ONLY=true.`,
       name: z.string().optional().describe('New display name (CUSTDES)'),
       phone: z.string().optional(),
       email: z.string().email().optional(),
-      creditLimit: z.number().optional(),
-      salesRep: z.string().optional(),
+      creditLimit: z.number().optional().describe('Credit limit (MAX_CREDIT)'),
+      maxObligo: z.number().optional().describe('Maximum obligo limit (MAX_OBLIGO)'),
+      status: z.string().optional().describe('Customer status description (STATDES)'),
+      payCode: z.string().optional().describe('Payment terms code (PAYCODE)'),
+      remark: z.string().optional().describe('Customer remark (CUSTREMARK)'),
+      salesRep: z.string().optional().describe('Sales rep name (AGENTNAME)'),
       dryRun: z.boolean().default(true).describe('Preview only — set false to actually update'),
     },
     async (params) => {
@@ -419,7 +468,11 @@ Disabled when PRIORITY_READ_ONLY=true.`,
         if (params.name) body.CUSTDES = params.name;
         if (params.phone) body.PHONE = params.phone;
         if (params.email) body.EMAIL = params.email;
-        if (params.creditLimit !== undefined) body.CREDITLIMIT = params.creditLimit;
+        if (params.creditLimit !== undefined) body.MAX_CREDIT = params.creditLimit;
+        if (params.maxObligo !== undefined) body.MAX_OBLIGO = params.maxObligo;
+        if (params.status !== undefined) body.STATDES = params.status;
+        if (params.payCode !== undefined) body.PAYCODE = params.payCode;
+        if (params.remark !== undefined) body.CUSTREMARK = params.remark;
         // Sales rep is AGENTNAME on this install (SNAME does not exist here → the old write 400'd).
         if (params.salesRep) body.AGENTNAME = params.salesRep;
 
