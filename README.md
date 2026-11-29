@@ -31,6 +31,12 @@
   <a href="#priority-setup">Priority Setup</a>
 </p>
 
+<p align="center">
+  <a href="https://assafch.github.io/Priority-Mcp/">
+    <img src="https://assafch.github.io/Priority-Mcp/og-preview.png" alt="Priority MCP Server — Live Interactive ERP Chatbot &amp; Demo Sandbox" width="760" />
+  </a>
+</p>
+
 ---
 
 ## What is this?

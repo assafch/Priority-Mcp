@@ -1,20 +1,28 @@
 {
   "name": "priority-mcp-server",
-  "version": "0.2.0",
-  "description": "MCP server for Priority ERP OData API",
+  "version": "0.3.0",
+  "description": "Open-source MCP server for Priority ERP (OData & Web SDK) with 128 tools, safe dryRun previews, approval codes, and an offline --demo sandbox",
   "type": "module",
   "license": "MIT",
-  "author": "Community",
+  "author": "Assaf Chacham",
+  "homepage": "https://assafch.github.io/Priority-Mcp/",
   "repository": {
     "type": "git",
-    "url": "https://github.com/anthropic-community/priority-mcp-server"
+    "url": "https://github.com/assafch/Priority-Mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/assafch/Priority-Mcp/issues"
   },
   "keywords": [
     "mcp",
+    "mcp-server",
+    "model-context-protocol",
     "priority",
+    "priority-erp",
     "erp",
     "odata",
-    "claude"
+    "claude",
+    "ai"
   ],
   "engines": {
     "node": ">=22.13.0"
