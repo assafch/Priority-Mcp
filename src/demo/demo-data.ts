@@ -10,7 +10,7 @@
 export const DEMO_SERVICE_ROOT = 'https://demo.priority-mcp.local/odata/Priority/tabula.ini/democo';
 export const DEMO_COMPANY = 'democo';
 export const DEMO_ENVIRONMENT = 'tabula.ini';
-export const DEMO_BONDED_WAREHOUSE = 'BOND';
+export const DEMO_BONDED_WAREHOUSE = 'BONDED';
 
 export type DemoRow = Record<string, unknown>;
 
@@ -1563,11 +1563,17 @@ export function createDemoDataset(now: Date = new Date()): DemoDataset {
       VATPRICE: 397.8,
       WSPLPRICE: 320,
       LASTPRICE: 175,
-      COST: 214.5,
+      COST: 820,
       COSTDATE: dt(-10),
       PARTBALANCE_SUBFORM: [
         { WARHSNAME: 'MAIN', LOCNAME: '0', BALANCE: 84, TBALANCE: 84, UNITNAME: 'EA' },
-        { WARHSNAME: 'BOND', LOCNAME: '0', BALANCE: 40, TBALANCE: 40, UNITNAME: 'EA' },
+        {
+          WARHSNAME: DEMO_BONDED_WAREHOUSE,
+          LOCNAME: '0',
+          BALANCE: 40,
+          TBALANCE: 40,
+          UNITNAME: 'EA',
+        },
       ],
       PARTTRANSLAST2_SUBFORM: [
         {
@@ -1577,9 +1583,9 @@ export function createDemoDataset(now: Date = new Date()): DemoDataset {
           DOCDES: 'Bonded Release',
           TOWARHSNAME: 'MAIN',
           TQUANT: 50,
-          COST: 214.5,
-          SECONDCOST: 214.5,
-          CFNAME: 'USD',
+          COST: 41000,
+          SECONDCOST: 41000,
+          CFNAME: 'ILS',
           TYPE: 'J',
         },
       ],
@@ -1595,11 +1601,17 @@ export function createDemoDataset(now: Date = new Date()): DemoDataset {
       VATPRICE: 842.4,
       WSPLPRICE: 680,
       LASTPRICE: 390,
-      COST: 468.2,
+      COST: 1825,
       COSTDATE: dt(-10),
       PARTBALANCE_SUBFORM: [
         { WARHSNAME: 'MAIN', LOCNAME: '0', BALANCE: 22, TBALANCE: 22, UNITNAME: 'EA' },
-        { WARHSNAME: 'BOND', LOCNAME: '0', BALANCE: 20, TBALANCE: 20, UNITNAME: 'EA' },
+        {
+          WARHSNAME: DEMO_BONDED_WAREHOUSE,
+          LOCNAME: '0',
+          BALANCE: 20,
+          TBALANCE: 20,
+          UNITNAME: 'EA',
+        },
       ],
       PARTTRANSLAST2_SUBFORM: [
         {
@@ -1609,9 +1621,9 @@ export function createDemoDataset(now: Date = new Date()): DemoDataset {
           DOCDES: 'Bonded Release',
           TOWARHSNAME: 'MAIN',
           TQUANT: 20,
-          COST: 468.2,
-          SECONDCOST: 468.2,
-          CFNAME: 'USD',
+          COST: 36500,
+          SECONDCOST: 36500,
+          CFNAME: 'ILS',
           TYPE: 'J',
         },
       ],

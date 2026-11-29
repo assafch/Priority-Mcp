@@ -8,13 +8,14 @@
 
 <p align="center">
   <strong>Connect AI assistants to Priority ERP</strong><br/>
-  126 tools &middot; import files end to end &middot; schema, help and scoped result resources &middot; 5 workflow prompts
+  128 tools &middot; import files end to end &middot; live AR collections &middot; zero-setup <code>--demo</code> sandbox &middot; 5 workflow prompts
 </p>
 
 <p align="center">
+  <a href="https://assafch.github.io/Priority-Mcp/"><img src="https://img.shields.io/badge/Live%20Demo-Interactive%20Showcase-F97316?style=flat-square" alt="Live Interactive Showcase" /></a>
   <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="MIT License" /></a>
   <a href="https://nodejs.org"><img src="https://img.shields.io/badge/node-%3E%3D22.13-brightgreen.svg" alt="Node 22.13+" /></a>
-  <a href="#tools"><img src="https://img.shields.io/badge/tools-126-blue.svg" alt="126 tools" /></a>
+  <a href="#tools"><img src="https://img.shields.io/badge/tools-128-blue.svg" alt="128 tools" /></a>
   <a href="#import-files-end-to-end"><img src="https://img.shields.io/badge/import%20files-12%20official%20steps-0d9488.svg" alt="Import files: 12 official steps" /></a>
   <a href="#mcp-prompts-5"><img src="https://img.shields.io/badge/prompts-5-purple.svg" alt="5 prompts" /></a>
 </p>
