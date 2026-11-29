@@ -2507,6 +2507,550 @@
     }
   ],
   "snapshots": {
+    "whoami": {
+      "tool": "priority_get_current_user",
+      "args": {},
+      "response": {
+        "priorityUser": {
+          "userName": "demo-user",
+          "company": "democo",
+          "environment": "tabula.ini",
+          "tenantId": "priority-mcp-demo-sandbox",
+          "hosted": "sandbox-in-memory",
+          "source": "GetTenantDetails()"
+        },
+        "serverConfig": {
+          "environment": "tabula.ini",
+          "company": "democo",
+          "language": "EN",
+          "demoMode": true,
+          "demoNote": "Running against the in-memory Demo Sandbox (company \"democo\"). No live ERP connection is active; writes stay in memory and reset on restart.",
+          "serverReadOnly": false,
+          "serverReadOnlyMeans": "This MCP server permits writes; each write tool still requires an explicit dryRun=false / confirm=true. Priority-side permissions apply on top of this."
+        }
+      }
+    },
+    "customersList": {
+      "tool": "priority_list_customers",
+      "args": {
+        "top": 20
+      },
+      "response": {
+        "customers": [
+          {
+            "id": "C1001",
+            "name": "Acme Industrial Supply",
+            "status": "Active",
+            "creditLimit": 50000,
+            "maxCredit": 50000,
+            "maxObligo": 75000,
+            "parentCustomerId": null,
+            "payCode": "N30",
+            "payDes": "Net 30",
+            "customerType": "Wholesale",
+            "spec1": "Tier-A",
+            "salesRep": "Sarah Cohen",
+            "phone": "+1-555-0101",
+            "email": "ap@acme-industrial.example"
+          },
+          {
+            "id": "C1002",
+            "name": "Beacon Retail Group (HQ)",
+            "status": "Active",
+            "creditLimit": 40000,
+            "maxCredit": 40000,
+            "maxObligo": 60000,
+            "parentCustomerId": null,
+            "payCode": "N45",
+            "payDes": "Net 45",
+            "customerType": "Chain HQ",
+            "spec1": "Multi-Branch",
+            "salesRep": "Sarah Cohen",
+            "phone": "+1-555-0200",
+            "email": "finance@beacon-retail.example"
+          },
+          {
+            "id": "C1002-N",
+            "name": "Beacon Retail — North Branch",
+            "status": "Active",
+            "creditLimit": 15000,
+            "maxCredit": 15000,
+            "maxObligo": 20000,
+            "parentCustomerId": "C1002",
+            "payCode": "N45",
+            "payDes": "Net 45",
+            "customerType": "Chain Branch",
+            "spec1": "Multi-Branch",
+            "salesRep": "Sarah Cohen",
+            "phone": "+1-555-0210",
+            "email": "north@beacon-retail.example"
+          },
+          {
+            "id": "C1002-S",
+            "name": "Beacon Retail — South Branch",
+            "status": "Active",
+            "creditLimit": 15000,
+            "maxCredit": 15000,
+            "maxObligo": 20000,
+            "parentCustomerId": "C1002",
+            "payCode": "N45",
+            "payDes": "Net 45",
+            "customerType": "Chain Branch",
+            "spec1": "Multi-Branch",
+            "salesRep": "David Mizrahi",
+            "phone": "+1-555-0220",
+            "email": "south@beacon-retail.example"
+          },
+          {
+            "id": "C1003",
+            "name": "Crestline Hospitality",
+            "status": "Active",
+            "creditLimit": 30000,
+            "maxCredit": 30000,
+            "maxObligo": 45000,
+            "parentCustomerId": null,
+            "payCode": "N30",
+            "payDes": "Net 30",
+            "customerType": "Hospitality",
+            "spec1": "Tier-A",
+            "salesRep": "David Mizrahi",
+            "phone": "+1-555-0301",
+            "email": "billing@crestline-hosp.example"
+          },
+          {
+            "id": "C1004",
+            "name": "Delta Construction Co.",
+            "status": "Credit Watch",
+            "creditLimit": 25000,
+            "maxCredit": 25000,
+            "maxObligo": 35000,
+            "parentCustomerId": null,
+            "payCode": "N30",
+            "payDes": "Net 30",
+            "customerType": "Contractor",
+            "spec1": "Watchlist",
+            "salesRep": "David Mizrahi",
+            "phone": "+1-555-0401",
+            "email": "accounts@delta-const.example"
+          },
+          {
+            "id": "C1005",
+            "name": "Evergreen Home & Garden",
+            "status": "Active",
+            "creditLimit": 20000,
+            "maxCredit": 20000,
+            "maxObligo": 30000,
+            "parentCustomerId": null,
+            "payCode": "N30",
+            "payDes": "Net 30",
+            "customerType": "Retail",
+            "spec1": "Tier-B",
+            "salesRep": "Sarah Cohen",
+            "phone": "+1-555-0501",
+            "email": "ap@evergreen-hg.example"
+          }
+        ],
+        "pagination": {
+          "returned": 7,
+          "skip": 0,
+          "top": 20,
+          "hasMore": false,
+          "nextSkip": null
+        }
+      }
+    },
+    "ordersList": {
+      "tool": "priority_list_orders",
+      "args": {
+        "top": 20
+      },
+      "response": {
+        "orders": [
+          {
+            "ORDNAME": "SO2600103",
+            "CURDATE": "2026-11-28T00:00:00Z",
+            "CUSTNAME": "C1003",
+            "CDES": "Crestline Hospitality",
+            "ORDSTATUSDES": "Confirmed",
+            "QPRICE": 1581.2,
+            "TOTPRICE": 1850,
+            "CODE": "USD"
+          },
+          {
+            "ORDNAME": "SO2600102",
+            "CURDATE": "2026-11-27T00:00:00Z",
+            "CUSTNAME": "C1002",
+            "CDES": "Beacon Retail Group (HQ)",
+            "ORDSTATUSDES": "Draft",
+            "QPRICE": 1794.87,
+            "TOTPRICE": 2100,
+            "CODE": "USD"
+          },
+          {
+            "ORDNAME": "SO2600101",
+            "CURDATE": "2026-11-25T00:00:00Z",
+            "CUSTNAME": "C1001",
+            "CDES": "Acme Industrial Supply",
+            "ORDSTATUSDES": "Confirmed",
+            "QPRICE": 4102.56,
+            "TOTPRICE": 4800,
+            "CODE": "USD"
+          },
+          {
+            "ORDNAME": "SO2600104",
+            "CURDATE": "2026-11-23T00:00:00Z",
+            "CUSTNAME": "C1004",
+            "CDES": "Delta Construction Co.",
+            "ORDSTATUSDES": "On Hold",
+            "QPRICE": 5299.15,
+            "TOTPRICE": 6200,
+            "CODE": "USD"
+          }
+        ],
+        "pagination": {
+          "returned": 4,
+          "top": 20,
+          "skip": 0
+        }
+      }
+    },
+    "productsList": {
+      "tool": "priority_list_products",
+      "args": {
+        "top": 20
+      },
+      "response": {
+        "products": [
+          {
+            "PARTNAME": "FILT-50",
+            "PARTDES": "High-Flow Cartridge Filter 50mm",
+            "FAMILYDES": "Filtration"
+          },
+          {
+            "PARTNAME": "FILT-80",
+            "PARTDES": "Industrial Sand Filter 80mm",
+            "FAMILYDES": "Filtration"
+          },
+          {
+            "PARTNAME": "GAUGE-01",
+            "PARTDES": "Stainless Pressure Gauge 0-10 Bar",
+            "FAMILYDES": "Spares"
+          },
+          {
+            "PARTNAME": "PUMP-100",
+            "PARTDES": "Centrifugal Pump 1.5HP",
+            "FAMILYDES": "Pumps"
+          },
+          {
+            "PARTNAME": "PUMP-250",
+            "PARTDES": "Heavy-Duty Dewatering Pump 3HP",
+            "FAMILYDES": "Pumps"
+          },
+          {
+            "PARTNAME": "SEAL-KIT",
+            "PARTDES": "Mechanical Seal Service Kit",
+            "FAMILYDES": "Spares"
+          },
+          {
+            "PARTNAME": "VALVE-12",
+            "PARTDES": "Brass Check Valve 1.5\"",
+            "FAMILYDES": "Valves"
+          },
+          {
+            "PARTNAME": "VALVE-24",
+            "PARTDES": "Motorized Control Valve 2\"",
+            "FAMILYDES": "Valves"
+          }
+        ],
+        "pagination": {
+          "returned": 8,
+          "top": 20,
+          "skip": 0
+        },
+        "meta": {
+          "source": "Priority read observations",
+          "complete": null,
+          "traceId": "70f8f2a0-38ab-4e02-8a86-7f3e9a115c7d",
+          "nextCursor": null,
+          "warnings": [],
+          "observedAt": "2026-11-29T20:55:41.647Z",
+          "firstObservedAt": "2026-11-29T20:55:41.647Z",
+          "lastObservedAt": "2026-11-29T20:55:41.647Z",
+          "freshness": "live",
+          "ageMs": 0,
+          "liveReads": 1,
+          "cachedReads": 0,
+          "sensitiveReads": 1
+        }
+      }
+    },
+    "stockPump100": {
+      "tool": "priority_get_stock_levels",
+      "args": {
+        "productId": "PUMP-100"
+      },
+      "response": {
+        "productId": "PUMP-100",
+        "totalOnHand": 124,
+        "byWarehouse": [
+          {
+            "warehouse": "MAIN",
+            "location": "0",
+            "balance": 84,
+            "baseBalance": 84,
+            "unit": "EA"
+          },
+          {
+            "warehouse": "BONDED",
+            "location": "0",
+            "balance": 40,
+            "baseBalance": 40,
+            "unit": "EA"
+          }
+        ],
+        "meta": {
+          "source": "Priority read observations",
+          "complete": null,
+          "traceId": "b62492d6-a39b-481f-ac11-e702e6584486",
+          "nextCursor": null,
+          "warnings": [],
+          "observedAt": "2026-11-29T20:55:41.648Z",
+          "firstObservedAt": "2026-11-29T20:55:41.648Z",
+          "lastObservedAt": "2026-11-29T20:55:41.648Z",
+          "freshness": "live",
+          "ageMs": 0,
+          "liveReads": 1,
+          "cachedReads": 0,
+          "sensitiveReads": 1
+        }
+      }
+    },
+    "stockPump250": {
+      "tool": "priority_get_stock_levels",
+      "args": {
+        "productId": "PUMP-250"
+      },
+      "response": {
+        "productId": "PUMP-250",
+        "totalOnHand": 42,
+        "byWarehouse": [
+          {
+            "warehouse": "MAIN",
+            "location": "0",
+            "balance": 22,
+            "baseBalance": 22,
+            "unit": "EA"
+          },
+          {
+            "warehouse": "BONDED",
+            "location": "0",
+            "balance": 20,
+            "baseBalance": 20,
+            "unit": "EA"
+          }
+        ],
+        "meta": {
+          "source": "Priority read observations",
+          "complete": null,
+          "traceId": "e55eb12d-fcad-43fa-b62a-e70a37d8ccf8",
+          "nextCursor": null,
+          "warnings": [],
+          "observedAt": "2026-11-29T20:55:41.648Z",
+          "firstObservedAt": "2026-11-29T20:55:41.648Z",
+          "lastObservedAt": "2026-11-29T20:55:41.648Z",
+          "freshness": "live",
+          "ageMs": 0,
+          "liveReads": 1,
+          "cachedReads": 0,
+          "sensitiveReads": 1
+        }
+      }
+    },
+    "stockValve24": {
+      "tool": "priority_get_stock_levels",
+      "args": {
+        "productId": "VALVE-24"
+      },
+      "response": {
+        "productId": "VALVE-24",
+        "totalOnHand": 0,
+        "byWarehouse": [
+          {
+            "warehouse": "MAIN",
+            "location": "0",
+            "balance": 0,
+            "baseBalance": 0,
+            "unit": "EA"
+          }
+        ],
+        "meta": {
+          "source": "Priority read observations",
+          "complete": null,
+          "traceId": "5186264b-567f-4596-bd1e-86dd85353469",
+          "nextCursor": null,
+          "warnings": [],
+          "observedAt": "2026-11-29T20:55:41.648Z",
+          "firstObservedAt": "2026-11-29T20:55:41.648Z",
+          "lastObservedAt": "2026-11-29T20:55:41.648Z",
+          "freshness": "live",
+          "ageMs": 0,
+          "liveReads": 1,
+          "cachedReads": 0,
+          "sensitiveReads": 1
+        }
+      }
+    },
+    "salesReport": {
+      "tool": "priority_product_sales_by_period",
+      "args": {
+        "products": [
+          "PUMP-100",
+          "PUMP-250"
+        ],
+        "fromDate": "2026-09-30",
+        "toDate": "2026-11-29",
+        "bucket": "month"
+      },
+      "response": {
+        "products": [
+          "PUMP-100",
+          "PUMP-250"
+        ],
+        "range": {
+          "from": "2026-09-30",
+          "to": "2026-11-29"
+        },
+        "bucket": "month",
+        "metric": "quantity",
+        "rows": [
+          {
+            "period": "2026-10",
+            "PUMP-100": 12,
+            "PUMP-250": 0,
+            "total": 12
+          },
+          {
+            "period": "2026-11",
+            "PUMP-100": 10,
+            "PUMP-250": 6,
+            "total": 16
+          }
+        ],
+        "columnTotals": {
+          "PUMP-100": 22,
+          "PUMP-250": 6
+        },
+        "grandTotal": 28,
+        "meta": {
+          "complete": true,
+          "coverageComplete": true,
+          "consistency": "multi-observation",
+          "snapshotConsistent": false,
+          "firstObservedAt": "2026-11-29T20:55:41.651Z",
+          "lastObservedAt": "2026-11-29T20:55:41.652Z",
+          "retainedWindows": [],
+          "recomputedWindows": [
+            {
+              "source": "AINVOICES",
+              "from": "2026-09-30",
+              "to": "2026-10-30"
+            },
+            {
+              "source": "AINVOICES",
+              "from": "2026-10-31",
+              "to": "2026-11-29"
+            },
+            {
+              "source": "DOCUMENTS_D",
+              "from": "2026-09-30",
+              "to": "2026-10-30"
+            },
+            {
+              "source": "DOCUMENTS_D",
+              "from": "2026-10-31",
+              "to": "2026-11-29"
+            }
+          ],
+          "missingWindows": [],
+          "scans": [
+            {
+              "source": "AINVOICES",
+              "from": "2026-09-30",
+              "to": "2026-10-30",
+              "complete": true,
+              "stopReason": "exhausted",
+              "rows": 1,
+              "pages": 2,
+              "observedAt": "2026-11-29T20:55:41.651Z",
+              "endedAt": "2026-11-29T20:55:41.652Z",
+              "scanStartedAt": "2026-11-29T20:55:41.651Z",
+              "expandedLinesComplete": true
+            },
+            {
+              "source": "AINVOICES",
+              "from": "2026-10-31",
+              "to": "2026-11-29",
+              "complete": true,
+              "stopReason": "exhausted",
+              "rows": 3,
+              "pages": 2,
+              "observedAt": "2026-11-29T20:55:41.651Z",
+              "endedAt": "2026-11-29T20:55:41.652Z",
+              "scanStartedAt": "2026-11-29T20:55:41.651Z",
+              "expandedLinesComplete": true
+            },
+            {
+              "source": "DOCUMENTS_D",
+              "from": "2026-09-30",
+              "to": "2026-10-30",
+              "complete": true,
+              "stopReason": "exhausted",
+              "rows": 0,
+              "pages": 1,
+              "observedAt": "2026-11-29T20:55:41.652Z",
+              "endedAt": "2026-11-29T20:55:41.652Z",
+              "scanStartedAt": "2026-11-29T20:55:41.652Z",
+              "expandedLinesComplete": true
+            },
+            {
+              "source": "DOCUMENTS_D",
+              "from": "2026-10-31",
+              "to": "2026-11-29",
+              "complete": true,
+              "stopReason": "exhausted",
+              "rows": 1,
+              "pages": 2,
+              "observedAt": "2026-11-29T20:55:41.652Z",
+              "endedAt": "2026-11-29T20:55:41.652Z",
+              "scanStartedAt": "2026-11-29T20:55:41.652Z",
+              "expandedLinesComplete": true
+            }
+          ],
+          "expandedLinesComplete": true,
+          "windowsQueried": 4,
+          "deliveryNotesIncluded": true,
+          "deliveryNoteLinesAdded": 0,
+          "invoicesCounted": 4,
+          "timezone": "Date-only ranges use UTC day boundaries; buckets preserve the Priority source calendar date.",
+          "note": "Coverage is best effort across multiple observations, not one database snapshot. Earlier retained windows may have changed since they were read.",
+          "resumable": true,
+          "resumeHandle": "IFmyO2SGDtNSJF7bSweyTHCQ9rvaj2z14F9aFAfZYOc",
+          "queryHash": "71fd37a1a77915e02a1cf0aa136eb163fda90d89f6086f9f4b52d04552471c9f",
+          "detail": {
+            "totalRows": 2,
+            "returnedRows": 2,
+            "pageSize": 100,
+            "nextPage": null,
+            "resourceUri": "priority://results/IFmyO2SGDtNSJF7bSweyTHCQ9rvaj2z14F9aFAfZYOc/71fd37a1a77915e02a1cf0aa136eb163fda90d89f6086f9f4b52d04552471c9f/0",
+            "nextOffset": null,
+            "outputComplete": true
+          }
+        },
+        "warnings": [
+          "Delivery note DLV260501 (2026-11-24) is not yet invoiced; verify it is not a superseded duplicate."
+        ]
+      }
+    },
     "overdueList": {
       "tool": "priority_ar_open_items",
       "args": {
@@ -2850,17 +3394,269 @@
         "meta": {
           "source": "Priority read observations",
           "complete": null,
-          "traceId": "1936f8fb-441f-4334-ba04-444a902db1db",
+          "traceId": "e1e6f977-5004-4757-8fd9-728f973403a2",
           "nextCursor": null,
           "warnings": [],
-          "observedAt": "2026-11-29T20:39:40.301Z",
-          "firstObservedAt": "2026-11-29T20:39:40.301Z",
-          "lastObservedAt": "2026-11-29T20:39:40.301Z",
+          "observedAt": "2026-11-29T20:55:41.654Z",
+          "firstObservedAt": "2026-11-29T20:55:41.654Z",
+          "lastObservedAt": "2026-11-29T20:55:41.654Z",
           "freshness": "live",
           "ageMs": 0,
           "liveReads": 1,
           "cachedReads": 0,
           "sensitiveReads": 1
+        }
+      }
+    },
+    "arC1001": {
+      "tool": "priority_ar_open_items",
+      "args": {
+        "custname": "C1001"
+      },
+      "response": {
+        "mode": "single",
+        "custname": "C1001",
+        "asOfDate": "2026-11-29",
+        "found": true,
+        "customer": {
+          "custname": "C1001",
+          "custdes": "Acme Industrial Supply",
+          "foundInObligo": true,
+          "currency": "USD",
+          "salesRep": "Sarah Cohen",
+          "accDebit": 18450,
+          "chequeDebit": 6200,
+          "ordDebit": 4800,
+          "docDebit": 1550,
+          "ivDebit": 18450,
+          "credit": 24650,
+          "obligo": 31000,
+          "maxCredit": 50000,
+          "maxObligo": 75000,
+          "creditRest": 25350,
+          "items": [
+            {
+              "ivnum": "SI260101",
+              "dueDate": "2026-10-22",
+              "docDate": "2026-09-22",
+              "amount": 5400,
+              "currency": "USD",
+              "pattern": "SI",
+              "details": "Sales invoice — pump batch",
+              "accName": "1100",
+              "daysOverdue": 38
+            },
+            {
+              "ivnum": "SI260118",
+              "dueDate": "2026-11-10",
+              "docDate": "2026-10-11",
+              "amount": 4250,
+              "currency": "USD",
+              "pattern": "SI",
+              "details": "Sales invoice — filtration kits",
+              "accName": "1100",
+              "daysOverdue": 19
+            },
+            {
+              "ivnum": "SI260132",
+              "dueDate": "2026-11-22",
+              "docDate": "2026-10-23",
+              "amount": 3800,
+              "currency": "USD",
+              "pattern": "SI",
+              "details": "Sales invoice — valves restock",
+              "accName": "1100",
+              "daysOverdue": 7
+            },
+            {
+              "ivnum": "SI260145",
+              "dueDate": "2026-12-13",
+              "docDate": "2026-11-13",
+              "amount": 5000,
+              "currency": "USD",
+              "pattern": "SI",
+              "details": "Current invoice — not yet due",
+              "accName": "1100",
+              "daysOverdue": -14
+            }
+          ],
+          "itemsCount": 4,
+          "itemsSum": 18450,
+          "unallocatedCreditsSum": 0,
+          "reconcilesToAccDebit": true,
+          "reconciliationDiff": 0,
+          "agingBuckets": {
+            "notDue": 5000,
+            "d1_15": 3800,
+            "d16_30": 4250,
+            "d31_60": 5400,
+            "d61_90": 0,
+            "d90Plus": 0
+          },
+          "overdueGross": 13450,
+          "netOverdue": 13450,
+          "openReturnsAndOrders": {
+            "openDeliveryDocs": [
+              {
+                "docNo": "RET260088",
+                "docCode": "RET",
+                "date": "2026-11-26",
+                "amount": -850,
+                "vat": -144.5,
+                "currency": "USD"
+              },
+              {
+                "docNo": "DLV260501",
+                "docCode": "DLV",
+                "date": "2026-11-24",
+                "amount": 2400,
+                "vat": 408,
+                "currency": "USD"
+              }
+            ],
+            "openDeliveryDocsCount": 2,
+            "openDeliveryDocsSum": 1550,
+            "openReturnsCount": 1,
+            "openReturnsSum": -850,
+            "openOrders": [
+              {
+                "ordName": "SO2600101",
+                "date": "2026-11-25",
+                "status": "Confirmed",
+                "amount": 4800,
+                "currency": "USD"
+              }
+            ],
+            "openOrdersCount": 1,
+            "openOrdersSum": 4800
+          }
+        },
+        "meta": {
+          "source": "Priority read observations",
+          "complete": null,
+          "traceId": "e8af154c-8af3-4d91-9d98-e67531e1da61",
+          "nextCursor": null,
+          "warnings": [],
+          "observedAt": "2026-11-29T20:55:41.655Z",
+          "firstObservedAt": "2026-11-29T20:55:41.655Z",
+          "lastObservedAt": "2026-11-29T20:55:41.655Z",
+          "freshness": "live",
+          "ageMs": 0,
+          "liveReads": 3,
+          "cachedReads": 0,
+          "sensitiveReads": 2
+        }
+      }
+    },
+    "arC1004": {
+      "tool": "priority_ar_open_items",
+      "args": {
+        "custname": "C1004"
+      },
+      "response": {
+        "mode": "single",
+        "custname": "C1004",
+        "asOfDate": "2026-11-29",
+        "found": true,
+        "customer": {
+          "custname": "C1004",
+          "custdes": "Delta Construction Co.",
+          "foundInObligo": true,
+          "currency": "USD",
+          "salesRep": "David Mizrahi",
+          "accDebit": 34900,
+          "chequeDebit": 0,
+          "ordDebit": 6200,
+          "docDebit": 0,
+          "ivDebit": 34900,
+          "credit": 34900,
+          "obligo": 41100,
+          "maxCredit": 25000,
+          "maxObligo": 35000,
+          "creditRest": -9900,
+          "items": [
+            {
+              "ivnum": "SI260041",
+              "dueDate": "2026-08-13",
+              "docDate": "2026-07-14",
+              "amount": 14200,
+              "currency": "USD",
+              "pattern": "SI",
+              "details": "Site A heavy pumps — 90+ overdue",
+              "accName": "1100",
+              "daysOverdue": 108
+            },
+            {
+              "ivnum": "SI260067",
+              "dueDate": "2026-09-16",
+              "docDate": "2026-08-17",
+              "amount": 12500,
+              "currency": "USD",
+              "pattern": "SI",
+              "details": "Site B manifold package — 61-90 overdue",
+              "accName": "1100",
+              "daysOverdue": 74
+            },
+            {
+              "ivnum": "SI260098",
+              "dueDate": "2026-10-18",
+              "docDate": "2026-09-18",
+              "amount": 8200,
+              "currency": "USD",
+              "pattern": "SI",
+              "details": "Maintenance spares — 31-60 overdue",
+              "accName": "1100",
+              "daysOverdue": 42
+            }
+          ],
+          "itemsCount": 3,
+          "itemsSum": 34900,
+          "unallocatedCreditsSum": 0,
+          "reconcilesToAccDebit": true,
+          "reconciliationDiff": 0,
+          "agingBuckets": {
+            "notDue": 0,
+            "d1_15": 0,
+            "d16_30": 0,
+            "d31_60": 8200,
+            "d61_90": 12500,
+            "d90Plus": 14200
+          },
+          "overdueGross": 34900,
+          "netOverdue": 34900,
+          "openReturnsAndOrders": {
+            "openDeliveryDocs": [],
+            "openDeliveryDocsCount": 0,
+            "openDeliveryDocsSum": 0,
+            "openReturnsCount": 0,
+            "openReturnsSum": 0,
+            "openOrders": [
+              {
+                "ordName": "SO2600104",
+                "date": "2026-11-23",
+                "status": "On Hold",
+                "amount": 6200,
+                "currency": "USD"
+              }
+            ],
+            "openOrdersCount": 1,
+            "openOrdersSum": 6200
+          }
+        },
+        "meta": {
+          "source": "Priority read observations",
+          "complete": null,
+          "traceId": "e0ebad19-0916-4672-8d5a-d12f3ffa2f68",
+          "nextCursor": null,
+          "warnings": [],
+          "observedAt": "2026-11-29T20:55:41.655Z",
+          "firstObservedAt": "2026-11-29T20:55:41.655Z",
+          "lastObservedAt": "2026-11-29T20:55:41.655Z",
+          "freshness": "live",
+          "ageMs": 0,
+          "liveReads": 3,
+          "cachedReads": 0,
+          "sensitiveReads": 2
         }
       }
     },
@@ -2947,12 +3743,12 @@
         "meta": {
           "source": "Priority read observations",
           "complete": null,
-          "traceId": "b2dbe7ec-174a-47d2-a33d-732def8c6c09",
+          "traceId": "b4e5628f-faee-4e60-8217-e921235e3f5a",
           "nextCursor": null,
           "warnings": [],
-          "observedAt": "2026-11-29T20:39:40.303Z",
-          "firstObservedAt": "2026-11-29T20:39:40.303Z",
-          "lastObservedAt": "2026-11-29T20:39:40.303Z",
+          "observedAt": "2026-11-29T20:55:41.656Z",
+          "firstObservedAt": "2026-11-29T20:55:41.656Z",
+          "lastObservedAt": "2026-11-29T20:55:41.656Z",
           "freshness": "live",
           "ageMs": 0,
           "liveReads": 1,
@@ -3056,12 +3852,12 @@
         "meta": {
           "source": "Priority read observations",
           "complete": null,
-          "traceId": "342d8e20-595f-4ef8-b6e3-dc7cf63a8cd7",
+          "traceId": "a24dd104-ca3b-4316-851f-aaa6df5fb7a5",
           "nextCursor": null,
           "warnings": [],
-          "observedAt": "2026-11-29T20:39:40.304Z",
-          "firstObservedAt": "2026-11-29T20:39:40.304Z",
-          "lastObservedAt": "2026-11-29T20:39:40.304Z",
+          "observedAt": "2026-11-29T20:55:41.656Z",
+          "firstObservedAt": "2026-11-29T20:55:41.656Z",
+          "lastObservedAt": "2026-11-29T20:55:41.656Z",
           "freshness": "live",
           "ageMs": 0,
           "liveReads": 1,
@@ -3235,12 +4031,12 @@
         "meta": {
           "source": "Priority read observations",
           "complete": null,
-          "traceId": "2f721414-3a0e-4b34-b89e-748293a37082",
+          "traceId": "533c773b-f26f-422c-9288-d4c288282f0d",
           "nextCursor": null,
           "warnings": [],
-          "observedAt": "2026-11-29T20:39:40.304Z",
-          "firstObservedAt": "2026-11-29T20:39:40.304Z",
-          "lastObservedAt": "2026-11-29T20:39:40.305Z",
+          "observedAt": "2026-11-29T20:55:41.656Z",
+          "firstObservedAt": "2026-11-29T20:55:41.656Z",
+          "lastObservedAt": "2026-11-29T20:55:41.656Z",
           "freshness": "live",
           "ageMs": 1,
           "liveReads": 4,
@@ -3319,12 +4115,12 @@
         "meta": {
           "source": "Priority read observations",
           "complete": null,
-          "traceId": "cf70b8fe-4999-44fc-b69e-166d00bc03a0",
+          "traceId": "09b7754a-0e62-4260-a184-e17c9dbad115",
           "nextCursor": null,
           "warnings": [],
-          "observedAt": "2026-11-29T20:39:40.305Z",
-          "firstObservedAt": "2026-11-29T20:39:40.305Z",
-          "lastObservedAt": "2026-11-29T20:39:40.305Z",
+          "observedAt": "2026-11-29T20:55:41.657Z",
+          "firstObservedAt": "2026-11-29T20:55:41.657Z",
+          "lastObservedAt": "2026-11-29T20:55:41.657Z",
           "freshness": "live",
           "ageMs": 0,
           "liveReads": 1,
@@ -3448,12 +4244,12 @@
         "meta": {
           "source": "Priority read observations",
           "complete": null,
-          "traceId": "db6fdf62-0ae7-4eb1-9979-314aa2095fae",
+          "traceId": "f8a233f9-bc2b-492f-bb81-9763802baa1e",
           "nextCursor": null,
           "warnings": [],
-          "observedAt": "2026-11-29T20:39:40.306Z",
-          "firstObservedAt": "2026-11-29T20:39:40.306Z",
-          "lastObservedAt": "2026-11-29T20:39:40.306Z",
+          "observedAt": "2026-11-29T20:55:41.657Z",
+          "firstObservedAt": "2026-11-29T20:55:41.657Z",
+          "lastObservedAt": "2026-11-29T20:55:41.657Z",
           "freshness": "live",
           "ageMs": 0,
           "liveReads": 1,
@@ -3622,12 +4418,12 @@
         "meta": {
           "source": "Priority read observations",
           "complete": null,
-          "traceId": "5914e451-342b-43c9-bc76-421ecf62fd67",
+          "traceId": "aa550ffc-9079-4875-b512-d3ece7cacaed",
           "nextCursor": null,
           "warnings": [],
-          "observedAt": "2026-11-29T20:39:40.306Z",
-          "firstObservedAt": "2026-11-29T20:39:40.306Z",
-          "lastObservedAt": "2026-11-29T20:39:40.307Z",
+          "observedAt": "2026-11-29T20:55:41.657Z",
+          "firstObservedAt": "2026-11-29T20:55:41.657Z",
+          "lastObservedAt": "2026-11-29T20:55:41.658Z",
           "freshness": "live",
           "ageMs": 1,
           "liveReads": 5,
@@ -3782,17 +4578,51 @@
         "meta": {
           "source": "Priority read observations",
           "complete": null,
-          "traceId": "f653f5aa-3e3f-45ee-bca6-e9aaf86e7e99",
+          "traceId": "2ba4e181-7dde-4c92-9424-cc916b001466",
           "nextCursor": null,
           "warnings": [],
-          "observedAt": "2026-11-29T20:39:40.308Z",
-          "firstObservedAt": "2026-11-29T20:39:40.308Z",
-          "lastObservedAt": "2026-11-29T20:39:40.308Z",
+          "observedAt": "2026-11-29T20:55:41.659Z",
+          "firstObservedAt": "2026-11-29T20:55:41.659Z",
+          "lastObservedAt": "2026-11-29T20:55:41.659Z",
           "freshness": "live",
-          "ageMs": 1,
+          "ageMs": 0,
           "liveReads": 6,
           "cachedReads": 0,
           "sensitiveReads": 3
+        }
+      }
+    },
+    "costingReadiness": {
+      "tool": "impfile_costing_readiness",
+      "args": {},
+      "response": {
+        "mutates": false,
+        "since": "2025-11-29",
+        "readyToRun": true,
+        "costingNeeded": false,
+        "lastCostingAt": "2026-11-19T00:00:00Z",
+        "blockers": [],
+        "pendingFiles": [],
+        "ambiguousFiles": [],
+        "draftReleases": [],
+        "scanned": {
+          "releases": 1,
+          "complete": true
+        },
+        "meta": {
+          "source": "Priority read observations",
+          "complete": null,
+          "traceId": "861b58cb-7a66-4c15-aded-6317e3997665",
+          "nextCursor": null,
+          "warnings": [],
+          "observedAt": "2026-11-29T20:55:41.660Z",
+          "firstObservedAt": "2026-11-29T20:55:41.660Z",
+          "lastObservedAt": "2026-11-29T20:55:41.660Z",
+          "freshness": "live",
+          "ageMs": 0,
+          "liveReads": 3,
+          "cachedReads": 0,
+          "sensitiveReads": 1
         }
       }
     },

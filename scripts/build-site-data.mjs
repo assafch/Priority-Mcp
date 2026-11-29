@@ -70,8 +70,26 @@ try {
     })
     .sort((a, b) => a.domain.localeCompare(b.domain) || a.name.localeCompare(b.name));
 
-  // Capture authentic outputs for all 5 showcase scenarios directly from --demo
+  // Capture authentic outputs for every interactive chatbot capability directly from --demo
+  const whoami = await runCall('priority_get_current_user', {});
+  const customersList = await runCall('priority_list_customers', { top: 20 });
+  const ordersList = await runCall('priority_list_orders', { top: 20 });
+  const productsList = await runCall('priority_list_products', { top: 20 });
+  const stockPump100 = await runCall('priority_get_stock_levels', { productId: 'PUMP-100' });
+  const stockPump250 = await runCall('priority_get_stock_levels', { productId: 'PUMP-250' });
+  const stockValve24 = await runCall('priority_get_stock_levels', { productId: 'VALVE-24' });
+  const today = new Date();
+  const fromDate = new Date(today.getTime() - 60 * 86_400_000).toISOString().slice(0, 10);
+  const toDate = today.toISOString().slice(0, 10);
+  const salesReport = await runCall('priority_product_sales_by_period', {
+    products: ['PUMP-100', 'PUMP-250'],
+    fromDate,
+    toDate,
+    bucket: 'month',
+  });
   const overdueList = await runCall('priority_ar_open_items', { overdueOnly: true, limit: 10 });
+  const arC1001 = await runCall('priority_ar_open_items', { custname: 'C1001' });
+  const arC1004 = await runCall('priority_ar_open_items', { custname: 'C1004' });
   const deltaReceipts = await runCall('priority_customer_receipts_cheques', {
     custname: 'C1004',
     sinceDays: 90,
@@ -92,6 +110,7 @@ try {
   const impGet = await runCall('impfile_get', { impfnum: 'IM99000101' });
   const impPreflight = await runCall('impfile_preflight', { impfnum: 'IM99000101' });
   const impCostReport = await runCall('impfile_cost_report', { impfnum: 'IM99000102' });
+  const costingReadiness = await runCall('impfile_costing_readiness', {});
   const orderPreview = await runCall('priority_create_order', {
     customerId: 'C1001',
     items: [{ productId: 'PUMP-100', quantity: 5 }],
@@ -106,6 +125,31 @@ try {
   const createdOrdName = orderExecuted.response?.order?.ORDNAME ?? 'SO2600201';
   const orderReadback = await runCall('priority_get_order', { orderNumber: createdOrdName });
 
+  const snapshots = {
+    whoami,
+    customersList,
+    ordersList,
+    productsList,
+    stockPump100,
+    stockPump250,
+    stockValve24,
+    salesReport,
+    overdueList,
+    arC1001,
+    arC1004,
+    deltaReceipts,
+    acmeReceipts,
+    chainBranches,
+    creditNetted,
+    impGet,
+    impPreflight,
+    impCostReport,
+    costingReadiness,
+    orderPreview,
+    orderExecuted,
+    orderReadback,
+  };
+
   const out = {
     version: packageVersion,
     generatedAt: new Date().toISOString().slice(0, 10),
@@ -119,19 +163,7 @@ try {
       importSteps: 12,
     },
     tools,
-    snapshots: {
-      overdueList,
-      deltaReceipts,
-      acmeReceipts,
-      chainBranches,
-      creditNetted,
-      impGet,
-      impPreflight,
-      impCostReport,
-      orderPreview,
-      orderExecuted,
-      orderReadback,
-    },
+    snapshots,
   };
 
   const outDir = join(root, 'site');
@@ -145,7 +177,7 @@ try {
     'utf8',
   );
   console.error(
-    `[site] Wrote site/showcase-data.json & site/showcase-data.js (${tools.length} tools, 11 live demo snapshots).`,
+    `[site] Wrote site/showcase-data.json & site/showcase-data.js (${tools.length} tools, ${Object.keys(snapshots).length} live demo snapshots).`,
   );
 } finally {
   await client.close();
