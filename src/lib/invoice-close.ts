@@ -519,7 +519,7 @@ async function readJournal(
       const doc = await client.get<Record<string, unknown>>(
         id.form,
         { IVNUM: final.IVNUM, DEBIT: final.DEBIT, IVTYPE: final.IVTYPE },
-        `?$select=IVNUM&$expand=${subform}`,
+        `?$select=IVNUM,DEBIT,IVTYPE&$expand=${subform}`,
         { cache: false },
       );
       const lines = doc?.[subform];

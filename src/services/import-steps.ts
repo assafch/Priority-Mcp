@@ -620,7 +620,7 @@ export async function readReceiptDocs(
       : `DOCNO eq '${escapeODataString(by.docno)}'`;
   const qb = new ODataBuilder()
     .filter(filter)
-    .select('DOCNO', 'STATDES', 'TOWARHSNAME', 'TOLOCNAME', 'IVNUM', 'TOTPRICE', 'CURDATE')
+    .select('DOCNO', 'TYPE', 'STATDES', 'TOWARHSNAME', 'TOLOCNAME', 'IVNUM', 'TOTPRICE', 'CURDATE')
     .expand(`${RECEIPT_LINES}($select=KLINE,PARTNAME,TQUANT,PQUANT)`)
     .top(20);
   const res = await client.list<Row>('DOCUMENTS_P', qb.build(), { cache: false });
@@ -1556,7 +1556,7 @@ export async function readReleaseDoc(
 ): Promise<Row | undefined> {
   const qb = new ODataBuilder()
     .filter(`DOCNO eq '${escapeODataString(docno)}'`)
-    .select('DOCNO', 'STATDES', 'DOCREF', 'IMPFNUM', 'CURDATE', 'TOWARHSNAME', 'TOLOCNAME')
+    .select('DOCNO', 'TYPE', 'STATDES', 'DOCREF', 'IMPFNUM', 'CURDATE', 'TOWARHSNAME', 'TOLOCNAME')
     .expand(`${RELEASE_LINES}($select=KLINE,PARTNAME,PQUANT,TQUANT)`)
     .top(2);
   const res = await client.list<Row>('DOCUMENTS_J', qb.build(), { cache: false });

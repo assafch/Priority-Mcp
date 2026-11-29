@@ -58,9 +58,9 @@ export function registerBondedTools(server: McpServer, client: PriorityClient, c
   ): Promise<Array<{ docno: string; status: string; lines: number; linesWithoutCost: number }>> => {
     const qb = new ODataBuilder()
       .filter(`IMPFNUM eq '${escapeODataString(impfnum)}'`)
-      .select('DOCNO', 'STATDES')
+      .select('DOCNO', 'TYPE', 'STATDES')
       .expand(
-        'TRANSORDER_J_SUBFORM($select=PARTNAME,TQUANT,KLINE;$expand=TRANSIMPFILE_SUBFORM($select=IMPFCOST,TOTCOST,UDATE))',
+        'TRANSORDER_J_SUBFORM($select=PARTNAME,TQUANT,KLINE,TYPE;$expand=TRANSIMPFILE_SUBFORM($select=IMPFCOST,TOTCOST,UDATE))',
       )
       .top(200);
     const rows = (await client.list<Row>('DOCUMENTS_J', qb.build(), { cache: false })).value;

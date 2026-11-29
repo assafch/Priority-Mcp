@@ -15,6 +15,7 @@ import {
   aggregateArSummary,
   analyzeReceiptsAndCheques,
   assertCompositeKeySelected,
+  assertObligoKeySelected,
   emptyBranchSummary,
   normalizeObligoCustomer,
   normalizeOpenReturnsAndOrders,
@@ -228,6 +229,11 @@ List mode (omit custname):
     },
     async (params) => {
       try {
+        // CRITICAL Priority 23 OData guard: OBLIGO's entity key is CUST (not CUSTNAME).
+        // Omitting CUST from $select when expanding OBLIGO_FNCITEMS_SUBFORM causes Priority 23
+        // to truncate the HTTP 200 JSON response mid-stream right before the expanded items.
+        assertObligoKeySelected(OBLIGO_AR_SELECT);
+
         const asOf = resolveAsOfDate(params.asOfDate);
 
         if (params.custname) {
