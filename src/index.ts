@@ -3,17 +3,25 @@ import { existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
-import { loadConfig } from './config.js';
+import { isDemoRequested, loadConfig } from './config.js';
 import { startHttpServer } from './http.js';
 import { createLogger } from './logger.js';
 import { createServer } from './server.js';
 
-const envFile = join(resolve(dirname(fileURLToPath(import.meta.url)), '..'), '.env');
-if (existsSync(envFile) && typeof process.loadEnvFile === 'function') {
-  process.loadEnvFile(envFile);
+const demoMode = isDemoRequested(process.env, process.argv);
+if (!demoMode) {
+  const envFile = join(resolve(dirname(fileURLToPath(import.meta.url)), '..'), '.env');
+  if (existsSync(envFile) && typeof process.loadEnvFile === 'function') {
+    process.loadEnvFile(envFile);
+  }
 }
 
-const config = loadConfig();
+const config = loadConfig(process.env, process.argv);
+if (config.priorityDemo) {
+  process.stderr.write(
+    `[demo] Priority MCP Sandbox active (in-memory company "${config.priorityCompany}" — no live ERP connection).\n`,
+  );
+}
 const logger = createLogger(config);
 let close: () => Promise<void>;
 if (config.mcpTransport === 'stdio') {

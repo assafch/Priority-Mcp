@@ -30,6 +30,8 @@
     "dev": "node --experimental-strip-types src/index.ts",
     "build": "tsc",
     "start": "node scripts/start.mjs",
+    "demo": "node scripts/start.mjs --demo",
+    "site:build": "npm run build && node scripts/build-site-data.mjs",
     "web:setup": "npm run build && node dist/web/setup.js",
     "web:start": "node dist/web/index.js",
     "test:web": "vitest run tests/web",
@@ -39,6 +41,7 @@
     "lint": "biome check .",
     "lint:fix": "biome check --fix .",
     "inspect": "npx @modelcontextprotocol/inspector node --experimental-strip-types src/index.ts",
+    "inspect:demo": "npx @modelcontextprotocol/inspector node scripts/start.mjs --demo",
     "benchmark:mcp": "npm run build && node scripts/benchmark-mcp.mjs",
     "evaluate:mcp": "npm run build && node scripts/evaluate-mcp.mjs",
     "profile:readonly": "npm run build && node scripts/profile-readonly.mjs"

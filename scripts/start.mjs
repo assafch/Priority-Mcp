@@ -161,9 +161,14 @@ if (isMain) {
     process.stderr.write(`[start] ${err instanceof Error ? err.message : String(err)}\n`);
     process.exit(1);
   }
-  const envFile = join(root, '.env');
-  if (existsSync(envFile) && typeof process.loadEnvFile === 'function') {
-    process.loadEnvFile(envFile);
+  const demoMode =
+    process.argv.includes('--demo') ||
+    ['1', 'true', 'yes', 'on'].includes((process.env.PRIORITY_DEMO ?? '').trim().toLowerCase());
+  if (!demoMode) {
+    const envFile = join(root, '.env');
+    if (existsSync(envFile) && typeof process.loadEnvFile === 'function') {
+      process.loadEnvFile(envFile);
+    }
   }
   await import(pathToFileURL(join(root, 'dist', 'index.js')).href);
 }

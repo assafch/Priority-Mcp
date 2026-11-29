@@ -1,0 +1,2949 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Priority MCP Server — Live Interactive ERP Chatbot &amp; Demo Sandbox</title>
+  <meta
+    name="description"
+    content="Open-source MCP server for Priority ERP: chat live with 128 tools, 12-step bonded import files, AR aging & cheques, dry-run previews, and approval codes."
+  />
+  <meta property="og:title" content="Priority MCP Server — Live Interactive AI Chatbot for Priority ERP" />
+  <meta
+    property="og:description"
+    content="Try the live interactive chatbot for Priority ERP: AR collections, 12-step import files, landed cost reports, and dryRun/approval-code safety rails."
+  />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg: #090c12;
+      --bg-elev: #111622;
+      --bg-card: #151c2b;
+      --bg-code: #0c1018;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-subtle: #64748b;
+      --accent: #f97316;
+      --accent-hover: #fb923c;
+      --accent-soft: rgba(249, 115, 22, 0.14);
+      --accent-border: rgba(249, 115, 22, 0.38);
+      --teal: #14b8a6;
+      --teal-soft: rgba(20, 184, 166, 0.14);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.15);
+      --blue: #3b82f6;
+      --blue-soft: rgba(59, 130, 246, 0.14);
+      --radius: 14px;
+      --radius-sm: 9px;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      --font-sans: 'Inter', 'Heebo', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    [data-theme='light'] {
+      --bg: #f8fafc;
+      --bg-elev: #ffffff;
+      --bg-card: #ffffff;
+      --bg-code: #0f172a;
+      --border: rgba(15, 23, 42, 0.1);
+      --border-strong: rgba(15, 23, 42, 0.18);
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-subtle: #64748b;
+      --accent: #ea580c;
+      --accent-hover: #c2410c;
+      --accent-soft: rgba(234, 88, 12, 0.1);
+      --accent-border: rgba(234, 88, 12, 0.35);
+      --teal: #0d9488;
+      --teal-soft: rgba(13, 148, 136, 0.1);
+      --green: #059669;
+      --green-soft: rgba(5, 150, 105, 0.1);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.1);
+      --red: #dc2626;
+      --red-soft: rgba(220, 38, 38, 0.1);
+      --blue: #2563eb;
+      --blue-soft: rgba(37, 99, 235, 0.1);
+      --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.58;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 22px;
+    }
+
+    /* Nav */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 0.98rem;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 29px;
+      height: 29px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), #fb923c);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.88rem;
+      box-shadow: 0 4px 14px rgba(249, 115, 22, 0.35);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.79rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-card);
+    }
+
+    /* Compact Hero + Main-Screen Live Chatbot */
+    .hero {
+      padding: 34px 0 36px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: -140px auto auto 50%;
+      transform: translateX(-50%);
+      width: 860px;
+      height: 380px;
+      background: radial-gradient(ellipse at center, rgba(249, 115, 22, 0.13), transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-top {
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .hero-copy {
+      max-width: 720px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      margin-bottom: 12px;
+    }
+
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 4px var(--green-soft);
+    }
+
+    h1 {
+      font-size: clamp(1.75rem, 3.2vw, 2.55rem);
+      font-weight: 800;
+      line-height: 1.13;
+      letter-spacing: -0.03em;
+      margin-bottom: 10px;
+    }
+
+    .hero-accent {
+      color: var(--accent);
+    }
+
+    .hero-sub {
+      font-size: 0.96rem;
+      color: var(--text-muted);
+      max-width: 640px;
+    }
+
+    .hero-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .mini-stat {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 13px;
+      min-width: 96px;
+      text-align: center;
+    }
+
+    .mini-stat-v {
+      font-size: 1.05rem;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .mini-stat-l {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    /* Live Interactive Chatbot Workbench */
+    .workbench {
+      position: relative;
+      background: var(--bg-elev);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1.16fr 0.84fr;
+      min-height: 600px;
+    }
+
+    .chat-pane {
+      display: flex;
+      flex-direction: column;
+      border-inline-end: 1px solid var(--border);
+      min-width: 0;
+      height: 640px;
+    }
+
+    .chat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: color-mix(in srgb, var(--bg-card) 65%, var(--bg));
+      gap: 10px;
+    }
+
+    .chat-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .bot-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--accent), #fb923c);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.8rem;
+      flex-shrink: 0;
+    }
+
+    .chat-title {
+      font-weight: 700;
+      font-size: 0.88rem;
+      line-height: 1.2;
+    }
+
+    .chat-status {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chat-header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .msg-row.user {
+      align-items: flex-end;
+    }
+
+    .msg-row.bot {
+      align-items: flex-start;
+    }
+
+    .chat-user {
+      background: var(--accent);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 14px 14px 4px 14px;
+      max-width: 86%;
+      font-size: 0.9rem;
+      font-weight: 500;
+      word-break: break-word;
+    }
+
+    [dir='rtl'] .chat-user {
+      border-radius: 14px 14px 14px 4px;
+    }
+
+    .tool-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-width: 100%;
+    }
+
+    .tool-chip {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 4px 9px;
+      border-radius: 7px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      direction: ltr;
+    }
+
+    .tool-chip.active,
+    .tool-chip:hover {
+      border-color: var(--accent-border);
+      color: var(--text);
+      background: var(--accent-soft);
+    }
+
+    .chip-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      flex-shrink: 0;
+    }
+
+    .chip-dot.pulse {
+      background: var(--accent);
+      animation: pulse 0.9s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    .chat-assistant {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 0.88rem;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .assistant-lead {
+      color: var(--text);
+      font-weight: 500;
+      line-height: 1.5;
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .action-btn {
+      background: var(--accent);
+      color: #fff;
+      border: 1px solid var(--accent);
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      transition: background 0.15s ease;
+    }
+
+    .action-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .action-btn:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    .action-btn.secondary {
+      background: var(--bg-elev);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      font-weight: 600;
+    }
+
+    .action-btn.secondary:hover {
+      border-color: var(--accent-border);
+    }
+
+    /* Quick Prompt Strip + Composer */
+    .quick-prompts {
+      padding: 9px 14px;
+      border-top: 1px solid var(--border);
+      background: color-mix(in srgb, var(--bg-card) 45%, var(--bg));
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .qp-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text-muted);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .qp-btn:hover {
+      color: var(--accent);
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+    }
+
+    .composer {
+      display: flex;
+      gap: 8px;
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-elev);
+    }
+
+    .composer-input {
+      flex: 1;
+      min-width: 0;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 10px 14px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.88rem;
+    }
+
+    .composer-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .send-btn {
+      background: var(--accent);
+      color: #fff;
+      border: 1px solid var(--accent);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+
+    .send-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    /* Visual Data Cards inside chat */
+    .viz-box {
+      background: color-mix(in srgb, var(--bg) 55%, var(--bg-card));
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px 13px;
+      min-width: 0;
+    }
+
+    .viz-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .aging-bar {
+      display: flex;
+      height: 13px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--border);
+      margin-bottom: 9px;
+    }
+
+    .aging-legend {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px 8px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+    }
+
+    .mini-table th {
+      text-align: start;
+      color: var(--text-subtle);
+      font-weight: 600;
+      padding: 5px 6px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.71rem;
+    }
+
+    .mini-table td {
+      padding: 6px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .mini-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge-green {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+    .badge-amber {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+    .badge-red {
+      background: var(--red-soft);
+      color: var(--red);
+    }
+    .badge-blue {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+    .badge-teal {
+      background: var(--teal-soft);
+      color: var(--teal);
+    }
+    .badge-orange {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .alert-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .callout-pill {
+      flex: 1 1 160px;
+      min-width: 0;
+      padding: 9px 11px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      border: 1px solid var(--border);
+    }
+
+    .callout-pill strong {
+      display: block;
+      font-size: 0.71rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 2px;
+    }
+
+    .callout-warn {
+      background: var(--amber-soft);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+    .callout-danger {
+      background: var(--red-soft);
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+    .callout-ok {
+      background: var(--green-soft);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    /* Wire Inspector (Right Pane) */
+    .wire-pane {
+      background: var(--bg-code);
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      direction: ltr;
+      text-align: left;
+      min-width: 0;
+      height: 640px;
+    }
+
+    .wire-header {
+      padding: 11px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+    }
+
+    .wire-tool-name {
+      color: #fdba74;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .wire-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+    }
+
+    .wire-subtabs {
+      display: flex;
+      gap: 6px;
+    }
+
+    .wire-subtab {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #94a3b8;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .wire-subtab.active {
+      background: rgba(249, 115, 22, 0.18);
+      border-color: rgba(249, 115, 22, 0.45);
+      color: #fdba74;
+    }
+
+    .wire-copy {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .wire-copy:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .wire-pre {
+      margin: 0;
+      padding: 14px;
+      overflow: auto;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      line-height: 1.55;
+      flex: 1;
+      color: #cbd5e1;
+    }
+
+    .j-key { color: #93c5fd; }
+    .j-str { color: #86efac; }
+    .j-num { color: #fdba74; }
+    .j-bool { color: #f472b6; }
+
+    /* Sections */
+    section.band {
+      padding: 52px 0;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .section-tag {
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    h2 {
+      font-size: clamp(1.45rem, 2.4vw, 1.9rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+    }
+
+    .section-desc {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      max-width: 620px;
+      margin-top: 6px;
+    }
+
+    .btn-secondary {
+      background: var(--bg-elev);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+    }
+
+    /* Safety pillars */
+    .safety-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .safety-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .safety-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      margin-bottom: 10px;
+    }
+
+    .safety-card h3 {
+      font-size: 0.93rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .safety-card p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* 12-Step Pipeline */
+    .pipeline-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .step-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .step-card:hover {
+      border-color: var(--accent-border);
+      transform: translateY(-2px);
+    }
+
+    .step-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .step-num {
+      width: 25px;
+      height: 25px;
+      border-radius: 7px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 0.78rem;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+    }
+
+    .step-title {
+      font-weight: 700;
+      font-size: 0.88rem;
+      line-height: 1.3;
+    }
+
+    .step-tool {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--teal);
+      direction: ltr;
+      text-align: start;
+      word-break: break-word;
+    }
+
+    .step-prog {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    /* Tool Explorer */
+    .explorer-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 240px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 10px 14px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.88rem;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .filter-chip {
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text-muted);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .filter-chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .tool-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .tool-card:hover {
+      border-color: var(--accent-border);
+    }
+
+    .tool-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tool-name {
+      font-family: var(--font-mono);
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-all;
+      direction: ltr;
+    }
+
+    .tool-summary {
+      font-size: 0.79rem;
+      color: var(--text-muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .tool-card.expanded .tool-summary {
+      -webkit-line-clamp: unset;
+    }
+
+    .tool-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: auto;
+    }
+
+    .form-tag {
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: color-mix(in srgb, var(--border) 60%, transparent);
+      color: var(--text-muted);
+    }
+
+    .tool-params {
+      display: none;
+      margin-top: 6px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 0.73rem;
+      color: var(--text-muted);
+    }
+
+    .tool-card.expanded .tool-params {
+      display: block;
+    }
+
+    .show-more-wrap {
+      text-align: center;
+      margin-top: 16px;
+    }
+
+    /* Config Generator */
+    .config-shell {
+      background: var(--bg-elev);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+    }
+
+    .config-left {
+      padding: 22px;
+      border-inline-end: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .seg-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .seg-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 0.79rem;
+      font-weight: 600;
+    }
+
+    .seg-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .text-field {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 8px 11px;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.81rem;
+      direction: ltr;
+    }
+
+    .config-right {
+      background: var(--bg-code);
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      direction: ltr;
+      text-align: left;
+      min-width: 0;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 26px 0 38px;
+      color: var(--text-subtle);
+      font-size: 0.83rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 18px;
+    }
+
+    .footer-links a:hover {
+      color: var(--text);
+    }
+
+    @media (max-width: 960px) {
+      .workbench,
+      .config-shell {
+        grid-template-columns: 1fr;
+      }
+      .chat-pane {
+        border-inline-end: none;
+        border-bottom: 1px solid var(--border);
+        height: 560px;
+      }
+      .wire-pane {
+        height: 360px;
+      }
+      .config-left {
+        border-inline-end: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .pipeline-grid,
+      .safety-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .tools-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .nav-links {
+        display: none;
+      }
+      .pipeline-grid,
+      .safety-grid,
+      .tools-grid {
+        grid-template-columns: 1fr;
+      }
+      .aging-legend {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="#">
+        <span class="brand-mark">P</span>
+        <span>Priority MCP</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#chatbot" data-i18n="nav_chat">Live Chatbot</a>
+        <a href="#pipeline" data-i18n="nav_pipe">12-Step Import</a>
+        <a href="#explorer" data-i18n="nav_tools">128 Tools</a>
+        <a href="#setup" data-i18n="nav_setup">Quick Start</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="pill-btn" id="langToggle" type="button">עברית</button>
+        <button class="pill-btn" id="themeToggle" type="button">Light</button>
+        <a
+          class="pill-btn"
+          href="https://github.com/assafch/Priority-Mcp"
+          target="_blank"
+          rel="noopener"
+        >
+          GitHub ↗
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero + Interactive Main-Screen Chatbot -->
+    <section class="hero" id="chatbot">
+      <div class="container">
+        <div class="hero-top">
+          <div class="hero-copy">
+            <div class="eyebrow">
+              <span class="eyebrow-dot"></span>
+              <span data-i18n="eyebrow">Open Source · MIT · Live --demo Sandbox · Ask Anything Below</span>
+            </div>
+            <h1>
+              <span data-i18n="hero_title_1">Chat live with Priority ERP —</span>
+              <span class="hero-accent" data-i18n="hero_title_2">without risking your ledger.</span>
+            </h1>
+            <p class="hero-sub" data-i18n="hero_sub">
+              Type any question in English or Hebrew (or click a quick prompt) to watch real Priority
+              MCP tool calls, reconciled AR aging, 12-step import checks, and dryRun approval flows
+              run live against the democo sandbox.
+            </p>
+          </div>
+          <div class="hero-stats" id="statsGrid"></div>
+        </div>
+
+        <div class="workbench">
+          <!-- Left: Interactive Multi-Turn Chatbot -->
+          <div class="chat-pane">
+            <div class="chat-header">
+              <div class="chat-header-left">
+                <span class="bot-avatar">AI</span>
+                <div>
+                  <div class="chat-title" data-i18n="chat_title">Priority MCP Assistant</div>
+                  <div class="chat-status">
+                    <span class="chip-dot"></span>
+                    <span data-i18n="chat_status">Connected to Horizon Distribution (democo · sandbox)</span>
+                  </div>
+                </div>
+              </div>
+              <div class="chat-header-right">
+                <span class="badge badge-teal num" id="callCounter">MCP Calls: 0</span>
+                <button class="pill-btn" id="chatReset" type="button" data-i18n="chat_reset">Reset</button>
+              </div>
+            </div>
+
+            <div class="chat-messages" id="chatMessages"></div>
+
+            <div class="quick-prompts" id="quickPrompts"></div>
+
+            <form class="composer" id="chatForm" autocomplete="off">
+              <input
+                type="text"
+                id="chatInput"
+                class="composer-input"
+                placeholder="Ask Priority in English or Hebrew... e.g. 'Who is overdue?' or 'צור הזמנה ל-C1001 של 8 PUMP-100'"
+              />
+              <button class="send-btn" type="submit" id="chatSend" data-i18n="chat_send">Send</button>
+            </form>
+          </div>
+
+          <!-- Right: Live MCP Wire Inspector -->
+          <div class="wire-pane">
+            <div class="wire-header">
+              <span class="wire-tool-name" id="wireToolName">priority_ar_open_items</span>
+              <span class="badge badge-green num" id="wireLatency">14ms · --demo</span>
+            </div>
+            <div class="wire-bar">
+              <div class="wire-subtabs">
+                <button class="wire-subtab active" id="wireTabRes" type="button">Response JSON</button>
+                <button class="wire-subtab" id="wireTabReq" type="button">Request Args</button>
+              </div>
+              <button class="wire-copy" id="wireCopy" type="button">Copy JSON</button>
+            </div>
+            <pre class="wire-pre" id="wirePre"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Safety Architecture -->
+    <section class="band" id="safety">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-tag" data-i18n="safe_tag">ERP-Grade Safety Rails</div>
+            <h2 data-i18n="safe_title">Built so CFOs and Priority admins can sleep at night</h2>
+          </div>
+        </div>
+        <div class="safety-grid" id="safetyGrid"></div>
+      </div>
+    </section>
+
+    <!-- 12-Step Import Pipeline -->
+    <section class="band" id="pipeline">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-tag" data-i18n="pipe_tag">Import Files (תיקי יבוא)</div>
+            <h2 data-i18n="pipe_title">All 12 official Priority SOP steps — one tool per step</h2>
+            <p class="section-desc" data-i18n="pipe_desc">
+              Follows Priority's official import-file and bonded-warehouse SOPs in strict order:
+              each step verifies earlier steps in Priority before running and never invents answers
+              to Web SDK prompts.
+            </p>
+          </div>
+        </div>
+        <div class="pipeline-grid" id="pipelineGrid"></div>
+      </div>
+    </section>
+
+    <!-- 128-Tool Explorer -->
+    <section class="band" id="explorer">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-tag" data-i18n="exp_tag">Complete Tool Catalog</div>
+            <h2 id="expTitle">Explore all 128 MCP tools</h2>
+            <p class="section-desc" data-i18n="exp_desc">
+              Click any tool to inspect its full description, backing Priority forms, and input
+              parameters.
+            </p>
+          </div>
+          <div class="seg-group" id="modeFilter"></div>
+        </div>
+        <div class="explorer-controls">
+          <input
+            type="search"
+            id="toolSearch"
+            class="search-input"
+            placeholder="Search by tool name, Priority form (OBLIGO, IMPFILES, AINVOICES...), or keyword..."
+          />
+        </div>
+        <div class="filter-chips" id="domainChips"></div>
+        <div class="tools-grid" id="toolsGrid"></div>
+        <div class="show-more-wrap" id="showMoreWrap"></div>
+      </div>
+    </section>
+
+    <!-- 30-Second Quick Start + Config Generator -->
+    <section class="band" id="setup">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-tag" data-i18n="setup_tag">Try It Yourself</div>
+            <h2 data-i18n="setup_title">Connect in 30 seconds — Demo or Live ERP</h2>
+            <p class="section-desc" data-i18n="setup_desc">
+              Start in --demo mode with zero credentials to test every workflow safely, or generate a
+              ready-to-paste config for your Priority installation.
+            </p>
+          </div>
+        </div>
+
+        <div class="config-shell">
+          <div class="config-left">
+            <div>
+              <span class="field-label" data-i18n="cfg_client">MCP Client</span>
+              <div class="seg-group" id="clientTabs"></div>
+            </div>
+            <div>
+              <span class="field-label" data-i18n="cfg_mode">Mode</span>
+              <div class="seg-group" id="cfgModeTabs"></div>
+            </div>
+            <div id="liveFields" style="display: none; flex-direction: column; gap: 12px;">
+              <div>
+                <label class="field-label" for="cfgUrl">PRIORITY_BASE_URL</label>
+                <input
+                  id="cfgUrl"
+                  class="text-field"
+                  type="text"
+                  value="https://priority.example.com/odata/Priority/tabula.ini"
+                />
+              </div>
+              <div>
+                <label class="field-label" for="cfgCompany">PRIORITY_COMPANY</label>
+                <input id="cfgCompany" class="text-field" type="text" value="demodata" />
+              </div>
+              <div>
+                <label class="field-label" for="cfgReadOnly">PRIORITY_READ_ONLY</label>
+                <div class="seg-group" id="cfgRoTabs"></div>
+              </div>
+            </div>
+            <div class="viz-box" id="cfgHint"></div>
+          </div>
+
+          <div class="config-right">
+            <div class="wire-bar">
+              <span id="cfgFileName">claude_desktop_config.json</span>
+              <button class="wire-copy" id="cfgCopy" type="button">Copy Snippet</button>
+            </div>
+            <pre class="wire-pre" id="cfgPre"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <strong>Priority MCP Server</strong> · <span id="footerVersion">v0.2.0</span> · MIT License
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/assafch/Priority-Mcp" target="_blank" rel="noopener">Repository</a>
+        <a href="https://github.com/assafch/Priority-Mcp/issues" target="_blank" rel="noopener">Issues</a>
+        <a href="https://github.com/assafch/Priority-Mcp/blob/main/docs/tools.md" target="_blank" rel="noopener">Tool Docs</a>
+        <a href="https://github.com/assafch/Priority-Mcp/blob/main/docs/impfiles-runbook.md" target="_blank" rel="noopener">Import Runbook</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./showcase-data.js"></script>
+  <script>
+    (() => {
+      const DATA = window.__PRIORITY_MCP_SHOWCASE__;
+      if (!DATA) {
+        document.body.innerHTML =
+          '<div style="padding:48px;font-family:sans-serif;text-align:center;">Missing <code>showcase-data.js</code>. Run <code>npm run site:build</code>.</div>';
+        return;
+      }
+
+      const S = DATA.snapshots;
+
+      const I18N = {
+        en: {
+          nav_chat: 'Live Chatbot',
+          nav_pipe: '12-Step Import',
+          nav_tools: '128 Tools',
+          nav_setup: 'Quick Start',
+          eyebrow: 'Open Source · MIT · Live --demo Sandbox · Ask Anything Below',
+          hero_title_1: 'Chat live with Priority ERP —',
+          hero_title_2: 'without risking your ledger.',
+          hero_sub:
+            'Type any question in English or Hebrew (or click a quick prompt) to watch real Priority MCP tool calls, reconciled AR aging, 12-step import checks, and dryRun approval flows run live against the democo sandbox.',
+          chat_title: 'Priority MCP Assistant',
+          chat_status: 'Connected to Horizon Distribution (democo · sandbox)',
+          chat_reset: 'Reset',
+          chat_send: 'Send',
+          chat_ph:
+            "Ask Priority in English or Hebrew... e.g. 'Who is overdue?' or 'Create order for C1001 8 PUMP-100'",
+          safe_tag: 'ERP-Grade Safety Rails',
+          safe_title: 'Built so CFOs and Priority admins can sleep at night',
+          pipe_tag: 'Import Files (תיקי יבוא)',
+          pipe_title: 'All 12 official Priority SOP steps — one tool per step',
+          pipe_desc:
+            "Follows Priority's official import-file and bonded-warehouse SOPs in strict order: each step verifies earlier steps in Priority before running and never invents answers to Web SDK prompts.",
+          exp_tag: 'Complete Tool Catalog',
+          exp_desc:
+            'Click any tool to inspect its full description, backing Priority forms, and input parameters.',
+          setup_tag: 'Try It Yourself',
+          setup_title: 'Connect in 30 seconds — Demo or Live ERP',
+          setup_desc:
+            'Start in --demo mode with zero credentials to test every workflow safely, or generate a ready-to-paste config for your Priority installation.',
+          cfg_client: 'MCP Client',
+          cfg_mode: 'Mode',
+          stat_tools: 'MCP Tools',
+          stat_steps: 'Import Steps',
+          stat_tests: 'Tests',
+          stat_safety: 'Write Mode',
+          search_ph:
+            'Search by tool name, Priority form (OBLIGO, IMPFILES, AINVOICES...), or keyword...',
+          copied: 'Copied!',
+          copy_json: 'Copy JSON',
+          copy_snippet: 'Copy Snippet',
+          show_all: 'Show all matching tools',
+          no_tools: 'No tools match your current filter.',
+        },
+        he: {
+          nav_chat: 'צ׳אטבוט חי',
+          nav_pipe: 'תיקי יבוא (12 שלבים)',
+          nav_tools: '128 כלים',
+          nav_setup: 'התחלה מהירה',
+          eyebrow: 'קוד פתוח · MIT · סנדבוקס חי --demo · שאל כל דבר כאן למטה',
+          hero_title_1: 'צ׳אט חי מול פריוריטי ERP —',
+          hero_title_2: 'בלי לסכן את הספרים.',
+          hero_sub:
+            'הקלד שאלה חופשית בעברית או באנגלית (או לחץ על דוגמה מהירה) וראה בזמן אמת קריאות MCP אמיתיות, גיול חובות מאוזן, 12 שלבי תיק יבוא וכתיבה מוגנת עם dryRun וקוד אישור.',
+          chat_title: 'עוזר ה-MCP של פריוריטי',
+          chat_status: 'מחובר לחברת הדמו Horizon Distribution (democo · sandbox)',
+          chat_reset: 'איפוס',
+          chat_send: 'שלח',
+          chat_ph:
+            "שאל את פריוריטי בעברית או אנגלית... לדוגמה: 'מי בפיגור בגבייה?' או 'צור הזמנה ל-C1001 של 8 PUMP-100'",
+          safe_tag: 'מנגנוני בטיחות ל-ERP',
+          safe_title: 'בנוי כדי שסמנכ"לי כספים ומנהלי פריוריטי יישנו בשקט',
+          pipe_tag: 'תיקי יבוא ומחסן ערובה',
+          pipe_title: 'כל 12 השלבים הרשמיים של פריוריטי — כלי ייעודי לכל שלב',
+          pipe_desc:
+            'אוכף את סדר השלבים הרשמי לפי נהלי פריוריטי: כל שלב מאמת שהשלבים הקודמים הושלמו בפריוריטי לפני ריצה, ולעולם לא ממציא תשובות לחלונות של ה-Web SDK.',
+          exp_tag: 'קטלוג הכלים המלא',
+          exp_desc: 'לחץ על כל כלי כדי לראות תיאור מלא, מסכי פריוריטי נדרשים ופרמטרים.',
+          setup_tag: 'נסה בעצמך',
+          setup_title: 'חיבור תוך 30 שניות — דמו או פריוריטי אמיתית',
+          setup_desc:
+            'התחל במצב --demo בלי סיסמאות ובלי שרת פריוריטי, או צור קונפיג מוכן להדבקה לחברה שלך.',
+          cfg_client: 'לקוח MCP',
+          cfg_mode: 'מצב חיבור',
+          stat_tools: 'כלי MCP',
+          stat_steps: 'שלבי יבוא',
+          stat_tests: 'טסטים',
+          stat_safety: 'כתיבה',
+          search_ph: 'חפש לפי שם כלי, מסך פריוריטי (OBLIGO, IMPFILES, AINVOICES...) או מילת מפתח...',
+          copied: 'הועתק!',
+          copy_json: 'העתק JSON',
+          copy_snippet: 'העתק קונפיג',
+          show_all: 'הצג את כל הכלים התואמים',
+          no_tools: 'לא נמצאו כלים שתואמים לסינון.',
+        },
+      };
+
+      const QUICK_PROMPTS = {
+        en: [
+          { label: 'AR Overdue & C1004 Cheques', text: 'Who is overdue in AR? Check C1004 for draft receipts or bounced cheques.' },
+          { label: 'C1002 Branches & C1005 Netting', text: 'Inspect C1002 branches separately and check C1005 credit netting.' },
+          { label: 'Import IM99000101 (12 Steps)', text: 'Where does import file IM99000101 stand on the 12 official steps?' },
+          { label: 'Landed Cost IM99000102', text: 'Show landed cost per product on completed import file IM99000102.' },
+          { label: 'Create Order (dryRun → Execute)', text: 'Create a sales order for C1001 with 5 units of PUMP-100' },
+          { label: 'Finalize Receipt (Approval Code)', text: 'Finalize bonded receipt GR99000101 for import file IM99000101' },
+          { label: 'Warehouse Stock', text: 'Check warehouse stock for PUMP-100 and VALVE-24' },
+          { label: 'Sales Report (60d)', text: 'Show product sales report for PUMP-100 and PUMP-250' },
+          { label: 'Open Orders', text: 'List open sales orders' },
+        ],
+        he: [
+          { label: 'גבייה + שיקים C1004', text: 'מי הלקוחות בפיגור בגבייה? בדוק את C1004 לקבלות טיוטה ושיקים חוזרים.' },
+          { label: 'סניפים C1002 וקיזוז C1005', text: 'בדוק את הסניפים של C1002 בנפרד ואת קיזוז הזיכוי של C1005.' },
+          { label: 'תיק יבוא IM99000101', text: 'איפה עומד תיק היבוא IM99000101 ב-12 השלבים הרשמיים?' },
+          { label: 'עלות סופית IM99000102', text: 'מה העלות הסופית ליחידה בתיק יבוא IM99000102?' },
+          { label: 'צור הזמנה (dryRun ← ביצוע)', text: 'צור הזמנת לקוח ל-C1001 של 5 יחידות PUMP-100' },
+          { label: 'סגור קבלת ערובה (קוד אישור)', text: 'סגור קבלת ערובה GR99000101 לתיק IM99000101' },
+          { label: 'מלאי במחסנים', text: 'בדוק מלאי ל-PUMP-100 ול-VALVE-24' },
+          { label: 'דוח מכירות (60 יום)', text: 'תראה דוח מכירות תקופתי ל-PUMP-100 ו-PUMP-250' },
+          { label: 'הזמנות פתוחות', text: 'הצג הזמנות לקוח פתוחות' },
+        ],
+      };
+
+      const SAFETY_PILLARS = {
+        en: [
+          {
+            icon: '👁',
+            title: 'dryRun: true by Default',
+            desc: 'Every write tool previews the exact Priority payload first and sends nothing until explicitly confirmed.',
+          },
+          {
+            icon: '🔑',
+            title: 'Approval Codes for Final Steps',
+            desc: 'Irreversible steps (finalize receipt, close file, costing run) require a 10-minute single-use approval code bound to the exact document.',
+          },
+          {
+            icon: '🛡',
+            title: 'FINAL Write Guard',
+            desc: 'Direct OData writes to FINAL are blocked at the client layer; finalizing only runs through Priority’s official Web SDK procedure.',
+          },
+          {
+            icon: '✓',
+            title: 'Done Means Re-Read',
+            desc: 'Write tools re-read Priority after execution and check stock/document deltas. Unproven mutations report unverified, never done.',
+          },
+        ],
+        he: [
+          {
+            icon: '👁',
+            title: 'dryRun: true כברירת מחדל',
+            desc: 'כל פעולת כתיבה מחזירה קודם תצוגה מקדימה של הבקשה המדויקת ולא משנה כלום עד לאישור מפורש.',
+          },
+          {
+            icon: '🔑',
+            title: 'קוד אישור לשלבים בלתי הפיכים',
+            desc: 'סגירת קבלה, סגירת תיק יבוא או הרצת תמחיר דורשים קוד חד-פעמי התקף ל-10 דקות, צמוד למצב המסמך שנבדק.',
+          },
+          {
+            icon: '🛡',
+            title: 'חסימת כתיבה ישירה ל-FINAL',
+            desc: 'כתיבה ישירה לשדה FINAL ב-OData חסומה ברמת הלקוח; סגירת מסמכים עוברת רק דרך פרוצדורת ה-Web SDK הרשמית.',
+          },
+          {
+            icon: '✓',
+            title: 'בוצע = נקרא מחדש מפריוריטי',
+            desc: 'כלי הכתיבה קוראים מחדש את פריוריטי אחרי הביצוע ומאמתים תנועות מלאי; בלי הוכחה חוזרת התשובה היא unverified.',
+          },
+        ],
+      };
+
+      const IMPORT_STEPS = [
+        { n: '1', en: 'Open import file', he: 'פתיחת תיק יבוא', tool: 'impfile_open', prog: 'IMPFILES', tier: 'write' },
+        { n: '2', en: 'Link invoices & declarations', he: 'קישור חשבוניות והצהרת יבוא', tool: 'pinvoice_create · pinvoice_set_declaration', prog: 'PINVOICES / IMPFILEIV', tier: 'write' },
+        { n: '3', en: 'Close supplier invoices', he: 'סגירת חשבוניות ספק', tool: 'priority_close_invoice', prog: 'CLOSEANINVOICE (Web SDK)', tier: 'approval' },
+        { n: '4', en: 'Bonded receipt (draft → final)', he: 'קליטה למחסן ערובה (טיוטה ← סופית)', tool: 'bonded_receipt · bonded_receipt_finalize', prog: 'DOCUMENTS_P', tier: 'approval' },
+        { n: '5', en: 'Fill bonded detail', he: 'מילוי פירוט למחסן ערובה', tool: 'bonded_fill_detail', prog: 'FILL_IMPFILES (Web SDK)', tier: 'program' },
+        { n: '6', en: 'Loading calculation', he: 'חישוב העמסה', tool: 'impfile_run_calc', prog: 'IMPFILE2 (Web SDK)', tier: 'program' },
+        { n: '7', en: 'Close import file', he: 'סגירת תיק יבוא', tool: 'impfile_close_run', prog: 'IMPFILE1 (Web SDK)', tier: 'approval' },
+        { n: '8', en: 'Bonded release (draft)', he: 'שחרור ממחסן ערובה (טיוטה)', tool: 'bonded_release_draft', prog: 'DOCUMENTS_J', tier: 'write' },
+        { n: '9', en: 'Register line import costs', he: 'רישום עלויות יבוא לשורה', tool: 'bonded_line_costs', prog: 'IMPORTCOSTPERLINE (Web SDK)', tier: 'program' },
+        { n: '10', en: 'Finalize bonded release', he: 'סגירת תעודת שחרור', tool: 'bonded_release_finalize', prog: 'DOCUMENTS_J', tier: 'approval' },
+        { n: '11', en: 'Company-wide costing run', he: 'הרצת תמחיר לתאריך נוכחי', tool: 'costing_run', prog: 'FNCCOSTINGPART (Web SDK)', tier: 'approval' },
+        { n: '12', en: 'Landed cost per product', he: 'דוח עלות סופית ליחידה', tool: 'impfile_cost_report', prog: 'Reconciles goods + duties + freight', tier: 'read' },
+      ];
+
+      const fmtMoney = (n, cur = '$') =>
+        `${cur}${Number(n ?? 0).toLocaleString('en-US', { maximumFractionDigits: 2 })}`;
+
+      const escapeHtml = (s) =>
+        String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+      function highlightJson(obj) {
+        const raw = JSON.stringify(obj, null, 2);
+        const esc = escapeHtml(raw);
+        return esc.replace(
+          /("(\\u[\da-fA-F]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+-]?\d+)?)/g,
+          (m) => {
+            if (m.startsWith('"')) {
+              return m.endsWith(':')
+                ? `<span class="j-key">${m}</span>`
+                : `<span class="j-str">${m}</span>`;
+            }
+            if (m === 'true' || m === 'false' || m === 'null') {
+              return `<span class="j-bool">${m}</span>`;
+            }
+            return `<span class="j-num">${m}</span>`;
+          },
+        );
+      }
+
+      // Stateful sandbox session inside the browser
+      function makeSandboxState() {
+        const baseOrders = structuredClone(S.ordersList.response.orders ?? []);
+        const baseSteps = structuredClone(S.impPreflight.response.official?.steps ?? []);
+        return {
+          orders: baseOrders,
+          nextOrderSeq: 2600201,
+          imp101Steps: baseSteps,
+          receiptFinalized: false,
+          pendingOrder: null,
+          pendingApproval: null,
+          mcpCallCount: 0,
+        };
+      }
+
+      const state = {
+        lang: 'en',
+        theme: 'dark',
+        messages: [],
+        activeWire: null,
+        wireTab: 'response',
+        sandbox: makeSandboxState(),
+        search: '',
+        domain: 'all',
+        mode: 'all',
+        showAllTools: false,
+        cfgClient: 'claude-desktop',
+        cfgMode: 'demo',
+        cfgReadOnly: 'true',
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function detectReplyLang(text) {
+        if (/[\u0590-\u05FF]/.test(text)) return 'he';
+        if (/[A-Za-z]/.test(text)) return 'en';
+        return state.lang;
+      }
+
+      // ---- Rich Viz Renderers ----
+
+      function vizArOverdue(lang) {
+        const sum = S.overdueList.response.summary;
+        const b = sum.agingBuckets;
+        const total = b.notDue + b.d1_15 + b.d16_30 + b.d31_60 + b.d61_90 + b.d90Plus || 1;
+        const segs = [
+          { k: lang === 'he' ? 'טרם הגיע' : 'Not due', v: b.notDue, c: '#3b82f6' },
+          { k: '1–15d', v: b.d1_15, c: '#14b8a6' },
+          { k: '16–30d', v: b.d16_30, c: '#eab308' },
+          { k: '31–60d', v: b.d31_60, c: '#f97316' },
+          { k: '61–90d', v: b.d61_90, c: '#ef4444' },
+          { k: '90+d', v: b.d90Plus, c: '#b91c1c' },
+        ];
+        const dr = S.deltaReceipts.response;
+        return `
+          <div class="viz-box">
+            <div class="viz-title">
+              <span>${lang === 'he' ? 'גיול חובות (6 דליים · מאוזן מול ACC_DEBIT)' : '6-Bucket AR Aging (Reconciled to ACC_DEBIT)'}</span>
+              <span class="badge badge-green">${lang === 'he' ? 'מאוזן 100%' : '0 unreconciled'}</span>
+            </div>
+            <div class="aging-bar">
+              ${segs
+                .filter((s) => s.v > 0)
+                .map(
+                  (s) =>
+                    `<div style="width:${((s.v / total) * 100).toFixed(1)}%;background:${s.c}" title="${s.k}: ${fmtMoney(s.v)}"></div>`,
+                )
+                .join('')}
+            </div>
+            <div class="aging-legend">
+              ${segs
+                .map(
+                  (s) =>
+                    `<div class="legend-item"><span class="legend-dot" style="background:${s.c}"></span><span>${s.k}:</span><strong class="num">${fmtMoney(s.v)}</strong></div>`,
+                )
+                .join('')}
+            </div>
+          </div>
+          <div class="alert-row">
+            <div class="callout-pill callout-warn">
+              <strong>${lang === 'he' ? 'עצירת התראה · קבלת טיוטה C1004' : 'Pre-Dunning Hold · C1004 Draft'}</strong>
+              <span class="num">${dr.draftReceipts[0]?.ivnum}</span> — ${fmtMoney(dr.draftReceipts[0]?.total)} (${lang === 'he' ? 'טרם נסגרה' : 'FINAL not set'})
+            </div>
+            <div class="callout-pill callout-danger">
+              <strong>${lang === 'he' ? 'שיק חוזר / סטורנו C1004' : 'Bounced / Storno Cheque'}</strong>
+              <span class="num">#${dr.bouncedOrStornoCheques[0]?.chequeNum}</span> — ${fmtMoney(dr.bouncedOrStornoChequesTotal)}
+            </div>
+          </div>
+        `;
+      }
+
+      function vizBranchesAndNetting(lang) {
+        const ch = S.chainBranches.response;
+        const rows = [ch.customer, ...(ch.branches || [])];
+        const cn = S.creditNetted.response.customer;
+        return `
+          <div class="viz-box">
+            <div class="viz-title">
+              <span>${lang === 'he' ? 'הפרדת סניפים (PCUSTNAME = C1002)' : 'Strict Branch Isolation (PCUSTNAME = C1002)'}</span>
+              <span class="badge badge-blue">${lang === 'he' ? 'לא ממוזג' : 'Never merged'}</span>
+            </div>
+            <table class="mini-table">
+              <thead><tr>
+                <th>${lang === 'he' ? 'חשבון' : 'Account'}</th>
+                <th>ACC_DEBIT</th>
+                <th>${lang === 'he' ? 'פיגור נטו' : 'Net Overdue'}</th>
+              </tr></thead>
+              <tbody>
+                ${rows
+                  .map(
+                    (r) => `<tr>
+                      <td><strong class="num">${r.custname}</strong> · ${escapeHtml(r.custdes)}</td>
+                      <td class="num">${fmtMoney(r.accDebit)}</td>
+                      <td class="num">${r.netOverdue > 0 ? `<span class="badge badge-amber">${fmtMoney(r.netOverdue)}</span>` : '<span class="badge badge-green">$0</span>'}</td>
+                    </tr>`,
+                  )
+                  .join('')}
+              </tbody>
+            </table>
+          </div>
+          <div class="callout-pill callout-ok">
+            <strong>${lang === 'he' ? 'קיזוז זיכוי פתוח · C1005' : 'Credit-Netted Overdue Cap · C1005'}</strong>
+            <span class="num">overdueGross ${fmtMoney(cn.overdueGross)}</span> + <span class="num">credits ${fmtMoney(cn.unallocatedCreditsSum)}</span> → <strong><span class="num">netOverdue = ${fmtMoney(cn.netOverdue)}</span></strong>
+          </div>
+        `;
+      }
+
+      function vizImportSteps(lang, steps) {
+        const doneCount = steps.filter((s) => s.state === 'done').length;
+        return `
+          <div class="viz-box">
+            <div class="viz-title">
+              <span>IM99000101 · ${lang === 'he' ? 'סטטוס 12 שלבים רשמיים' : '12 Official SOP Steps'}</span>
+              <span class="badge badge-teal">${doneCount} / ${steps.length} ${lang === 'he' ? 'הושלמו' : 'done'}</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:5px;">
+              ${steps
+                .map((st) => {
+                  const cls =
+                    st.state === 'done'
+                      ? 'badge-green'
+                      : st.state === 'missing'
+                        ? 'badge-amber'
+                        : 'badge-blue';
+                  return `<div style="padding:6px 4px;border-radius:7px;border:1px solid var(--border);text-align:center;" title="${escapeHtml(st.title)}">
+                    <div class="num" style="font-weight:800;font-size:0.75rem;">#${st.n}</div>
+                    <span class="badge ${cls}" style="margin-top:3px;font-size:0.62rem;">${st.state}</span>
+                  </div>`;
+                })
+                .join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      function vizLandedCost(lang) {
+        const cr = S.impCostReport.response;
+        return `
+          <div class="viz-box">
+            <div class="viz-title">
+              <span>IM99000102 · ${lang === 'he' ? 'עלות סופית לפי מק"ט (₪)' : 'Landed Cost Breakdown (ILS)'}</span>
+              <span class="badge badge-green">${lang === 'he' ? 'תואם לתנועת מלאי' : 'movementMatches: true'}</span>
+            </div>
+            <table class="mini-table">
+              <thead><tr>
+                <th>SKU</th>
+                <th>${lang === 'he' ? 'כמות' : 'Qty'}</th>
+                <th>${lang === 'he' ? 'סחורה' : 'Goods'}</th>
+                <th>${lang === 'he' ? 'הוצ׳ יבוא' : 'Import'}</th>
+                <th>${lang === 'he' ? 'ליחידה' : 'Unit Cost'}</th>
+              </tr></thead>
+              <tbody>
+                ${cr.byPart
+                  .map(
+                    (p) => `<tr>
+                      <td><strong class="num">${p.part}</strong></td>
+                      <td class="num">${p.qty}</td>
+                      <td class="num">${fmtMoney(p.goodsILS, '₪')}</td>
+                      <td class="num">${fmtMoney(p.importILS, '₪')}</td>
+                      <td class="num"><span class="badge badge-orange">${fmtMoney(p.unitLandedILS, '₪')}</span></td>
+                    </tr>`,
+                  )
+                  .join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      function vizStock(lang) {
+        const p100 = S.stockPump100.response;
+        const v24 = S.stockValve24.response;
+        return `
+          <div class="viz-box">
+            <div class="viz-title">
+              <span>${lang === 'he' ? 'מלאי לפי מחסן (LOGPART/PARTBALANCE_SUBFORM)' : 'Warehouse Stock (LOGPART/PARTBALANCE_SUBFORM)'}</span>
+              <span class="badge badge-red">${lang === 'he' ? 'VALVE-24 אזל!' : 'VALVE-24: 0 stock'}</span>
+            </div>
+            <table class="mini-table">
+              <thead><tr>
+                <th>SKU</th>
+                <th>MAIN</th>
+                <th>BONDED</th>
+                <th>${lang === 'he' ? 'סה"כ' : 'Total'}</th>
+              </tr></thead>
+              <tbody>
+                <tr>
+                  <td><strong class="num">PUMP-100</strong></td>
+                  <td class="num">${p100.byWarehouse[0]?.balance ?? 84}</td>
+                  <td class="num">${p100.byWarehouse[1]?.balance ?? 40}</td>
+                  <td class="num"><span class="badge badge-green">${p100.totalOnHand}</span></td>
+                </tr>
+                <tr>
+                  <td><strong class="num">PUMP-250</strong></td>
+                  <td class="num">${S.stockPump250.response.byWarehouse[0]?.balance ?? 22}</td>
+                  <td class="num">${S.stockPump250.response.byWarehouse[1]?.balance ?? 20}</td>
+                  <td class="num"><span class="badge badge-green">${S.stockPump250.response.totalOnHand}</span></td>
+                </tr>
+                <tr>
+                  <td><strong class="num">VALVE-24</strong></td>
+                  <td class="num">0</td>
+                  <td class="num">0</td>
+                  <td class="num"><span class="badge badge-red">${v24.totalOnHand}</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      function vizSales(lang) {
+        const sr = S.salesReport.response;
+        return `
+          <div class="viz-box">
+            <div class="viz-title">
+              <span>${lang === 'he' ? 'דוח מכירות 60 יום אחרונים' : '60-Day Product Sales Grid'}</span>
+              <span class="badge badge-green">${lang === 'he' ? 'כיסוי מלא' : 'complete: true'}</span>
+            </div>
+            <table class="mini-table">
+              <thead><tr>
+                <th>${lang === 'he' ? 'תקופה' : 'Period'}</th>
+                <th>PUMP-100</th>
+                <th>PUMP-250</th>
+                <th>${lang === 'he' ? 'סה"כ' : 'Total'}</th>
+              </tr></thead>
+              <tbody>
+                ${(sr.rows ?? [])
+                  .map(
+                    (r) => `<tr>
+                      <td class="num">${r.period}</td>
+                      <td class="num">${r['PUMP-100'] ?? 0}</td>
+                      <td class="num">${r['PUMP-250'] ?? 0}</td>
+                      <td class="num"><strong>${r.total}</strong></td>
+                    </tr>`,
+                  )
+                  .join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      function vizOrders(lang, orders) {
+        return `
+          <div class="viz-box">
+            <div class="viz-title">
+              <span>${lang === 'he' ? 'הזמנות לקוח בסנדבוקס (ORDERS)' : 'Live Sandbox Sales Orders (ORDERS)'}</span>
+              <span class="badge badge-blue num">${orders.length}</span>
+            </div>
+            <table class="mini-table">
+              <thead><tr>
+                <th>ORDNAME</th>
+                <th>${lang === 'he' ? 'לקוח' : 'Customer'}</th>
+                <th>${lang === 'he' ? 'סטטוס' : 'Status'}</th>
+                <th>${lang === 'he' ? 'סכום' : 'Total'}</th>
+              </tr></thead>
+              <tbody>
+                ${orders
+                  .map(
+                    (o) => `<tr>
+                      <td><strong class="num">${o.ORDNAME}</strong></td>
+                      <td><span class="num">${o.CUSTNAME}</span> · ${escapeHtml(o.CDES ?? '')}</td>
+                      <td><span class="badge ${o.ORDSTATUSDES === 'On Hold' ? 'badge-red' : o.ORDSTATUSDES === 'Draft' ? 'badge-amber' : 'badge-green'}">${escapeHtml(o.ORDSTATUSDES ?? 'Draft')}</span></td>
+                      <td class="num">${fmtMoney(o.TOTPRICE ?? 0)}</td>
+                    </tr>`,
+                  )
+                  .join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      function vizC1001(lang) {
+        const c = S.arC1001.response.customer;
+        const r = S.acmeReceipts.response;
+        return `
+          <div class="alert-row">
+            <div class="callout-pill callout-ok">
+              <strong>C1001 · ${lang === 'he' ? 'יתרת כרטיס מאוזנת' : 'Reconciled GL AR'}</strong>
+              <span class="num">ACC_DEBIT ${fmtMoney(c.accDebit)}</span> · <span class="num">netOverdue ${fmtMoney(c.netOverdue)}</span>
+            </div>
+            <div class="callout-pill callout-warn">
+              <strong>${lang === 'he' ? 'שיקים דחויים ביד' : 'Post-Dated Cheques'}</strong>
+              ${r.postDatedCheques.length} ${lang === 'he' ? 'שיקים' : 'cheques'} = <strong class="num">${fmtMoney(r.postDatedChequesTotal)}</strong>
+            </div>
+          </div>
+        `;
+      }
+
+      // ---- Chatbot Intent Engine ----
+
+      function handleUserQuery(rawText) {
+        const text = rawText.trim();
+        if (!text) return;
+        const lang = detectReplyLang(text);
+        const low = text.toLowerCase();
+
+        // Check if user is confirming a pending dryRun order or approval code via text
+        if (
+          state.sandbox.pendingOrder &&
+          /^(yes|approve|confirm|execute|do it|run|ok|אשר|בצע|כן|תבצע|אישור)$/i.test(text)
+        ) {
+          executePendingOrder(lang);
+          return;
+        }
+        if (
+          state.sandbox.pendingApproval &&
+          (/apr-/i.test(text) || /^(yes|approve|confirm|אשר|בצע|כן)$/i.test(text))
+        ) {
+          executePendingApproval(lang);
+          return;
+        }
+
+        // Push user bubble
+        state.messages.push({ role: 'user', text });
+        renderChat();
+
+        // Show live calling indicator, then resolve cleanly
+        const thinkingId = `think-${Date.now()}`;
+        state.messages.push({ role: 'thinking', id: thinkingId, lang });
+        renderChat();
+
+        setTimeout(() => {
+          state.messages = state.messages.filter((m) => m.id !== thinkingId);
+          const reply = computeBotTurn(text, low, lang);
+          state.sandbox.mcpCallCount += reply.calls.length;
+          state.messages.push({ role: 'bot', ...reply });
+          if (reply.calls.length) {
+            state.activeWire = reply.calls[0];
+            state.wireTab = 'response';
+          }
+          renderChat();
+          renderWire();
+        }, 280);
+      }
+
+      function executePendingOrder(lang) {
+        const pending = state.sandbox.pendingOrder;
+        if (!pending) return;
+        state.sandbox.pendingOrder = null;
+
+        const ordName = `SO${state.sandbox.nextOrderSeq++}`;
+        const unitPrice = pending.productId === 'PUMP-250' ? 680 : pending.productId === 'FILT-50' ? 60 : 320;
+        const total = pending.quantity * unitPrice;
+        const custMap = {
+          C1001: 'Acme Industrial Supply',
+          C1002: 'Beacon Retail Group (HQ)',
+          C1003: 'Crestline Hospitality',
+          C1004: 'Delta Construction Co.',
+          C1005: 'Evergreen Home & Garden',
+        };
+        const newOrder = {
+          ORDNAME: ordName,
+          CURDATE: `${new Date().toISOString().slice(0, 10)}T00:00:00Z`,
+          CUSTNAME: pending.customerId,
+          CDES: custMap[pending.customerId] ?? 'Acme Industrial Supply',
+          ORDSTATUSDES: 'Draft',
+          TOTPRICE: total,
+          CODE: 'USD',
+          ORDERITEMS_SUBFORM: [
+            { KLINE: 1, PARTNAME: pending.productId, TQUANT: pending.quantity, PRICE: unitPrice, QPRICE: total },
+          ],
+        };
+        state.sandbox.orders.unshift(newOrder);
+
+        const execCall = {
+          tool: 'priority_create_order',
+          args: {
+            customerId: pending.customerId,
+            items: [{ productId: pending.productId, quantity: pending.quantity }],
+            dryRun: false,
+          },
+          response: {
+            created: true,
+            status: 'verified',
+            acknowledged: true,
+            verified: true,
+            order: newOrder,
+          },
+        };
+        const readbackCall = {
+          tool: 'priority_get_order',
+          args: { orderNumber: ordName },
+          response: newOrder,
+        };
+
+        state.sandbox.mcpCallCount += 2;
+        state.messages.push({
+          role: 'bot',
+          calls: [execCall, readbackCall],
+          text:
+            lang === 'he'
+              ? `בוצע ואומת בסנדבוקס! הזמנה ${ordName} נוצרה עבור ${pending.customerId} (${pending.quantity} × ${pending.productId}, סה"כ ${fmtMoney(total)}) ואומתה בקריאה חוזרת. נסה עכשיו לשאול "הצג הזמנות פתוחות" ותראה אותה ברשימה!`
+              : `Executed & verified in the sandbox! Order ${ordName} was created for ${pending.customerId} (${pending.quantity} × ${pending.productId}, ${fmtMoney(total)}) and re-read from Priority. Try asking "List open orders" next — you'll see it live!`,
+          vizHtml: `
+            <div class="callout-pill callout-ok">
+              <strong>${lang === 'he' ? 'אושר, בוצע ואומת (verified: true)' : 'Executed & Re-Read Verified'}</strong>
+              <span class="num">${ordName}</span> · <span class="num">${pending.customerId}</span> · <span class="num">${pending.quantity} × ${pending.productId}</span> · <strong class="num">${fmtMoney(total)}</strong>
+            </div>
+          `,
+        });
+        state.activeWire = execCall;
+        state.wireTab = 'response';
+        renderChat();
+        renderWire();
+      }
+
+      function executePendingApproval(lang) {
+        const pending = state.sandbox.pendingApproval;
+        if (!pending) return;
+        state.sandbox.pendingApproval = null;
+        state.sandbox.receiptFinalized = true;
+        state.sandbox.imp101Steps = state.sandbox.imp101Steps.map((s) =>
+          s.n === 4 ? { ...s, state: 'done', detail: ['GR99000101 finalized in sandbox (BONDED)'] } : s,
+        );
+
+        const execCall = {
+          tool: 'bonded_receipt_finalize',
+          args: { impfnum: 'IM99000101', docno: 'GR99000101', approvalCode: pending.code },
+          response: {
+            status: 'done',
+            verified: true,
+            impfnum: 'IM99000101',
+            docno: 'GR99000101',
+            documentStatus: 'סופית',
+            stockDeltaVerified: true,
+            note: 'Sandbox demonstration: bonded receipt finalized and stock verified in BONDED warehouse.',
+          },
+        };
+        state.sandbox.mcpCallCount += 1;
+        state.messages.push({
+          role: 'bot',
+          calls: [execCall],
+          text:
+            lang === 'he'
+              ? `קוד האישור ${pending.code} אומת! קבלת הערובה GR99000101 בתיק IM99000101 עברה לסטטוס "סופית" ותנועת המלאי אומתה. שלב 4 מסומן עכשיו כ-done!`
+              : `Approval code ${pending.code} accepted! Bonded receipt GR99000101 on IM99000101 is now Final with stock deltas verified. Step 4 is now marked done!`,
+          vizHtml: vizImportSteps(lang, state.sandbox.imp101Steps),
+        });
+        state.activeWire = execCall;
+        state.wireTab = 'response';
+        renderChat();
+        renderWire();
+      }
+
+      function computeBotTurn(text, low, lang) {
+        // 1. Finalize bonded receipt (Approval Code safety demo)
+        if (/(finalize|approval|סגור קבלה|סגירת קבלה|קוד אישור|gr99000101)/i.test(low)) {
+          if (state.sandbox.receiptFinalized) {
+            const c = {
+              tool: 'bonded_receipt_finalize',
+              args: { impfnum: 'IM99000101', docno: 'GR99000101' },
+              response: { status: 'already-done', impfnum: 'IM99000101', docno: 'GR99000101', documentStatus: 'סופית' },
+            };
+            return {
+              calls: [c],
+              text:
+                lang === 'he'
+                  ? 'שלב 4 בתיק IM99000101 כבר בוצע — כלי השלבים הם idempotent ומחזירים already-done בלי לשנות כלום.'
+                  : 'Step 4 on IM99000101 is already finalized — step tools are idempotent and answer already-done without repeating the write.',
+              vizHtml: vizImportSteps(lang, state.sandbox.imp101Steps),
+            };
+          }
+          const code = 'APR-7K4M-9X2P';
+          state.sandbox.pendingApproval = { code };
+          const previewCall = {
+            tool: 'bonded_receipt_finalize',
+            args: { impfnum: 'IM99000101', docno: 'GR99000101' },
+            response: {
+              status: 'approval-required',
+              irreversible: true,
+              impfnum: 'IM99000101',
+              docno: 'GR99000101',
+              approvalCode: code,
+              expiresInMinutes: 10,
+              wouldSend: { method: 'PATCH', endpoint: "DOCUMENTS_P(DOCNO='GR99000101',TYPE='P')", body: { STATDES: 'סופית' } },
+            },
+          };
+          return {
+            calls: [previewCall],
+            text:
+              lang === 'he'
+                ? `סגירת קבלת ערובה (שלב 4b) היא פעולה בלתי הפיכה — לכן השרת חוסם ביצוע מיידי ומנפיק קוד אישור חד-פעמי (${code}) ל-10 דקות בלבד.`
+                : `Finalizing a bonded receipt (Step 4b) cannot be undone — the server refuses immediate execution and issues a single-use 10-minute approval code (${code}).`,
+            vizHtml: `
+              <div class="callout-pill callout-danger">
+                <strong>${lang === 'he' ? 'נדרש קוד אישור חד-פעמי · שלב בלתי הפיך' : 'Single-Use Approval Code Required'}</strong>
+                <span class="num">${code}</span> · <span class="num">DOCUMENTS_P(GR99000101) → סופית</span>
+              </div>
+            `,
+            action: {
+              kind: 'approve-receipt',
+              label:
+                lang === 'he'
+                  ? `אשר עם קוד ${code} (סנדבוקס)`
+                  : `Confirm with ${code} (Sandbox)`,
+            },
+          };
+        }
+
+        // 2. Create sales order (dryRun -> interactive Execute)
+        if (/(create.*order|new order|צור הזמנ|תצור הזמנ|פתיחת הזמנ|הזמנה חדשה|הזמן)/i.test(low)) {
+          const custMatch = text.match(/C100[1-5]/i);
+          const customerId = custMatch ? custMatch[0].toUpperCase() : 'C1001';
+          const skuMatch = text.match(/(PUMP-100|PUMP-250|FILT-50|FILT-80|VALVE-12|VALVE-24|SEAL-KIT|GAUGE-01)/i);
+          const productId = skuMatch ? skuMatch[0].toUpperCase() : 'PUMP-100';
+          const qtyMatch = text.match(/\b(\d{1,3})\b(?=\s*(units?|pcs?|יחידות|משאבות|PUMP|FILT|VALVE|SEAL|GAUGE)?)/i);
+          const quantity = qtyMatch && Number(qtyMatch[1]) > 0 && Number(qtyMatch[1]) <= 500 ? Number(qtyMatch[1]) : 5;
+
+          state.sandbox.pendingOrder = { customerId, productId, quantity };
+          const previewCall = {
+            tool: 'priority_create_order',
+            args: { customerId, items: [{ productId, quantity }], dryRun: true },
+            response: {
+              dryRun: true,
+              status: 'preview',
+              acknowledged: false,
+              verified: false,
+              action: 'CREATE ORDER',
+              wouldSend: {
+                CUSTNAME: customerId,
+                ORDERITEMS_SUBFORM: [{ PARTNAME: productId, TQUANT: quantity }],
+              },
+              note: 'No changes were made. Set dryRun=false to execute.',
+            },
+          };
+          return {
+            calls: [previewCall],
+            text:
+              lang === 'he'
+                ? `כל כתיבה מתחילה ב-dryRun: true. הכנתי תצוגה מקדימה להזמנה עבור ${customerId} (${quantity} × ${productId}) — כלום עוד לא נשלח לפריוריטי. לחץ למטה או הקלד "אשר" כדי לבצע ולאמת בסנדבוקס.`
+                : `Every write starts with dryRun: true. Here's the exact preview for ${customerId} (${quantity} × ${productId}) — nothing has been written yet. Click below or type "approve" to execute and verify in the sandbox.`,
+            vizHtml: `
+              <div class="callout-pill callout-warn">
+                <strong>${lang === 'he' ? 'תצוגה מקדימה · dryRun: true' : 'Dry-Run Preview · 0 Writes Sent'}</strong>
+                <span class="num">POST ORDERS</span> · <span class="num">${customerId}</span> · <span class="num">${quantity} × ${productId}</span>
+              </div>
+            `,
+            action: {
+              kind: 'approve-order',
+              label:
+                lang === 'he'
+                  ? 'אשר ובצע בסנדבוקס (dryRun: false)'
+                  : 'Approve & Execute (dryRun: false)',
+            },
+          };
+        }
+
+        // 3. Landed cost / IM99000102
+        if (/(landed|cost report|im99000102|עלות סופית|תמחיר|עלויות יבוא)/i.test(low)) {
+          return {
+            calls: [S.impCostReport, S.costingReadiness],
+            text:
+              lang === 'he'
+                ? 'בתיק היבוא הסגור IM99000102 העלות הכוללת היא ₪77,500 (₪66,200 סחורה + ₪11,300 הוצאות יבוא). כל מק"ט תואם ב-100% לתנועת השחרור במלאי (movementMatches: true).'
+                : 'Completed import file IM99000102 totals ₪77,500 landed cost (₪66,200 goods + ₪11,300 import costs), with every SKU matching its inventory movement 100% (movementMatches: true).',
+            vizHtml: vizLandedCost(lang),
+          };
+        }
+
+        // 4. Import file IM99000101 / 12 steps
+        if (/(import|impfile|im99000101|bonded|12 step|יבוא|ערובה|12 שלבים|preflight)/i.test(low)) {
+          const preflightResp = structuredClone(S.impPreflight.response);
+          if (preflightResp.official) preflightResp.official.steps = state.sandbox.imp101Steps;
+          const livePreflight = { tool: 'impfile_preflight', args: { impfnum: 'IM99000101' }, response: preflightResp };
+          return {
+            calls: [livePreflight, S.impGet],
+            text:
+              lang === 'he'
+                ? state.sandbox.receiptFinalized
+                  ? 'תיק IM99000101 התקדם! קבלת הערובה GR99000101 כבר סופית (שלב 4 done), והשלבים הבאים הם סגירת התיק (שלב 7) ושחרור ממחסן ערובה.'
+                  : 'בתיק IM99000101 (EuroPump GmbH) מקושרות 2 חשבוניות סגורות (€14,800 + $2,350) עם הצהרות יבוא. קבלת הערובה GR99000101 עדיין בטיוטה — נסה לבקש "סגור קבלת ערובה לתיק IM99000101" כדי לראות את קוד האישור!'
+                : state.sandbox.receiptFinalized
+                  ? 'IM99000101 is updated! Bonded receipt GR99000101 is finalized (Step 4 done), ready for Step 7 (Close file) and bonded release.'
+                  : 'IM99000101 (EuroPump GmbH) has 2 closed invoices (€14,800 goods + $2,350 freight) with customs declarations on every line. Bonded receipt GR99000101 is still a draft — try asking "Finalize bonded receipt GR99000101" to see the approval-code flow!',
+            vizHtml: vizImportSteps(lang, state.sandbox.imp101Steps),
+          };
+        }
+
+        // 5. Branches C1002 & Credit Netting C1005
+        if (/(branch|c1002|beacon|c1005|evergreen|netting|credit memo|סניפ|קיזוז|זיכוי)/i.test(low)) {
+          return {
+            calls: [S.chainBranches, S.creditNetted],
+            text:
+              lang === 'he'
+                ? 'רשת Beacon Retail (C1002) ושני הסניפים שלה (C1002-N, C1002-S) מוצגים בנפרד לחלוטין ולעולם לא מתמזגים. אצל C1005, זיכוי פתוח של -$2,400 מקזז את הפיגור מ-$4,500 ברוטו ל-$2,100 נטו לגבייה.'
+                : 'Beacon Retail HQ (C1002) and its two PCUSTNAME branches are kept strictly separate. On C1005, an unallocated -$2,400 credit memo caps collectible netOverdue from $4,500 down to $2,100.',
+            vizHtml: vizBranchesAndNetting(lang),
+          };
+        }
+
+        // 6. C1001 Acme specific
+        if (/(c1001|acme)/i.test(low)) {
+          return {
+            calls: [S.arC1001, S.acmeReceipts],
+            text:
+              lang === 'he'
+                ? 'Acme Industrial Supply (C1001): יתרת כרטסת ACC_DEBIT של $18,450 (מאוזנת 100%), $13,450 בפיגור נטו, 2 שיקים דחויים ביד על סך $6,200, פלוס החזרה פתוחה אחת (-$850) והזמנה פתוחה.'
+                : 'Acme Industrial Supply (C1001): reconciled GL AR balance of $18,450 ($13,450 net overdue), 2 post-dated cheques in hand totaling $6,200, plus 1 open return (-$850) and 1 open sales order.',
+            vizHtml: vizC1001(lang),
+          };
+        }
+
+        // 7. Stock / Warehouse / Parts
+        if (/(stock|inventory|warehouse|pump|valve|מלאי|מחסן|משאב|שסתום)/i.test(low)) {
+          return {
+            calls: [S.stockPump100, S.stockPump250, S.stockValve24],
+            text:
+              lang === 'he'
+                ? 'בדיקת מלאי מ-LOGPART/PARTBALANCE_SUBFORM: ל-PUMP-100 יש 124 יח׳ (84 ב-MAIN + 40 ב-BONDED), ל-PUMP-250 יש 42 יח׳, ו-VALVE-24 נמצא בחוסר מוחלט (0 יח׳ במלאי).'
+                : 'Live warehouse stock from LOGPART/PARTBALANCE_SUBFORM: PUMP-100 has 124 on hand (84 MAIN + 40 BONDED), PUMP-250 has 42, and VALVE-24 is completely out of stock (0 on hand).',
+            vizHtml: vizStock(lang),
+          };
+        }
+
+        // 8. Sales report
+        if (/(sales|revenue|period|מכירות|הכנסות)/i.test(low)) {
+          return {
+            calls: [S.salesReport],
+            text:
+              lang === 'he'
+                ? `דוח מכירות תקופתי ל-60 הימים האחרונים הושלם עם כיסוי מלא (complete: true) — סה"כ ${S.salesReport.response.grandTotal} יחידות נמכרו מ-PUMP-100 ו-PUMP-250.`
+                : `60-day period sales report completed with full coverage (complete: true) — ${S.salesReport.response.grandTotal} total units sold across PUMP-100 and PUMP-250.`,
+            vizHtml: vizSales(lang),
+          };
+        }
+
+        // 9. List open orders
+        if (/(order|הזמנות|הזמנה)/i.test(low)) {
+          const liveOrdersCall = {
+            tool: 'priority_list_orders',
+            args: { top: 20 },
+            response: {
+              orders: state.sandbox.orders,
+              pagination: { returned: state.sandbox.orders.length, top: 20, skip: 0 },
+            },
+          };
+          return {
+            calls: [liveOrdersCall],
+            text:
+              lang === 'he'
+                ? `קיימות כרגע ${state.sandbox.orders.length} הזמנות לקוח בסנדבוקס (כולל כל הזמנה שיצרת במהלך השיחה).`
+                : `There are currently ${state.sandbox.orders.length} sales orders in the live sandbox (including any orders you created in this chat).`,
+            vizHtml: vizOrders(lang, state.sandbox.orders),
+          };
+        }
+
+        // 10. Customers list
+        if (/(customer|לקוחות|לקוח)/i.test(low)) {
+          const custs = S.customersList.response.customers ?? [];
+          return {
+            calls: [S.customersList],
+            text:
+              lang === 'he'
+                ? `נמצאו ${custs.length} לקוחות פעילים ב-democo (כולל C1004 בסטטוס Credit Watch ו-2 סניפי PCUSTNAME של C1002).`
+                : `Found ${custs.length} accounts in democo (including C1004 on Credit Watch and C1002’s two PCUSTNAME branches).`,
+            vizHtml: `
+              <div class="viz-box">
+                <div class="viz-title"><span>CUSTOMERS</span><span class="badge badge-blue num">${custs.length}</span></div>
+                <table class="mini-table">
+                  <thead><tr><th>ID</th><th>${lang === 'he' ? 'שם' : 'Name'}</th><th>${lang === 'he' ? 'מסגרת' : 'Max Credit'}</th><th>${lang === 'he' ? 'סטטוס' : 'Status'}</th></tr></thead>
+                  <tbody>
+                    ${custs
+                      .map(
+                        (c) => `<tr>
+                          <td><strong class="num">${c.CUSTNAME}</strong></td>
+                          <td>${escapeHtml(c.CUSTDES)}</td>
+                          <td class="num">${fmtMoney(c.MAX_CREDIT)}</td>
+                          <td><span class="badge ${c.STATDES === 'Credit Watch' ? 'badge-red' : 'badge-green'}">${escapeHtml(c.STATDES)}</span></td>
+                        </tr>`,
+                      )
+                      .join('')}
+                  </tbody>
+                </table>
+              </div>
+            `,
+          };
+        }
+
+        // 11. AR overdue / collections / cheques / C1004 / dunning
+        if (/(ar|overdue|aging|debt|cheque|check|receipt|storno|bounced|c1004|delta|גביי|חוב|פיגור|גיול|שיק|קבל|התרא)/i.test(low)) {
+          const sum = S.overdueList.response.summary;
+          const dr = S.deltaReceipts.response;
+          return {
+            calls: [S.overdueList, S.deltaReceipts],
+            text:
+              lang === 'he'
+                ? `נמצאו ${sum.customersReturned} לקוחות בפיגור בסך ${fmtMoney(sum.totalNetOverdue)} לגבייה נטו (מאוזן 100% מול OBLIGO.ACC_DEBIT). שים לב ל-C1004: קיימת קבלת טיוטה של ${fmtMoney(dr.draftReceipts[0]?.total)} (עצירת התראה!) + שיק חוזר על סך ${fmtMoney(dr.bouncedOrStornoChequesTotal)}.`
+                : `Found ${sum.customersReturned} overdue accounts totaling ${fmtMoney(sum.totalNetOverdue)} net collectible overdue (100% reconciled to OBLIGO.ACC_DEBIT). Hold dunning on C1004: they have an ${fmtMoney(dr.draftReceipts[0]?.total)} draft receipt awaiting bank clearance plus a ${fmtMoney(dr.bouncedOrStornoChequesTotal)} bounced cheque.`,
+            vizHtml: vizArOverdue(lang),
+          };
+        }
+
+        // 12. Whoami / help / capabilities
+        if (/(who|help|capabilit|status|sandbox|demo|עזר|מי את|מה את|יכולו|סנדבוקס)/i.test(low)) {
+          return {
+            calls: [S.whoami],
+            text:
+              lang === 'he'
+                ? `אני מחובר לשרת Priority MCP במצב --demo (חברה: democo, 128 כלים, 0 קריאות ל-ERP חי). אפשר לשאול אותי על גבייה וגיול חובות, שיקים דחויים/חוזרים, סניפים, תיקי יבוא (IM99000101 / IM99000102), מלאי, דוחות מכירות, או לבקש ליצור הזמנה עם dryRun.`
+                : `I'm connected to Priority MCP in --demo mode (company democo, 128 tools, zero live ERP traffic). Ask me about AR aging & bounced cheques, multi-branch isolation, 12-step import files (IM99000101 / IM99000102), stock, sales reports, or creating an order with dryRun preview.`,
+          };
+        }
+
+        // 13. Smart fallback: search the real 128-tool catalog for matching tools
+        const words = low.split(/\s+/).filter((w) => w.length >= 2);
+        const matches = DATA.tools
+          .filter((t) =>
+            words.some(
+              (w) =>
+                t.name.toLowerCase().includes(w) ||
+                t.summary.toLowerCase().includes(w) ||
+                t.domain.toLowerCase().includes(w) ||
+                t.forms.some((f) => f.toLowerCase().includes(w)),
+            ),
+          )
+          .slice(0, 4);
+        const fallbackCall = {
+          tool: 'priority_get_capabilities',
+          args: { query: text },
+          response: {
+            matchedTools: matches.map((m) => ({ name: m.name, domain: m.domain, mode: m.mode, forms: m.forms })),
+            totalServerTools: DATA.stats.totalTools,
+          },
+        };
+        return {
+          calls: [fallbackCall],
+          text:
+            matches.length
+              ? lang === 'he'
+                ? `מצאתי ${matches.length} כלים רלוונטיים בקטלוג של ${DATA.stats.totalTools} כלי ה-MCP. כדי לראות הדגמה מלאה בזמן אמת, נסה אחד מכפתורי ההצעות המהירות למטה (גבייה, תיק יבוא, עלות סופית, מלאי, או יצירת הזמנה).`
+                : `Found ${matches.length} matching tools in the ${DATA.stats.totalTools}-tool MCP catalog. For a full live sandbox run, try one of the quick prompts below (AR aging, import files, landed cost, stock, or order creation).`
+              : lang === 'he'
+                ? 'בדמו הדפדפן אפשר לשאול חופשי על גבייה (C1001–C1005), שיקים, תיקי יבוא (IM99000101 / IM99000102), מלאי (PUMP-100 / VALVE-24), מכירות, או לבקש "צור הזמנה ל-C1001 של 8 PUMP-100". לחץ על כל כפתור למטה כדי לנסות!'
+                : 'In this browser sandbox, try asking about AR aging (C1001–C1005), cheques, import files (IM99000101 / IM99000102), stock (PUMP-100 / VALVE-24), sales reports, or "Create order for C1001 8 PUMP-100". Click any quick prompt below to try!',
+          vizHtml: matches.length
+            ? `<div class="viz-box"><div class="viz-title"><span>${lang === 'he' ? 'כלים תואמים' : 'Matching MCP Tools'}</span></div><div class="tool-chips">${matches.map((m) => `<span class="tool-chip">${m.name}</span>`).join('')}</div></div>`
+            : '',
+        };
+      }
+
+      // ---- Seed initial live conversation so the main screen is immediately alive ----
+      function initConversation() {
+        state.sandbox = makeSandboxState();
+        const lang = state.lang;
+        const sum = S.overdueList.response.summary;
+        const dr = S.deltaReceipts.response;
+        const initialCalls = [S.overdueList, S.deltaReceipts];
+        state.sandbox.mcpCallCount = initialCalls.length;
+        state.messages = [
+          {
+            role: 'user',
+            text:
+              lang === 'he'
+                ? 'מי הלקוחות בפיגור בגבייה היום? בדוק את C1004 לקבלות טיוטה או שיקים חוזרים לפני התראה.'
+                : 'Who is overdue in AR today? Check C1004 for draft receipts or bounced cheques before dunning.',
+          },
+          {
+            role: 'bot',
+            calls: initialCalls,
+            text:
+              lang === 'he'
+                ? `נמצאו ${sum.customersReturned} לקוחות בפיגור בסך ${fmtMoney(sum.totalNetOverdue)} לגבייה נטו (מאוזן 100% מול OBLIGO.ACC_DEBIT). עצור התראה ל-C1004: קיימת קבלת טיוטה של ${fmtMoney(dr.draftReceipts[0]?.total)} + שיק חוזר על סך ${fmtMoney(dr.bouncedOrStornoChequesTotal)}. הקלד שאלה משלך למטה או לחץ על אחד התרחישים!`
+                : `Found ${sum.customersReturned} overdue accounts totaling ${fmtMoney(sum.totalNetOverdue)} net collectible overdue (100% reconciled to OBLIGO.ACC_DEBIT). Hold dunning on C1004: they have an ${fmtMoney(dr.draftReceipts[0]?.total)} draft receipt awaiting clearance plus a ${fmtMoney(dr.bouncedOrStornoChequesTotal)} bounced cheque. Type your own question below or click any prompt!`,
+            vizHtml: vizArOverdue(lang),
+          },
+        ];
+        state.activeWire = initialCalls[0];
+        state.wireTab = 'response';
+      }
+
+      function renderChat() {
+        $('callCounter').textContent = `MCP Calls: ${state.sandbox.mcpCallCount}`;
+        const box = $('chatMessages');
+        box.innerHTML = state.messages
+          .map((m, msgIdx) => {
+            if (m.role === 'user') {
+              return `<div class="msg-row user"><div class="chat-user">${escapeHtml(m.text)}</div></div>`;
+            }
+            if (m.role === 'thinking') {
+              return `<div class="msg-row bot"><div class="tool-chip"><span class="chip-dot pulse"></span><span>${m.lang === 'he' ? 'מריץ כלי MCP מול democo...' : 'Calling Priority MCP tool...'}</span></div></div>`;
+            }
+            const chips = (m.calls ?? [])
+              .map((c, ci) => {
+                const isActive = state.activeWire === c;
+                const argKeys = Object.keys(c.args ?? {}).slice(0, 2).join(', ');
+                return `<button class="tool-chip ${isActive ? 'active' : ''}" data-msg="${msgIdx}" data-ci="${ci}" type="button"><span class="chip-dot"></span><span>${c.tool}(${argKeys})</span></button>`;
+              })
+              .join('');
+            const actionHtml = m.action
+              ? `<div class="action-bar"><button class="action-btn" data-action="${m.action.kind}" data-msg="${msgIdx}" type="button">${escapeHtml(m.action.label)}</button></div>`
+              : '';
+            return `
+              <div class="msg-row bot">
+                ${chips ? `<div class="tool-chips">${chips}</div>` : ''}
+                <div class="chat-assistant">
+                  <div class="assistant-lead">${escapeHtml(m.text)}</div>
+                  ${m.vizHtml ?? ''}
+                  ${actionHtml}
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        for (const chip of box.querySelectorAll('.tool-chip[data-msg]')) {
+          chip.addEventListener('click', () => {
+            const msg = state.messages[Number(chip.dataset.msg)];
+            const call = msg?.calls?.[Number(chip.dataset.ci)];
+            if (call) {
+              state.activeWire = call;
+              renderChat();
+              renderWire();
+            }
+          });
+        }
+
+        for (const btn of box.querySelectorAll('.action-btn[data-action]')) {
+          btn.addEventListener('click', () => {
+            const msg = state.messages[Number(btn.dataset.msg)];
+            if (msg) msg.action = null;
+            if (btn.dataset.action === 'approve-order') executePendingOrder(state.lang);
+            if (btn.dataset.action === 'approve-receipt') executePendingApproval(state.lang);
+          });
+        }
+
+        box.scrollTop = box.scrollHeight;
+      }
+
+      function renderWire() {
+        const call = state.activeWire ?? S.overdueList;
+        $('wireToolName').textContent = call.tool;
+        $('wireTabRes').classList.toggle('active', state.wireTab === 'response');
+        $('wireTabReq').classList.toggle('active', state.wireTab === 'request');
+        const payload =
+          state.wireTab === 'response'
+            ? call.response
+            : { tool: call.tool, arguments: call.args };
+        $('wirePre').innerHTML = highlightJson(payload);
+        $('wireCopy').textContent = I18N[state.lang].copy_json;
+        $('wireCopy').onclick = () => copyText(JSON.stringify(payload, null, 2), $('wireCopy'));
+      }
+
+      function renderQuickPrompts() {
+        $('quickPrompts').innerHTML = QUICK_PROMPTS[state.lang]
+          .map(
+            (q, i) =>
+              `<button class="qp-btn" data-qp="${i}" type="button">${escapeHtml(q.label)}</button>`,
+          )
+          .join('');
+        for (const btn of $('quickPrompts').querySelectorAll('.qp-btn')) {
+          btn.addEventListener('click', () => {
+            const item = QUICK_PROMPTS[state.lang][Number(btn.dataset.qp)];
+            if (item) handleUserQuery(item.text);
+          });
+        }
+      }
+
+      function renderStats() {
+        const dict = I18N[state.lang];
+        const items = [
+          { v: String(DATA.stats.totalTools), l: dict.stat_tools },
+          { v: '12 / 12', l: dict.stat_steps },
+          { v: '1,050+', l: dict.stat_tests },
+          { v: 'dryRun', l: dict.stat_safety },
+        ];
+        $('statsGrid').innerHTML = items
+          .map(
+            (s) => `<div class="mini-stat"><div class="mini-stat-v num">${s.v}</div><div class="mini-stat-l">${s.l}</div></div>`,
+          )
+          .join('');
+        $('expTitle').textContent =
+          state.lang === 'he'
+            ? `סייר ${DATA.stats.totalTools} כלי ה-MCP`
+            : `Explore all ${DATA.stats.totalTools} MCP tools`;
+        $('footerVersion').textContent = `v${DATA.version}`;
+      }
+
+      function renderSafety() {
+        $('safetyGrid').innerHTML = SAFETY_PILLARS[state.lang]
+          .map(
+            (p) => `<div class="safety-card"><div class="safety-icon">${p.icon}</div><h3>${p.title}</h3><p>${p.desc}</p></div>`,
+          )
+          .join('');
+      }
+
+      function renderPipeline() {
+        const tierBadge = (tier) => {
+          if (tier === 'approval')
+            return `<span class="badge badge-red">${state.lang === 'he' ? 'קוד אישור' : 'Approval Code'}</span>`;
+          if (tier === 'program')
+            return `<span class="badge badge-teal">${state.lang === 'he' ? 'פרוצדורת SDK' : 'Web SDK'}</span>`;
+          if (tier === 'read')
+            return `<span class="badge badge-green">${state.lang === 'he' ? 'דוח קריאה' : 'Read Report'}</span>`;
+          return '<span class="badge badge-amber">dryRun</span>';
+        };
+        $('pipelineGrid').innerHTML = IMPORT_STEPS.map(
+          (st) => `<div class="step-card">
+            <div class="step-top"><span class="step-num">${st.n}</span>${tierBadge(st.tier)}</div>
+            <div class="step-title">${st[state.lang]}</div>
+            <div class="step-tool">${st.tool}</div>
+            <div class="step-prog">${st.prog}</div>
+          </div>`,
+        ).join('');
+      }
+
+      function renderExplorer() {
+        const modes = ['all', 'read', 'write', 'guide'];
+        $('modeFilter').innerHTML = modes
+          .map(
+            (m) =>
+              `<button class="seg-btn ${state.mode === m ? 'active' : ''}" data-m="${m}" type="button">${m === 'all' ? (state.lang === 'he' ? 'הכל' : 'All') : m}</button>`,
+          )
+          .join('');
+        for (const btn of $('modeFilter').querySelectorAll('button')) {
+          btn.addEventListener('click', () => {
+            state.mode = btn.dataset.m;
+            state.showAllTools = false;
+            renderExplorer();
+          });
+        }
+
+        const counts = new Map();
+        for (const t of DATA.tools) counts.set(t.domain, (counts.get(t.domain) ?? 0) + 1);
+        const domains = ['all', ...[...counts.keys()].sort()];
+        $('domainChips').innerHTML = domains
+          .map(
+            (d) =>
+              `<button class="filter-chip ${state.domain === d ? 'active' : ''}" data-d="${d}" type="button">${d === 'all' ? (state.lang === 'he' ? `הכל (${DATA.tools.length})` : `All (${DATA.tools.length})`) : `${d} (${counts.get(d)})`}</button>`,
+          )
+          .join('');
+        for (const btn of $('domainChips').querySelectorAll('button')) {
+          btn.addEventListener('click', () => {
+            state.domain = btn.dataset.d;
+            state.showAllTools = false;
+            renderExplorer();
+          });
+        }
+
+        const domainOrder = [
+          'debts',
+          'impfiles',
+          'impfiles-bonded',
+          'procedures',
+          'customers',
+          'orders',
+          'invoices',
+          'sales-report',
+          'products',
+          'finance',
+          'generic',
+        ];
+        const rank = (t) => {
+          const impl = t.implementation === 'implemented' ? 0 : 100;
+          const idx = domainOrder.indexOf(t.domain);
+          return impl + (idx === -1 ? 50 : idx);
+        };
+        const q = state.search.trim().toLowerCase();
+        const filtered = DATA.tools
+          .filter((t) => {
+            if (state.domain !== 'all' && t.domain !== state.domain) return false;
+            if (state.mode !== 'all' && t.mode !== state.mode) return false;
+            if (!q) return true;
+            return (
+              t.name.toLowerCase().includes(q) ||
+              t.summary.toLowerCase().includes(q) ||
+              t.domain.toLowerCase().includes(q) ||
+              t.forms.some((f) => f.toLowerCase().includes(q))
+            );
+          })
+          .sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
+
+        const limit = state.showAllTools || q ? filtered.length : 18;
+        const visible = filtered.slice(0, limit);
+
+        if (!visible.length) {
+          $('toolsGrid').innerHTML = `<div style="color:var(--text-muted);padding:18px 0;">${I18N[state.lang].no_tools}</div>`;
+          $('showMoreWrap').innerHTML = '';
+          return;
+        }
+
+        const modeCls = (m) =>
+          m === 'write' ? 'badge-amber' : m === 'guide' ? 'badge-blue' : 'badge-green';
+
+        $('toolsGrid').innerHTML = visible
+          .map(
+            (t) => `<div class="tool-card" tabindex="0">
+              <div class="tool-card-head">
+                <span class="tool-name">${t.name}</span>
+                <span class="badge ${modeCls(t.mode)}">${t.mode}</span>
+              </div>
+              <div class="tool-summary">${escapeHtml(t.summary)}</div>
+              <div class="tool-meta">
+                <span class="form-tag">${t.domain}</span>
+                ${t.forms.slice(0, 3).map((f) => `<span class="form-tag">${f}</span>`).join('')}
+              </div>
+              <div class="tool-params">
+                <div><strong>Params:</strong> ${t.params.length ? t.params.map((p) => `<code>${p}${t.required.includes(p) ? '*' : ''}</code>`).join(', ') : 'none'}</div>
+              </div>
+            </div>`,
+          )
+          .join('');
+
+        for (const card of $('toolsGrid').querySelectorAll('.tool-card')) {
+          card.addEventListener('click', () => card.classList.toggle('expanded'));
+        }
+
+        $('showMoreWrap').innerHTML =
+          filtered.length > visible.length
+            ? `<button class="btn-secondary" id="showMoreBtn" type="button">${I18N[state.lang].show_all} (${filtered.length})</button>`
+            : '';
+        const more = $('showMoreBtn');
+        if (more) {
+          more.addEventListener('click', () => {
+            state.showAllTools = true;
+            renderExplorer();
+          });
+        }
+      }
+
+      function renderConfig() {
+        const clients = [
+          { id: 'claude-desktop', label: 'Claude Desktop' },
+          { id: 'claude-code', label: 'Claude Code' },
+          { id: 'cursor', label: 'Cursor' },
+          { id: 'inspector', label: 'MCP Inspector' },
+        ];
+        $('clientTabs').innerHTML = clients
+          .map(
+            (c) =>
+              `<button class="seg-btn ${state.cfgClient === c.id ? 'active' : ''}" data-c="${c.id}" type="button">${c.label}</button>`,
+          )
+          .join('');
+        for (const btn of $('clientTabs').querySelectorAll('button')) {
+          btn.addEventListener('click', () => {
+            state.cfgClient = btn.dataset.c;
+            renderConfig();
+          });
+        }
+
+        const modes = [
+          { id: 'demo', label: state.lang === 'he' ? 'דמו (--demo · בלי סיסמאות)' : 'Demo (--demo · zero setup)' },
+          { id: 'live', label: state.lang === 'he' ? 'שרת פריוריטי אמיתי' : 'Live Priority ERP' },
+        ];
+        $('cfgModeTabs').innerHTML = modes
+          .map(
+            (m) =>
+              `<button class="seg-btn ${state.cfgMode === m.id ? 'active' : ''}" data-m="${m.id}" type="button">${m.label}</button>`,
+          )
+          .join('');
+        for (const btn of $('cfgModeTabs').querySelectorAll('button')) {
+          btn.addEventListener('click', () => {
+            state.cfgMode = btn.dataset.m;
+            renderConfig();
+          });
+        }
+
+        $('liveFields').style.display = state.cfgMode === 'live' ? 'flex' : 'none';
+        $('cfgRoTabs').innerHTML = ['true', 'false']
+          .map(
+            (v) =>
+              `<button class="seg-btn ${state.cfgReadOnly === v ? 'active' : ''}" data-ro="${v}" type="button">${v === 'true' ? 'true (read-only)' : 'false (writes enabled)'}</button>`,
+          )
+          .join('');
+        for (const btn of $('cfgRoTabs').querySelectorAll('button')) {
+          btn.addEventListener('click', () => {
+            state.cfgReadOnly = btn.dataset.ro;
+            renderConfig();
+          });
+        }
+
+        const urlVal = $('cfgUrl').value.trim() || 'https://priority.example.com/odata/Priority/tabula.ini';
+        const compVal = $('cfgCompany').value.trim() || 'demodata';
+
+        let fileName = 'claude_desktop_config.json';
+        let snippet = '';
+        let hint = '';
+
+        if (state.cfgClient === 'inspector') {
+          fileName = 'terminal';
+          snippet =
+            state.cfgMode === 'demo'
+              ? 'git clone https://github.com/assafch/Priority-Mcp.git\ncd Priority-Mcp\nnpm ci\nnpm run inspect:demo'
+              : `export PRIORITY_BASE_URL="${urlVal}"\nexport PRIORITY_COMPANY="${compVal}"\nexport PRIORITY_PAT="your-pat-token"\nexport PRIORITY_READ_ONLY="${state.cfgReadOnly}"\nnpm run inspect`;
+          hint =
+            state.lang === 'he'
+              ? 'פותח ממשק ווב אינטראקטיבי בדפדפן שבו אפשר להריץ ולבחון כל אחד מ-128 הכלים.'
+              : 'Opens an interactive browser UI where you can invoke and inspect all 128 tools.';
+        } else if (state.cfgClient === 'claude-code') {
+          fileName = 'terminal';
+          snippet =
+            state.cfgMode === 'demo'
+              ? 'claude mcp add priority-demo -- node /path/to/Priority-Mcp/scripts/start.mjs --demo'
+              : `claude mcp add priority \\\n  -e PRIORITY_BASE_URL="${urlVal}" \\\n  -e PRIORITY_COMPANY="${compVal}" \\\n  -e PRIORITY_PAT="your-pat-token" \\\n  -e PRIORITY_READ_ONLY="${state.cfgReadOnly}" \\\n  -- node /path/to/Priority-Mcp/scripts/start.mjs`;
+          hint =
+            state.lang === 'he'
+              ? 'מתחבר ישירות ל-Claude Code מהטרמינל.'
+              : 'Registers the server directly inside Claude Code from your terminal.';
+        } else {
+          fileName = state.cfgClient === 'cursor' ? '.cursor/mcp.json' : 'claude_desktop_config.json';
+          const entry =
+            state.cfgMode === 'demo'
+              ? { command: 'node', args: ['/path/to/Priority-Mcp/scripts/start.mjs', '--demo'] }
+              : {
+                  command: 'node',
+                  args: ['/path/to/Priority-Mcp/scripts/start.mjs'],
+                  env: {
+                    PRIORITY_BASE_URL: urlVal,
+                    PRIORITY_COMPANY: compVal,
+                    PRIORITY_PAT: 'your-pat-token',
+                    PRIORITY_READ_ONLY: state.cfgReadOnly,
+                  },
+                };
+          snippet = JSON.stringify(
+            { mcpServers: { [state.cfgMode === 'demo' ? 'priority-demo' : 'priority']: entry } },
+            null,
+            2,
+          );
+          hint =
+            state.cfgMode === 'demo'
+              ? state.lang === 'he'
+                ? 'מצב --demo מתעלם מ-.env, לא שולח שום בקשה החוצה, ומתאפס נקי בכל הפעלה מחדש.'
+                : '--demo ignores .env, makes zero outbound network calls, and resets cleanly on restart.'
+              : state.lang === 'he'
+                ? 'החלף את your-pat-token ב-Personal Access Token שלך מפריוריטי. כל כלי כתיבה עדיין מתחיל ב-dryRun: true.'
+                : 'Replace your-pat-token with your Priority PAT. Every write tool still defaults to dryRun: true.';
+        }
+
+        $('cfgFileName').textContent = fileName;
+        $('cfgHint').textContent = hint;
+        $('cfgPre').innerHTML =
+          fileName.endsWith('.json') ? highlightJson(JSON.parse(snippet)) : escapeHtml(snippet);
+        $('cfgCopy').textContent = I18N[state.lang].copy_snippet;
+        $('cfgCopy').onclick = () => copyText(snippet, $('cfgCopy'));
+      }
+
+      function copyText(text, btn) {
+        const done = () => {
+          const prev = btn.textContent;
+          btn.textContent = I18N[state.lang].copied;
+          setTimeout(() => {
+            btn.textContent = prev;
+          }, 1400);
+        };
+        if (navigator.clipboard?.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(done);
+        } else {
+          done();
+        }
+      }
+
+      function applyI18n(resetChat = false) {
+        const dict = I18N[state.lang];
+        document.documentElement.lang = state.lang;
+        document.documentElement.dir = state.lang === 'he' ? 'rtl' : 'ltr';
+        $('langToggle').textContent = state.lang === 'he' ? 'English' : 'עברית';
+        for (const el of document.querySelectorAll('[data-i18n]')) {
+          const key = el.getAttribute('data-i18n');
+          if (dict[key]) el.textContent = dict[key];
+        }
+        $('chatInput').placeholder = dict.chat_ph;
+        $('toolSearch').placeholder = dict.search_ph;
+        if (resetChat || state.messages.length === 0) initConversation();
+        renderStats();
+        renderQuickPrompts();
+        renderChat();
+        renderWire();
+        renderSafety();
+        renderPipeline();
+        renderExplorer();
+        renderConfig();
+      }
+
+      // Wire events
+      $('langToggle').addEventListener('click', () => {
+        state.lang = state.lang === 'en' ? 'he' : 'en';
+        applyI18n(true);
+      });
+
+      $('themeToggle').addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', state.theme);
+        $('themeToggle').textContent = state.theme === 'dark' ? 'Light' : 'Dark';
+      });
+
+      $('chatReset').addEventListener('click', () => {
+        initConversation();
+        renderChat();
+        renderWire();
+      });
+
+      $('chatForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = $('chatInput').value;
+        $('chatInput').value = '';
+        handleUserQuery(val);
+      });
+
+      $('wireTabRes').addEventListener('click', () => {
+        state.wireTab = 'response';
+        renderWire();
+      });
+
+      $('wireTabReq').addEventListener('click', () => {
+        state.wireTab = 'request';
+        renderWire();
+      });
+
+      $('toolSearch').addEventListener('input', (e) => {
+        state.search = e.target.value;
+        renderExplorer();
+      });
+
+      $('cfgUrl').addEventListener('input', renderConfig);
+      $('cfgCompany').addEventListener('input', renderConfig);
+
+      applyI18n(true);
+    })();
+  </script>
+</body>
+</html>
