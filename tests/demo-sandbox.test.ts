@@ -1,4 +1,3 @@
-import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
@@ -283,13 +282,10 @@ describe('Demo sandbox end-to-end MCP tools (zero outbound network)', () => {
   });
 
   it('starts cleanly over real stdio in --demo mode with zero env vars', async () => {
-    const distEntry = resolve('dist/index.js');
-    const args = existsSync(distEntry)
-      ? [distEntry, '--demo']
-      : ['--experimental-strip-types', resolve('src/index.ts'), '--demo'];
+    const startEntry = resolve('scripts/start.mjs');
     const transport = new StdioClientTransport({
       command: process.execPath,
-      args,
+      args: [startEntry, '--demo'],
       env: { PATH: process.env.PATH ?? '', LOG_LEVEL: 'error' },
       stderr: 'pipe',
     });
@@ -307,5 +303,5 @@ describe('Demo sandbox end-to-end MCP tools (zero outbound network)', () => {
       await client.close();
       await transport.close();
     }
-  });
+  }, 30_000);
 });

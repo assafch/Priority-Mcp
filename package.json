@@ -41,7 +41,7 @@
     "lint": "biome check .",
     "lint:fix": "biome check --fix .",
     "inspect": "npx @modelcontextprotocol/inspector node --experimental-strip-types src/index.ts",
-    "inspect:demo": "npx @modelcontextprotocol/inspector node --experimental-strip-types src/index.ts --demo",
+    "inspect:demo": "npx @modelcontextprotocol/inspector node scripts/start.mjs --demo",
     "benchmark:mcp": "npm run build && node scripts/benchmark-mcp.mjs",
     "evaluate:mcp": "npm run build && node scripts/evaluate-mcp.mjs",
     "profile:readonly": "npm run build && node scripts/profile-readonly.mjs"
