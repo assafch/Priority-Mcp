@@ -193,8 +193,11 @@ export function deriveWebSdkLoginConfig(
     throw new Error('Web SDK login needs PRIORITY_PAT or PRIORITY_USERNAME + PRIORITY_PASSWORD');
   }
   const language = Number(env.PRIORITY_WEB_LANGUAGE ?? 1);
+  const url = config.priorityDemo
+    ? `${root.origin}/wcf/service.svc`
+    : env.PRIORITY_WEB_URL || `${root.origin}/wcf/service.svc`;
   return {
-    url: env.PRIORITY_WEB_URL || `${root.origin}/wcf/service.svc`,
+    url,
     tabulaini,
     language: Number.isFinite(language) && language > 0 ? language : 1,
     profile: { company },
@@ -231,6 +234,11 @@ export class WebSdkSession {
   }
 
   async ensureLogin(): Promise<void> {
+    if (this.loginConfig.url.startsWith('https://demo.priority-mcp.local/')) {
+      throw new Error(
+        'Web SDK procedures (printing, closing, costing programs) require a live Priority WCF endpoint and are not executed in --demo sandbox mode. Dry-run previews and all OData reads/writes work in demo mode.',
+      );
+    }
     if (!this.loginPromise) {
       this.loginPromise = withTimeout(
         this.sdk.login(this.loginConfig),

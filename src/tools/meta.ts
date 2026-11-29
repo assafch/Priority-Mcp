@@ -203,6 +203,13 @@ Priority permission.`,
           environment: config.priorityEnvironment,
           company: config.priorityCompany,
           language: config.priorityLanguage,
+          ...(config.priorityDemo
+            ? {
+                demoMode: true,
+                demoNote:
+                  'Running against the in-memory Demo Sandbox (company "democo"). No live ERP connection is active; writes stay in memory and reset on restart.',
+              }
+            : {}),
           // Renamed from `readOnly`: this is THIS SERVER's write switch, not a Priority-side
           // permission. Callers used to read it as "my Priority user lacks write access" and go
           // hunting for a Priority admin.

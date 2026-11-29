@@ -17,6 +17,7 @@ export function connectionInfo(config: Config) {
     company: parts.at(-1),
     language: config.priorityLanguage,
     readOnly: config.priorityReadOnly,
+    ...(config.priorityDemo ? { demoMode: true } : {}),
     authentication,
     ...(authentication === 'basic' ? { username: config.priorityUsername } : {}),
   };

@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { setTimeout as abortableDelay } from 'node:timers/promises';
 import type { Config } from '../config.js';
+import { createDemoFetch } from '../demo/demo-odata.js';
 import { assertNoStageViolation } from '../lib/import-stage-guard.js';
 import { getSchema } from '../lib/priority-schema.js';
 import { assertNoProcedureOnlyField, wireBody } from '../lib/procedure-only-fields.js';
@@ -96,13 +97,15 @@ export class PriorityClient {
   private readonly logger: Logger;
   private readonly readOnly: boolean;
   private readonly readFence: ReturnType<typeof acquireReadFence>;
+  private readonly customFetch?: typeof fetch;
   private get activeWrites(): number {
     return this.readFence.activeWrites();
   }
   private readonly requestTimeoutMs: number;
 
-  constructor(config: Config, logger: Logger) {
+  constructor(config: Config, logger: Logger, fetchImpl?: typeof fetch) {
     this.coalesceReads = config.priorityCoalesceReads !== false;
+    this.customFetch = fetchImpl ?? (config.priorityDemo ? createDemoFetch() : undefined);
     this.baseUrl = PriorityClient.buildBaseUrl(config);
     this.authHeaders = buildAuthHeaders(config);
     this.cache = new Cache(
@@ -560,7 +563,7 @@ export class PriorityClient {
             { method, form: metricFormLabel(metric.form), traceId: ctx.traceId, attempt },
             'Priority API request',
           );
-          const res = await fetch(url, {
+          const res = await (this.customFetch ?? fetch)(url, {
             method,
             redirect: 'error',
             headers,

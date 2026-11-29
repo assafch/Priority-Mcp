@@ -48,7 +48,11 @@ export function createServer(
   registerAllResources(server, client, config);
   registerAllPrompts(server);
 
-  logger.info('MCP server initialized with Priority ERP backend');
+  logger.info(
+    config.priorityDemo
+      ? 'MCP server initialized with in-memory Priority Demo Sandbox (democo)'
+      : 'MCP server initialized with Priority ERP backend',
+  );
 
   return server;
 }

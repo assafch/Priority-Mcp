@@ -1,4 +1,22 @@
 import { z } from 'zod';
+import {
+  DEMO_BONDED_WAREHOUSE,
+  DEMO_COMPANY,
+  DEMO_ENVIRONMENT,
+  DEMO_SERVICE_ROOT,
+} from './demo/demo-data.js';
+
+const DEMO_TRUTHY = new Set(['1', 'true', 'yes', 'on']);
+
+/** True when `--demo` is passed on argv or `PRIORITY_DEMO` is set to a truthy flag. */
+export function isDemoRequested(
+  env: NodeJS.ProcessEnv = process.env,
+  argv: readonly string[] = process.argv,
+): boolean {
+  if (argv.includes('--demo')) return true;
+  const raw = (env.PRIORITY_DEMO ?? '').trim().toLowerCase();
+  return DEMO_TRUTHY.has(raw);
+}
 
 /**
  * Parse PRIORITY_READ_ONLY, failing SAFE. Writes are enabled ONLY when the value is an
@@ -86,6 +104,7 @@ const configSchema = z
       .optional()
       .transform((v) => (v ? v.split(',').map((s) => s.trim()) : [])),
     priorityBondedWarehouse: z.string().trim().min(1).optional(),
+    priorityDemo: z.boolean().default(false),
     priorityReadOnly: z.string().optional().transform(parseReadOnly),
     priorityCoalesceReads: z
       .enum(['true', 'false'])
@@ -158,23 +177,33 @@ const configSchema = z
 
 export type Config = z.infer<typeof configSchema>;
 
-export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
+export function loadConfig(
+  env: NodeJS.ProcessEnv = process.env,
+  argv: readonly string[] = process.argv,
+): Config {
+  const demo = isDemoRequested(env, argv);
   const result = configSchema.safeParse({
-    priorityServiceRoot: env.PRIORITY_SERVICE_ROOT,
-    priorityBaseUrl: env.PRIORITY_BASE_URL,
-    priorityApiUrl: env.PRIORITY_API_URL,
-    priorityEnvironment: env.PRIORITY_ENVIRONMENT,
-    priorityCompany: env.PRIORITY_COMPANY,
-    priorityPat: env.PRIORITY_PAT,
-    priorityUsername: env.PRIORITY_USERNAME,
-    priorityPassword: env.PRIORITY_PASSWORD,
-    priorityAppId: env.PRIORITY_APP_ID,
-    priorityAppKey: env.PRIORITY_APP_KEY,
+    priorityServiceRoot: demo ? DEMO_SERVICE_ROOT : env.PRIORITY_SERVICE_ROOT,
+    priorityBaseUrl: demo ? undefined : env.PRIORITY_BASE_URL,
+    priorityApiUrl: demo ? undefined : env.PRIORITY_API_URL,
+    priorityEnvironment: demo ? DEMO_ENVIRONMENT : env.PRIORITY_ENVIRONMENT,
+    priorityCompany: demo ? DEMO_COMPANY : env.PRIORITY_COMPANY,
+    priorityPat: demo ? 'demo-sandbox-token' : env.PRIORITY_PAT,
+    priorityUsername: demo ? undefined : env.PRIORITY_USERNAME,
+    priorityPassword: demo ? undefined : env.PRIORITY_PASSWORD,
+    priorityAppId: demo ? undefined : env.PRIORITY_APP_ID,
+    priorityAppKey: demo ? undefined : env.PRIORITY_APP_KEY,
     priorityLanguage: env.PRIORITY_LANGUAGE,
     priorityCustomPrefix: env.PRIORITY_CUSTOM_PREFIX,
     priorityCustomEntities: env.PRIORITY_CUSTOM_ENTITIES,
-    priorityBondedWarehouse: env.PRIORITY_BONDED_WAREHOUSE,
-    priorityReadOnly: env.PRIORITY_READ_ONLY,
+    priorityBondedWarehouse: demo
+      ? env.PRIORITY_BONDED_WAREHOUSE || DEMO_BONDED_WAREHOUSE
+      : env.PRIORITY_BONDED_WAREHOUSE,
+    priorityDemo: demo,
+    // In demo sandbox mode, enable in-memory writes by default (each write tool still defaults
+    // to dryRun=true preview) unless the caller explicitly sets PRIORITY_READ_ONLY.
+    priorityReadOnly:
+      demo && !(env.PRIORITY_READ_ONLY ?? '').trim() ? 'false' : env.PRIORITY_READ_ONLY,
     priorityCoalesceReads: env.PRIORITY_COALESCE_READS,
     priorityReportConcurrency: env.PRIORITY_REPORT_CONCURRENCY,
     priorityToolProfile: env.PRIORITY_TOOL_PROFILE,

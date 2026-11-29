@@ -20,6 +20,7 @@
 </p>
 
 <p align="center">
+  <a href="#try-it-in-30-seconds-demo-sandbox">Demo Sandbox</a> &bull;
   <a href="#import-files-end-to-end">Import Files</a> &bull;
   <a href="#quick-start">Quick Start</a> &bull;
   <a href="#setup-recipes">Setup Recipes</a> &bull;
@@ -154,6 +155,43 @@ Full contract, pilot protocol and checks: [`docs/impfiles-runbook.md`](docs/impf
 ---
 
 ## Quick Start
+
+### Try it in 30 seconds (Demo Sandbox)
+
+Want to test the MCP server without a live Priority ERP instance or credentials? Pass `--demo` (or set `PRIORITY_DEMO=1`).
+
+Demo mode starts an **in-memory Priority OData sandbox** for a fictitious company (*Horizon Distribution Ltd.*, `democo`) with realistic customers, multi-branch accounts, reconciled AR aging & post-dated/bounced cheques, sales orders, invoices, warehouse stock, and two 12-step bonded import files. It **ignores `.env`**, never makes outbound network calls, and resets cleanly on restart.
+
+```bash
+# Run over stdio (for Claude Desktop / Claude Code / Cursor)
+node scripts/start.mjs --demo
+
+# Or explore interactively in the MCP Inspector
+npm run inspect:demo
+```
+
+**Claude Desktop / Cursor config (`--demo`):**
+
+```json
+{
+  "mcpServers": {
+    "priority-demo": {
+      "command": "node",
+      "args": ["/path/to/priority-mcp-server/scripts/start.mjs", "--demo"]
+    }
+  }
+}
+```
+
+**Prompts to try immediately in Demo Sandbox:**
+
+- *"Give me an AR collections briefing: which customers are overdue, and check `C1004` for draft receipts or bounced cheques before dunning."*
+- *"Check `C1002` AR open items including branches (`includeBranches: true`), keeping parent and branch balances separate."*
+- *"Show me why `C1005` has a lower `netOverdue` than `overdueGross`."*
+- *"Where does import file `IM99000101` stand on the 12 official steps, and what was the landed cost per product on completed file `IM99000102`?"*
+- *"Create a sales order for `C1001` with 5 units of `PUMP-100` — show me the dry-run preview first, then execute it in the sandbox and read it back."*
+
+> All write tools still default to `dryRun: true` so you can experience the preview-then-execute safety flow. Pass `PRIORITY_READ_ONLY=true` alongside `--demo` if you also want to lock sandbox writes.
 
 ### Local Hebrew request portal (Instinct browser demo)
 
