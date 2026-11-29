@@ -82,8 +82,8 @@ Use this for a high-level view of collection exposure. For a single customer, us
       // AGED_BALANCES is not exposed as an OData entity on this install.
       return unavailableHere(
         'The AGED_BALANCES form is not exposed to the API on this installation.',
-        'Use priority_get_open_debts (OBLIGO.CREDIT customer balances) for customer A/R balances, or expose an aged-debts ' +
-          'form (e.g. AGEDEBTS_WORKAREA / ACCOUNTS_RECEIVABLE) to the API for true aging buckets.',
+        'Use priority_ar_open_items (OBLIGO + OBLIGO_FNCITEMS_SUBFORM live aging buckets and net overdue) ' +
+          'or priority_get_open_debts (OBLIGO.CREDIT customer balances).',
       );
     },
   );
@@ -100,12 +100,11 @@ Use for collection prioritization. Returns invoice number, customer, amount, due
       skip: z.number().int().min(0).default(0),
     },
     async (_params) => {
-      // OBLIGO provides customer balances, not due-dated open items; OPENDEBT is not exposed.
+      // OPENDEBT is not exposed; use priority_ar_open_items (OBLIGO_FNCITEMS_SUBFORM) for due-dated open items.
       return unavailableHere(
-        'Overdue-by-due-date needs a due-date (PAYDATE) column. OPENDEBT is not exposed here and ' +
-          'OBLIGO supplies customer balances, without verified due-dated open items. OPENINVOICES holds uninvoiced delivery documents.',
-        'Use priority_get_open_debts (OBLIGO.CREDIT, sorted by amount) for customer A/R balances, or expose a ' +
-          'form carrying PAYDATE (e.g. OPENDEBT) to the API to rank by days overdue.',
+        'The OPENDEBT form is not exposed to the API on this installation.',
+        'Use priority_ar_open_items (with overdueOnly=true or a specific custname) for due-dated open AR items ' +
+          'and net overdue from OBLIGO_FNCITEMS_SUBFORM.',
       );
     },
   );
@@ -123,8 +122,8 @@ Useful for credit decisions and collection strategy. Looks at paid invoices for 
       // PAYMENTHIST is not exposed as an OData entity on this install.
       return unavailableHere(
         'The PAYMENTHIST form is not exposed to the API on this installation.',
-        'Receipt/payment forms such as TINVOICES (קבלות) or the PAYMENT* forms may be exposed — ' +
-          'discover with priority_list_forms and query the right one via priority_query.',
+        'Use priority_customer_receipts_cheques (TINVOICES + TPAYMENT_SUBFORM) for recent receipts, ' +
+          'draft receipts, post-dated/storno cheques, and payment-timing behavior.',
       );
     },
   );

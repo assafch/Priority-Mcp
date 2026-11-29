@@ -3,6 +3,7 @@ import type { PriorityClient } from '../client/priority-client.js';
 import type { Config } from '../config.js';
 import { toolRegistry } from '../lib/tool-registry.js';
 import { registerActivityTools } from './activities.js';
+import { registerArCollectionsTools } from './ar-collections.js';
 import { registerCapabilityTools } from './capabilities.js';
 import { registerCloseInvoiceTool } from './close-invoice.js';
 import { registerCustomerLedgerTool } from './customer-ledger.js';
@@ -43,6 +44,7 @@ export function registerAllTools(server: McpServer, client: PriorityClient, conf
   // Curated, domain-specific convenience tools.
   registerCustomerTools(gated, client, config);
   registerDebtTools(gated, client, config);
+  registerArCollectionsTools(gated, client, config);
   registerInvoiceTools(gated, client, config);
   // The sanctioned finalize: CLOSEANINVOICE through the Web SDK (never a FINAL write).
   registerCloseInvoiceTool(gated, client, config);

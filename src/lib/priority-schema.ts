@@ -34,7 +34,21 @@ export const FORM_SCHEMA: Record<string, FormSchema> = {
     dateField: 'CREATEDDATE',
     nameField: 'CUSTDES',
     searchFields: ['CUSTDES', 'CUSTNAME', 'PHONE', 'EMAIL', 'WTAXNUM'],
-    defaultSelect: ['CUSTNAME', 'CUSTDES', 'STATDES', 'PHONE', 'EMAIL', 'AGENTNAME'],
+    defaultSelect: [
+      'CUSTNAME',
+      'CUSTDES',
+      'STATDES',
+      'PHONE',
+      'EMAIL',
+      'AGENTNAME',
+      'PCUSTNAME',
+      'PAYCODE',
+      'PAYDES',
+      'MAX_CREDIT',
+      'MAX_OBLIGO',
+      'CTYPENAME',
+      'SPEC1',
+    ],
   },
   SUPPLIERS: {
     key: ['SUPNAME'],
@@ -91,13 +105,19 @@ export const FORM_SCHEMA: Record<string, FormSchema> = {
     lineSubform: 'PORDERITEMS_SUBFORM',
   },
   // Customer balance/credit snapshot — CUSTOMERS itself has NO balance field on this install.
-  // CREDIT = open A/R balance, MAX_CREDIT = limit, CREDIT_REST = available.
+  // ACC_DEBIT = true GL A/R balance, CHEQUE_DEBIT = post-dated cheques in hand,
+  // CREDIT = combined credit exposure, MAX_CREDIT = credit limit, CREDIT_REST = available.
   OBLIGO: {
     key: ['CUSTNAME'],
     nameField: 'CUSTDES',
     defaultSelect: [
       'CUSTNAME',
       'CUSTDES',
+      'ACC_DEBIT',
+      'CHEQUE_DEBIT',
+      'ORD_DEBIT',
+      'DOC_DEBIT',
+      'IV_DEBIT',
       'CREDIT',
       'MAX_CREDIT',
       'CREDIT_REST',
@@ -106,6 +126,31 @@ export const FORM_SCHEMA: Record<string, FormSchema> = {
       'AGENTNAME',
       'CODE',
     ],
+    lineSubform: 'OBLIGO_FNCITEMS_SUBFORM',
+  },
+  // Customer receipts (קבלות). COMPOSITE key (IVNUM,DEBIT,IVTYPE) — single-value .get() 404s
+  // and expanding TPAYMENT_SUBFORM / TPAYMENT2_SUBFORM without all three key fields in $select
+  // can cause Priority OData OOM errors.
+  TINVOICES: {
+    key: ['IVNUM', 'DEBIT', 'IVTYPE'],
+    dateField: 'IVDATE',
+    nameField: 'CDES',
+    defaultSelect: [
+      'IVNUM',
+      'DEBIT',
+      'IVTYPE',
+      'IVDATE',
+      'PAYDATE',
+      'AVRGDATE',
+      'CUSTNAME',
+      'CDES',
+      'STATDES',
+      'FINAL',
+      'TOTPRICE',
+      'CODE',
+      'DETAILS',
+    ],
+    lineSubform: 'TPAYMENT_SUBFORM',
   },
   // CAUTION: despite the name, on this install OPENINVOICES holds open DELIVERY NOTES /
   // RETURNS awaiting invoicing (DOCCODE "משלק"/"החלק"), NOT issued tax invoices. For a

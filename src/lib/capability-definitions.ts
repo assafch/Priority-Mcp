@@ -24,6 +24,8 @@ const rows: Array<
   ['priority_list_customers', 'customers', 'read', 'implemented', ['CUSTOMERS']],
   ['priority_search_customers', 'customers', 'read', 'implemented', ['CUSTOMERS']],
   ['priority_update_customer', 'customers', 'write', 'implemented', ['CUSTOMERS']],
+  ['priority_ar_open_items', 'debts', 'read', 'implemented', ['OBLIGO']],
+  ['priority_customer_receipts_cheques', 'debts', 'read', 'implemented', ['TINVOICES']],
   ['priority_get_aging_report', 'debts', 'read', 'unavailable', ['AGED_BALANCES']],
   ['priority_get_open_debts', 'debts', 'read', 'implemented', ['OBLIGO']],
   ['priority_get_overdue_invoices', 'debts', 'read', 'unavailable', ['OPENDEBT']],
