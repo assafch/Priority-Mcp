@@ -231,6 +231,31 @@ const accountingRows: Array<
     'implemented',
     ['AINVOICES', 'EINVOICES', 'CINVOICES', 'PINVOICES', 'FNCTRANS'],
   ],
+  // Phase 2 — Tier 2 reversible draft writes & bank statement sync (write mode only)
+  [
+    'acct_bank_statement_sync',
+    'accounting',
+    'write',
+    'implemented',
+    ['CASH_BANKS', 'BANKPAGES', 'BANKLINESA', 'ACCDATES'],
+  ],
+  ['acct_je_draft', 'accounting', 'write', 'implemented', ['FNCTRANS', 'ACCOUNTS', 'ACCDATES']],
+  ['acct_je_discard', 'accounting', 'write', 'implemented', ['FNCTRANS']],
+  [
+    'acct_ap_invoice_draft',
+    'accounting',
+    'write',
+    'implemented',
+    ['PINVOICES', 'SUPPLIERS', 'ACCOUNTS', 'ACCDATES'],
+  ],
+  [
+    'acct_ar_receipt_draft',
+    'accounting',
+    'write',
+    'implemented',
+    ['TINVOICES', 'CUSTOMERS', 'CASH_BANKS', 'ACCDATES'],
+  ],
+  ['acct_master_data_create', 'accounting', 'write', 'implemented', ['SUPPLIERS', 'ACCOUNTS']],
 ];
 
 export const ACCOUNTING_TOOL_DEFINITIONS: ToolDefinition[] = accountingRows.map(
