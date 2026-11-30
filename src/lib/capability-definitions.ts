@@ -268,6 +268,18 @@ const accountingRows: Array<
     ['QINVOICES', 'SUPPLIERS', 'ACCOUNTS', 'ACCDATES'],
   ],
   ['acct_ap_payment_close', 'accounting', 'write', 'implemented', ['QINVOICES', 'ACCDATES']],
+  // Phase 4 — Bank & account reconciliations and native journal storno (write mode only)
+  ['acct_bank_recon', 'accounting', 'write', 'implemented', ['BANKRECONSP', 'BANKLINESA']],
+  [
+    'acct_bank_recon_approve',
+    'accounting',
+    'write',
+    'implemented',
+    ['BANKRECONSP', 'BANKLINESA', 'FNCTRANS'],
+  ],
+  ['acct_account_recon', 'accounting', 'write', 'implemented', ['ACCRECON', 'ACCOUNTS']],
+  ['acct_account_recon_approve', 'accounting', 'write', 'implemented', ['ACCRECON', 'ACCOUNTS']],
+  ['acct_je_reverse', 'accounting', 'write', 'implemented', ['FNCTRANS', 'BANKLINESA', 'ACCDATES']],
 ];
 
 export const ACCOUNTING_TOOL_DEFINITIONS: ToolDefinition[] = accountingRows.map(

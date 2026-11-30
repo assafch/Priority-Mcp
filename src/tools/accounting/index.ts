@@ -7,10 +7,12 @@ import type { SdkJobResult, SdkWorkerJob } from '../../lib/sdk/types.js';
 import { type AccountingCloserToolDeps, registerAccountingCloserTools } from './closers.js';
 import { type AccountingDraftToolDeps, registerAccountingDraftTools } from './drafts.js';
 import { type AccountingReadToolDeps, registerAccountingReadTools } from './reads.js';
+import { type AccountingReconToolDeps, registerAccountingReconTools } from './recon.js';
 
 export type AccountingToolDeps = AccountingReadToolDeps &
   AccountingDraftToolDeps &
-  AccountingCloserToolDeps;
+  AccountingCloserToolDeps &
+  AccountingReconToolDeps;
 
 /**
  * Opt-in Priority Accounting MCP tool registration gate.
@@ -50,5 +52,6 @@ export function registerAccountingTools(
   if (config.accounting.mode === 'write') {
     registerAccountingDraftTools(server, client, config, sharedDeps);
     registerAccountingCloserTools(server, client, config, sharedDeps);
+    registerAccountingReconTools(server, client, config, sharedDeps);
   }
 }
