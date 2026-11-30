@@ -111,15 +111,28 @@ function buildApprovalBinding<TInput, TPlan>(
   periodProof: PeriodProof,
   deps: ExecuteAccountingDeps,
 ): AccountingApprovalBinding {
+  // Strip execution-control flags (`dryRun`, `approvalCode`) and volatile `checkedAt` timestamp so
+  // the preview fingerprint matches the real execution fingerprint unless actual ERP state or
+  // business parameters changed.
+  const sanitizedInputs: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(input as Record<string, unknown>)) {
+    if (k === 'dryRun' || k === 'approvalCode' || v === undefined) continue;
+    sanitizedInputs[k] = v;
+  }
+  const stablePeriodProof = {
+    source: periodProof.source,
+    allOpen: periodProof.allOpen,
+    dates: periodProof.dates,
+  };
   return {
     companyScope: deps.companyScope,
     tool: recipe.tool,
     subject: recipe.subjectOf(input),
-    inputs: input as Record<string, unknown>,
+    inputs: sanitizedInputs,
     rowIdentities: plan.rowIdentities ?? [recipe.subjectOf(input)],
     amounts: plan.amounts ?? {},
     dates: plan.dates ?? [],
-    periodProof,
+    periodProof: stablePeriodProof,
     configRevision: deps.config.accounting?.configRevision ?? 'off',
   };
 }

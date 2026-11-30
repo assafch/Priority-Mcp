@@ -203,11 +203,26 @@ export interface FormReadContract {
 }
 
 export interface FormEditStep {
-  action: 'locate' | 'newRow' | 'fieldUpdate' | 'saveRow' | 'delRow' | 'enterSubform';
+  action:
+    | 'locate'
+    | 'setActiveRow'
+    | 'newRow'
+    | 'fieldUpdate'
+    | 'saveRow'
+    | 'delRow'
+    | 'enterSubform'
+    | 'leaveSubform'
+    | 'activate';
   locate?: LocateSpec;
+  rowIndex?: number;
   column?: string;
   value?: string | number;
   subform?: string;
+  /** Direct activation details when `action === 'activate'`. */
+  activationName?: string;
+  activationType?: 'P' | 'R';
+  requireForeground?: boolean;
+  acceptWarnings?: string[];
   /** Narrow allowlist of expected intermediate warning substrings/texts valid ONLY during this step. */
   expectedIntermediateWarnings?: string[];
 }

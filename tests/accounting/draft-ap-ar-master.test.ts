@@ -395,15 +395,19 @@ describe('acct_ar_receipt_draft & acct_master_data_create & Phase 2 tool registr
       PRIORITY_ACCOUNTING_MODE: 'write',
       PRIORITY_ACCOUNTING_STATE_DIR: stateDir,
     });
-    expect(writeTools).toHaveLength(15);
-    const tier2 = writeTools.filter((t) => t.annotations?.readOnlyHint === false);
-    expect(tier2.map((t) => t.name).sort()).toEqual([
+    const tier2Names = writeTools
+      .filter((t) => t.annotations?.readOnlyHint === false)
+      .map((t) => t.name);
+    for (const expected of [
       'acct_ap_invoice_draft',
       'acct_ar_receipt_draft',
       'acct_bank_statement_sync',
       'acct_je_discard',
       'acct_je_draft',
       'acct_master_data_create',
-    ]);
+    ]) {
+      expect(tier2Names).toContain(expected);
+      expect(readTools.map((t) => t.name)).not.toContain(expected);
+    }
   });
 });

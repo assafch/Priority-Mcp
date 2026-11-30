@@ -677,16 +677,19 @@ export async function executeFormEdit(
   };
   let opened: OpenedSdkForm | undefined;
   const subforms: SdkFormHandle[] = [];
+  let currentExpectedWarnings: string[] = [];
+  let subformFailure: Error | undefined;
 
   try {
     opened = await openSdkForm(session, contract.form, contract.autoRetrieve ?? 0, stepTimeoutMs);
     result.formMessages = opened.messages;
     let activeForm: SdkFormHandle = opened.form;
-    const { failure } = opened;
+    const failure = () => subformFailure ?? opened?.failure();
     if (failure()) throw failure();
 
     for (const step of contract.steps) {
-      opened.setExpectedWarnings(step.expectedIntermediateWarnings ?? []);
+      currentExpectedWarnings = step.expectedIntermediateWarnings ?? [];
+      opened.setExpectedWarnings(currentExpectedWarnings);
       try {
         if (step.action === 'locate') {
           if (!step.locate) {
@@ -702,6 +705,20 @@ export async function executeFormEdit(
           await withTimeout(activeForm.setActiveRow(idx), stepTimeoutMs, `setActiveRow(${idx})`);
           if (failure()) throw failure();
           result.steps.push({ type: 'locate', action: `setActiveRow(${idx})` });
+        } else if (step.action === 'setActiveRow') {
+          if (typeof step.rowIndex !== 'number' || step.rowIndex < 1) {
+            throw new SdkContractError(
+              'INVALID_CONTRACT',
+              'setActiveRow step requires positive rowIndex.',
+            );
+          }
+          await withTimeout(
+            activeForm.setActiveRow(step.rowIndex),
+            stepTimeoutMs,
+            `setActiveRow(${step.rowIndex})`,
+          );
+          if (failure()) throw failure();
+          result.steps.push({ type: 'setActiveRow', action: `setActiveRow(${step.rowIndex})` });
         } else if (step.action === 'enterSubform') {
           if (!step.subform || !activeForm.startSubForm) {
             throw new SdkContractError('SDK_NO_SUBFORM', 'Cannot enter subform.');
@@ -711,14 +728,24 @@ export async function executeFormEdit(
               step.subform,
               (msg) => {
                 opened?.messages.push(msg);
-                if (msg.type === 'information') child?.infoMsgConfirm?.();
+                if (msg.type === 'information') {
+                  child?.infoMsgConfirm?.();
+                  return;
+                }
                 if (msg.type === 'warning') {
                   const text = String(msg.message ?? '').trim();
-                  const allowed = (step.expectedIntermediateWarnings ?? []).some(
+                  const allowed = currentExpectedWarnings.some(
                     (p) => p.trim() && text.includes(p.trim()),
                   );
-                  child?.warningConfirm?.(allowed ? 1 : 0);
+                  if (allowed) {
+                    child?.warningConfirm?.(1);
+                    return;
+                  }
+                  child?.warningConfirm?.(0);
                 }
+                subformFailure = new Error(
+                  `form message: ${msg.type ?? 'unknown'} ${msg.code ?? ''} ${msg.message ?? ''}`.trim(),
+                );
               },
               null,
             ),
@@ -728,6 +755,108 @@ export async function executeFormEdit(
           subforms.push(child);
           activeForm = child;
           result.steps.push({ type: 'enterSubform', action: step.subform });
+        } else if (step.action === 'leaveSubform') {
+          const closing = subforms.pop();
+          if (!closing) {
+            throw new SdkContractError('SDK_NO_SUBFORM', 'No active subform to leave.');
+          }
+          const t = await closeFormBounded(closing, endTimeoutMs, session);
+          if (t) {
+            result.teardownTimedOut = true;
+            result.poisoned = true;
+            throw new Error('Subform endCurrentForm timed out.');
+          }
+          activeForm = subforms.length > 0 ? subforms[subforms.length - 1] : opened.form;
+          result.steps.push({ type: 'leaveSubform', action: 'leaveSubform' });
+        } else if (step.action === 'activate') {
+          if (!step.activationName) {
+            throw new SdkContractError(
+              'INVALID_CONTRACT',
+              'activate step requires activationName.',
+            );
+          }
+          const actType = step.activationType ?? 'P';
+          const key = `${step.activationName}.${actType}`;
+          const activation = activeForm.activations?.[key];
+          if (!activation) {
+            throw new SdkContractError(
+              'ACTIVATION_MISSING',
+              `${key} is not an activation of the active form for this user.`,
+            );
+          }
+          if (step.requireForeground !== false && activation.background !== 0) {
+            throw new SdkContractError(
+              'ACTIVATION_BACKGROUND_UNEXPECTED',
+              `Unexpected background activation metadata for ${key}.`,
+            );
+          }
+          result.dispatched = true;
+          hooks.onDispatched?.();
+          const started = activeForm.activateStart(step.activationName, actType, () => {});
+          let procStep = await withTimeout(
+            started,
+            stepTimeoutMs,
+            `activateStart(${step.activationName})`,
+          ).catch((err) => {
+            started.then((late) => safeCancel(late?.proc, endTimeoutMs)).catch(() => undefined);
+            result.poisoned = true;
+            throw err;
+          });
+          const acceptWarnings = step.acceptWarnings ?? [];
+          for (let i = 0; i < DEFAULT_MAX_STEPS && procStep && procStep.type !== 'end'; i++) {
+            const trace = {
+              type: procStep.type,
+              messagetype: procStep.messagetype,
+              message: procStep.message,
+              action: '',
+            };
+            result.steps.push(trace);
+            if (procStep.type === 'message' && procStep.proc) {
+              const kind = String(procStep.messagetype ?? '').toLowerCase();
+              if (kind === 'information' || acceptsWarningPrompt(procStep, acceptWarnings)) {
+                trace.action = 'message(1)';
+                procStep = await withTimeout(
+                  procStep.proc.message(1),
+                  stepTimeoutMs,
+                  'proc.message',
+                );
+                continue;
+              }
+            }
+            trace.action = 'cancel (unexpected activation step)';
+            result.cancelConfirmed = await safeCancel(procStep.proc, endTimeoutMs);
+            result.outcome = 'cancelled';
+            if (!result.cancelConfirmed) result.poisoned = true;
+            throw new SdkContractError(
+              'UNEXPECTED_PROC_STEP',
+              `Unexpected activation step in ${step.activationName}: ${String(procStep.type)} ${procStep.message ?? ''}`.trim(),
+            );
+          }
+          if (!procStep || procStep.type !== 'end') {
+            result.cancelConfirmed = await safeCancel(procStep?.proc, endTimeoutMs);
+            result.outcome = 'cancelled';
+            if (!result.cancelConfirmed) result.poisoned = true;
+            throw new SdkContractError(
+              'PROC_MAX_STEPS',
+              `Activation ${step.activationName} did not end within ${DEFAULT_MAX_STEPS} steps.`,
+            );
+          }
+          const endKind = String(procStep.messagetype ?? '').toLowerCase();
+          if (endKind && endKind !== 'information') {
+            throw new SdkContractError(
+              'ACTIVATION_END_ERROR',
+              `Activation ${step.activationName} ended with ${endKind}: ${procStep.message ?? ''}`.trim(),
+            );
+          }
+          try {
+            await withTimeout(activeForm.activateEnd(), endTimeoutMs, 'activateEnd');
+          } catch {
+            result.teardownTimedOut = true;
+            result.poisoned = true;
+            session.reset();
+          }
+          if (failure()) throw failure();
+          result.steps.push({ type: 'activate', action: `${step.activationName}.${actType}` });
         } else if (step.action === 'newRow') {
           if (!activeForm.newRow) throw new SdkContractError('SDK_NO_NEWROW', 'newRow missing.');
           result.dispatched = true;
@@ -767,6 +896,7 @@ export async function executeFormEdit(
           result.steps.push({ type: 'delRow', action: 'delRow' });
         }
       } finally {
+        currentExpectedWarnings = [];
         opened.setExpectedWarnings([]);
       }
     }

@@ -1,10 +1,16 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { PriorityClient } from '../../client/priority-client.js';
+import { WebSdkSupervisor } from '../../client/web-sdk-supervisor.js';
+import { deriveWebSdkLoginConfig } from '../../client/web-sdk.js';
 import type { Config } from '../../config.js';
+import type { SdkJobResult, SdkWorkerJob } from '../../lib/sdk/types.js';
+import { type AccountingCloserToolDeps, registerAccountingCloserTools } from './closers.js';
 import { type AccountingDraftToolDeps, registerAccountingDraftTools } from './drafts.js';
 import { type AccountingReadToolDeps, registerAccountingReadTools } from './reads.js';
 
-export type AccountingToolDeps = AccountingReadToolDeps & AccountingDraftToolDeps;
+export type AccountingToolDeps = AccountingReadToolDeps &
+  AccountingDraftToolDeps &
+  AccountingCloserToolDeps;
 
 /**
  * Opt-in Priority Accounting MCP tool registration gate.
@@ -13,8 +19,9 @@ export type AccountingToolDeps = AccountingReadToolDeps & AccountingDraftToolDep
  * immediately without registering any tool, resource, or prompt — preserving the exact 128-tool
  * baseline surface byte-for-byte.
  *
- * Phase 1 registers the 9 Tier-1 read tools (`read` or `write` mode).
- * Phase 2 registers the 6 Tier-2 reversible draft tools (`write` mode only).
+ * Shares ONE lazy `WebSdkSupervisor` across all accounting tools in this process so every
+ * SDK read, draft edit, and irreversible procedure serializes strictly FIFO in a single isolated
+ * child worker.
  */
 export function registerAccountingTools(
   server: McpServer,
@@ -23,8 +30,25 @@ export function registerAccountingTools(
   deps: AccountingToolDeps = {},
 ): void {
   if (!config.accounting || config.accounting.mode === 'off') return;
-  registerAccountingReadTools(server, client, config, deps);
+
+  let lazySupervisor: WebSdkSupervisor | undefined;
+  const sharedRunSdkJob: ((job: SdkWorkerJob) => Promise<SdkJobResult>) | undefined =
+    deps.runSdkJob ??
+    (config.priorityDemo
+      ? undefined
+      : (job: SdkWorkerJob) => {
+          lazySupervisor ??= new WebSdkSupervisor(deriveWebSdkLoginConfig(config));
+          return lazySupervisor.runJob(job);
+        });
+
+  const sharedDeps: AccountingToolDeps = {
+    ...deps,
+    runSdkJob: sharedRunSdkJob,
+  };
+
+  registerAccountingReadTools(server, client, config, sharedDeps);
   if (config.accounting.mode === 'write') {
-    registerAccountingDraftTools(server, client, config, deps);
+    registerAccountingDraftTools(server, client, config, sharedDeps);
+    registerAccountingCloserTools(server, client, config, sharedDeps);
   }
 }

@@ -21,25 +21,29 @@ import {
 import type { AccountingOutcome } from '../../lib/accounting/serializer.js';
 import { type TextLimitPolicy, enforceFieldLimit } from '../../lib/accounting/text-limits.js';
 import { escapeODataString } from '../../lib/sanitize.js';
+import type { FormEditStep, SdkJobResult, SdkWorkerJob } from '../../lib/sdk/types.js';
 
 /**
- * `acct_je_draft` — Tier 2 reversible temporary journal entry creator (`FNCTRANS` + `FNCITEMS_SUBFORM`).
+ * `acct_je_draft` — Tier 2 reversible temporary journal entry creator (`FNCTRANS` + `FNCITEMS_SUBFORM` / Web SDK `FNCITEMS`).
  *
  * Phase 2 modes: `local` | `vatSplit` | `transfer` | `deposit` | `lateMemo` | `swapReversal`.
+ * Phase 3 mode: `fx` (multi-currency via supervised Web SDK `FNCTRANS` + `FNCITEMS` with `CODE3`, `DEBIT5`/`CREDIT5`, optional explicit `DEBIT1`/`CREDIT1`).
  * Enforces:
- *  - Exact integer-cent double-entry balance (`ΣDEBIT == ΣCREDIT > 0`).
+ *  - Exact integer-cent double-entry balance (`ΣDEBIT == ΣCREDIT > 0`, and `ΣDEBIT5 == ΣCREDIT5 > 0` for FX).
  *  - Reserved pattern guard (blocks `העב` + `PRIORITY_JE_RESERVED_PATTERNS`).
  *  - Priority field length limits (`FNCREF` 16, `FNCIREF1` 16, `DETAILS` 24 NFC code points).
  *  - Deterministic 16-char `FNCREF` + 48-char `BOOKNUM` (`mcp1:...`) + dual-format legacy `BL:` scan.
  *  - Bank-line lock guard (`ERECONNUM > 0` -> `bankLineLocked: true`, refuses).
  *  - Inter-bank transfers: ONE journal, ZERO P&L lines, canonicalized leg pair, `wait-for-counterpart`.
  *  - Deposits: blocks physical cheques (`DEPOSIT_PROGRAM_UNKNOWN`); allows non-cheque clearing only.
- *  - Single-attempt `POST FNCTRANS` (`retryMode: 'never'`) + uncached OData readback.
+ *  - FX: forbids rounding plug when explicit `DEBIT1`/`CREDIT1` is provided on any line; verifies `DEBIT5`/`CREDIT5` on readback.
+ *  - Single-attempt mutation (`retryMode: 'never'` / supervised SDK worker) + uncached OData readback.
  */
 
 export type JeDraftMode =
   | 'local'
   | 'vatSplit'
+  | 'fx'
   | 'transfer'
   | 'deposit'
   | 'lateMemo'
@@ -49,6 +53,9 @@ export interface JeLineInput {
   accName: string;
   debit: string;
   credit: string;
+  /** Transaction FX debit/credit (`DEBIT5`/`CREDIT5`), required in `mode: 'fx'`. */
+  debitFx?: string;
+  creditFx?: string;
   fncIRef1?: string;
   details?: string;
 }
@@ -71,6 +78,11 @@ export interface JeDraftInput {
   detailsPolicy?: TextLimitPolicy;
   lines?: JeLineInput[];
   bankLine?: BankLineAnchor;
+  fx?: {
+    currency: string;
+    /** Explicit local-currency amounts provided on lines (`DEBIT1`/`CREDIT1`); forbids any rounding plug. */
+    explicitLocalAmounts?: boolean;
+  };
   transfer?: {
     fromLeg: BankLineAnchor;
     toLeg?: BankLineAnchor;
@@ -95,24 +107,40 @@ interface CheckedJeLine {
   accName: string;
   debitCents: bigint;
   creditCents: bigint;
+  debitFxCents?: bigint;
+  creditFxCents?: bigint;
+  hasExplicitLocal?: boolean;
   fncIRef1?: string;
   details?: string;
 }
 
 interface JeDraftPlan {
+  mode: JeDraftMode;
   pattern: string;
   curDate: string;
   balDate: string;
   vatDate?: string;
+  fxCurrency?: string;
+  hasExplicitLocalAmounts?: boolean;
   fncRef: string;
   booknum: string;
   booknum2?: string;
   details: string;
   lines: CheckedJeLine[];
   totalCents: bigint;
+  totalFxCents?: bigint;
 }
 
-const JE_MONEY_FIELDS = new Set(['SUMDEBIT', 'SUMCREDIT', 'DEBIT1', 'CREDIT1', 'DEBIT', 'CREDIT']);
+const JE_MONEY_FIELDS = new Set([
+  'SUMDEBIT',
+  'SUMCREDIT',
+  'DEBIT1',
+  'CREDIT1',
+  'DEBIT5',
+  'CREDIT5',
+  'DEBIT',
+  'CREDIT',
+]);
 const TEMP_JE_RE = /^T\d+$/;
 const ALWAYS_RESERVED_PATTERNS = new Set(['העב']);
 
@@ -141,11 +169,16 @@ async function checkBankLineReconciled(
   return { reconciled: erecon > 0, ereconNum: erecon };
 }
 
+export interface JeDraftDeps
+  extends Pick<ExecuteAccountingDeps, 'stateDir' | 'companyScope' | 'now' | 'checkPeriods'> {
+  runSdkJob?: (job: SdkWorkerJob) => Promise<SdkJobResult>;
+}
+
 export async function runJeDraft(
   client: PriorityClient,
   config: Config,
   input: JeDraftInput,
-  deps: Pick<ExecuteAccountingDeps, 'stateDir' | 'companyScope' | 'now' | 'checkPeriods'>,
+  deps: JeDraftDeps,
 ): Promise<AccountingOutcome> {
   const company = deps.companyScope;
   let createdFncnum: string | undefined;
@@ -188,6 +221,46 @@ export async function runJeDraft(
         }
 
         // 2. Mode-specific pre-checks & deterministic key generation
+        if (i.mode === 'fx') {
+          const fxCurrency = i.fx?.currency?.trim();
+          const localCur = (config.accounting?.localCurrency ?? 'ILS').trim();
+          if (!fxCurrency) {
+            return {
+              kind: 'refused',
+              outcome: {
+                refusal: {
+                  code: 'FX_CURRENCY_REQUIRED',
+                  detail: 'mode="fx" requires fx.currency (CODE3).',
+                },
+              },
+            };
+          }
+          if (fxCurrency.toUpperCase() === localCur.toUpperCase()) {
+            return {
+              kind: 'refused',
+              outcome: {
+                refusal: {
+                  code: 'FX_SAME_AS_LOCAL',
+                  detail: `FX currency '${fxCurrency}' matches local currency '${localCur}'; use mode="local".`,
+                },
+              },
+            };
+          }
+          if (!deps.runSdkJob) {
+            return {
+              kind: 'refused',
+              outcome: {
+                nextAction: 'admin-config',
+                refusal: {
+                  code: 'SDK_REQUIRED_FOR_FX',
+                  detail:
+                    'Multi-currency FX journal drafts require the supervised Web SDK worker (FNCTRANS + FNCITEMS).',
+                },
+              },
+            };
+          }
+        }
+
         if (i.mode === 'vatSplit' && !i.vatDate) {
           return {
             kind: 'refused',
@@ -432,6 +505,9 @@ export async function runJeDraft(
         const checkedLines: CheckedJeLine[] = [];
         let sumDebit = 0n;
         let sumCredit = 0n;
+        let sumDebitFx = 0n;
+        let sumCreditFx = 0n;
+        let hasExplicitLocalAmounts = i.fx?.explicitLocalAmounts === true;
         try {
           const hd = enforceFieldLimit('FNCTRANS', 'DETAILS', i.details, {
             policy: i.detailsPolicy ?? 'reject',
@@ -467,7 +543,83 @@ export async function runJeDraft(
                 },
               };
             }
-            if (
+
+            let debitFxCents: bigint | undefined;
+            let creditFxCents: bigint | undefined;
+            let lineHasExplicitLocal = false;
+
+            if (i.mode === 'fx') {
+              if (line.debitFx === undefined || line.creditFx === undefined) {
+                return {
+                  kind: 'refused',
+                  outcome: {
+                    refusal: {
+                      code: 'FX_LINE_AMOUNTS_REQUIRED',
+                      detail: `FX line for ${line.accName} requires both debitFx and creditFx (DEBIT5/CREDIT5).`,
+                    },
+                  },
+                };
+              }
+              debitFxCents = parseDecimalToCents(line.debitFx);
+              creditFxCents = parseDecimalToCents(line.creditFx);
+              if (debitFxCents < 0n || creditFxCents < 0n) {
+                return {
+                  kind: 'refused',
+                  outcome: {
+                    refusal: {
+                      code: 'NEGATIVE_LINE_AMOUNT',
+                      detail: `Account ${line.accName} has a negative FX debit/credit amount.`,
+                    },
+                  },
+                };
+              }
+              if (
+                (debitFxCents === 0n && creditFxCents === 0n) ||
+                (debitFxCents > 0n && creditFxCents > 0n)
+              ) {
+                return {
+                  kind: 'refused',
+                  outcome: {
+                    refusal: {
+                      code: 'INVALID_LINE_SIDES',
+                      detail: `FX line for ${line.accName} must have exactly one of debitFx or creditFx > 0.`,
+                    },
+                  },
+                };
+              }
+              if (debitCents > 0n && creditCents > 0n) {
+                return {
+                  kind: 'refused',
+                  outcome: {
+                    refusal: {
+                      code: 'INVALID_LINE_SIDES',
+                      detail: `FX line for ${line.accName} cannot set both local debit and local credit > 0.`,
+                    },
+                  },
+                };
+              }
+              if (debitCents > 0n || creditCents > 0n) {
+                lineHasExplicitLocal = true;
+                hasExplicitLocalAmounts = true;
+                // Side consistency: explicit local debit/credit must match FX debit/credit side.
+                if (
+                  (debitCents > 0n && debitFxCents === 0n) ||
+                  (creditCents > 0n && creditFxCents === 0n)
+                ) {
+                  return {
+                    kind: 'refused',
+                    outcome: {
+                      refusal: {
+                        code: 'FX_LOCAL_SIDE_MISMATCH',
+                        detail: `Explicit local debit/credit on ${line.accName} does not match its FX debit/credit side.`,
+                      },
+                    },
+                  };
+                }
+              }
+              sumDebitFx += debitFxCents;
+              sumCreditFx += creditFxCents;
+            } else if (
               (debitCents === 0n && creditCents === 0n) ||
               (debitCents > 0n && creditCents > 0n)
             ) {
@@ -481,6 +633,7 @@ export async function runJeDraft(
                 },
               };
             }
+
             const refChecked = line.fncIRef1
               ? enforceFieldLimit('FNCITEMS', 'FNCIREF1', line.fncIRef1, { policy: 'reject' }).value
               : undefined;
@@ -500,6 +653,9 @@ export async function runJeDraft(
               accName: line.accName.trim(),
               debitCents,
               creditCents,
+              ...(debitFxCents !== undefined ? { debitFxCents } : {}),
+              ...(creditFxCents !== undefined ? { creditFxCents } : {}),
+              ...(lineHasExplicitLocal ? { hasExplicitLocal: true } : {}),
               ...(refChecked ? { fncIRef1: refChecked } : {}),
               ...(detChecked ? { details: detChecked.value } : {}),
             });
@@ -516,7 +672,34 @@ export async function runJeDraft(
           };
         }
 
-        if (sumDebit === 0n || sumDebit !== sumCredit) {
+        if (i.mode === 'fx') {
+          if (sumDebitFx === 0n || sumDebitFx !== sumCreditFx) {
+            return {
+              kind: 'refused',
+              outcome: {
+                refusal: {
+                  code: sumDebitFx === 0n ? 'JE_ZERO_TOTAL' : 'JE_FX_UNBALANCED',
+                  detail: `FX journal entry is unbalanced: sumDebitFx=${formatCents(sumDebitFx)} != sumCreditFx=${formatCents(sumCreditFx)}.`,
+                },
+              },
+            };
+          }
+          // When EVERY line supplies explicit local amounts, verify exact local balance too!
+          if (
+            checkedLines.every((l) => l.hasExplicitLocal) &&
+            (sumDebit === 0n || sumDebit !== sumCredit)
+          ) {
+            return {
+              kind: 'refused',
+              outcome: {
+                refusal: {
+                  code: 'JE_UNBALANCED',
+                  detail: `Explicit local amounts on FX journal do not balance: sumDebit=${formatCents(sumDebit)} != sumCredit=${formatCents(sumCredit)}.`,
+                },
+              },
+            };
+          }
+        } else if (sumDebit === 0n || sumDebit !== sumCredit) {
           return {
             kind: 'refused',
             outcome: {
@@ -624,43 +807,142 @@ export async function runJeDraft(
           ...(i.vatDate ? [i.vatDate] : []),
         ];
         const scopeKey = `${company}:acct_je_draft:${fncRef}`;
+        const fxCurrency = i.mode === 'fx' ? i.fx?.currency?.trim() : undefined;
+
+        const amounts: Record<string, string> =
+          i.mode === 'fx'
+            ? {
+                totalDebitFx: formatCents(sumDebitFx),
+                totalCreditFx: formatCents(sumCreditFx),
+                ...(hasExplicitLocalAmounts ? { explicitLocalDebit: formatCents(sumDebit) } : {}),
+              }
+            : { totalDebit: formatCents(sumDebit), totalCredit: formatCents(sumCredit) };
 
         return {
           kind: 'ready',
           plan: {
+            mode: i.mode,
             pattern,
             curDate: i.curDate ?? i.balDate,
             balDate: i.balDate,
             vatDate: i.vatDate,
+            fxCurrency,
+            hasExplicitLocalAmounts,
             fncRef,
             booknum,
             booknum2,
             details: checkedHeaderDetails,
             lines: checkedLines,
             totalCents: sumDebit,
+            ...(i.mode === 'fx' ? { totalFxCents: sumDebitFx } : {}),
           },
           dates,
           lockClaims: [entityLockClaim('event', company, fncRef)],
           scopeKey,
-          amounts: { totalDebit: formatCents(sumDebit), totalCredit: formatCents(sumCredit) },
+          amounts,
           previewSummary: {
             mode: i.mode,
             pattern,
             balDate: i.balDate,
             curDate: i.curDate ?? i.balDate,
             ...(i.vatDate ? { vatDate: i.vatDate } : {}),
+            ...(fxCurrency ? { fxCurrency, hasExplicitLocalAmounts } : {}),
             fncRef,
             booknum,
             ...(booknum2 ? { booknum2 } : {}),
             details: checkedHeaderDetails,
             lineCount: checkedLines.length,
-            total: formatCents(sumDebit),
+            total: i.mode === 'fx' ? formatCents(sumDebitFx) : formatCents(sumDebit),
             ...(warnings.length ? { warnings } : {}),
           },
         };
       },
 
       dispatch: async (_i, plan) => {
+        if (plan.mode === 'fx') {
+          if (!deps.runSdkJob) {
+            return {
+              dispatched: false,
+              errorCode: 'SDK_REQUIRED_FOR_FX',
+              detail: 'Supervised Web SDK worker is not available for FX journal entry creation.',
+            };
+          }
+          const steps: FormEditStep[] = [
+            { action: 'newRow' },
+            { action: 'fieldUpdate', column: 'FNCPATNAME', value: plan.pattern },
+            { action: 'fieldUpdate', column: 'CURDATE', value: plan.curDate },
+            { action: 'fieldUpdate', column: 'BALDATE', value: plan.balDate },
+            { action: 'fieldUpdate', column: 'FNCREF', value: plan.fncRef },
+            { action: 'fieldUpdate', column: 'BOOKNUM', value: plan.booknum },
+            { action: 'fieldUpdate', column: 'DETAILS', value: plan.details },
+            { action: 'fieldUpdate', column: 'CODE3', value: plan.fxCurrency ?? '' },
+            { action: 'saveRow' },
+            { action: 'enterSubform', subform: 'FNCITEMS' },
+          ];
+          for (const line of plan.lines) {
+            steps.push({ action: 'newRow' });
+            steps.push({ action: 'fieldUpdate', column: 'ACCNAME', value: line.accName });
+            if ((line.debitFxCents ?? 0n) > 0n) {
+              steps.push({
+                action: 'fieldUpdate',
+                column: 'DEBIT5',
+                value: centsToODataNumber(line.debitFxCents ?? 0n),
+              });
+            }
+            if ((line.creditFxCents ?? 0n) > 0n) {
+              steps.push({
+                action: 'fieldUpdate',
+                column: 'CREDIT5',
+                value: centsToODataNumber(line.creditFxCents ?? 0n),
+              });
+            }
+            if (line.hasExplicitLocal) {
+              if (line.debitCents > 0n) {
+                steps.push({
+                  action: 'fieldUpdate',
+                  column: 'DEBIT1',
+                  value: centsToODataNumber(line.debitCents),
+                });
+              }
+              if (line.creditCents > 0n) {
+                steps.push({
+                  action: 'fieldUpdate',
+                  column: 'CREDIT1',
+                  value: centsToODataNumber(line.creditCents),
+                });
+              }
+            }
+            if (line.fncIRef1) {
+              steps.push({ action: 'fieldUpdate', column: 'FNCIREF1', value: line.fncIRef1 });
+            }
+            if (line.details) {
+              steps.push({ action: 'fieldUpdate', column: 'DETAILS', value: line.details });
+            }
+            steps.push({ action: 'saveRow' });
+          }
+          steps.push({ action: 'leaveSubform' });
+
+          const sdkRes = await deps.runSdkJob({
+            kind: 'form-edit',
+            contract: {
+              form: 'FNCTRANS',
+              autoRetrieve: 0,
+              steps,
+            },
+          });
+          if (sdkRes.matchedRow?.FNCNUM) {
+            createdFncnum = String(sdkRes.matchedRow.FNCNUM).trim();
+          }
+          return {
+            dispatched: sdkRes.dispatched,
+            cancelled: sdkRes.outcome === 'cancelled',
+            errorCode: sdkRes.errorCode,
+            detail: sdkRes.ok
+              ? `Dispatched FX journal draft (CODE3=${plan.fxCurrency}, FNCREF=${plan.fncRef}).`
+              : (sdkRes.error ?? 'FX journal draft SDK edit failed.'),
+          };
+        }
+
         const res = await client.create<Record<string, unknown>>(
           'FNCTRANS',
           {
@@ -696,7 +978,7 @@ export async function runJeDraft(
           filter: createdFncnum
             ? `FNCNUM eq '${escapeODataString(createdFncnum)}'`
             : `FNCREF eq '${escapeODataString(plan.fncRef)}'`,
-          select: ['FNCNUM', 'FNCREF', 'BOOKNUM', 'FINAL', 'SUMDEBIT', 'SUMCREDIT'],
+          select: ['FNCNUM', 'FNCREF', 'BOOKNUM', 'CODE3', 'FINAL', 'SUMDEBIT', 'SUMCREDIT'],
           moneyFields: JE_MONEY_FIELDS,
           maxPages: 5,
           cache: false,
@@ -719,10 +1001,53 @@ export async function runJeDraft(
         );
         let obsDebit = 0n;
         let obsCredit = 0n;
+        let obsDebitFx = 0n;
+        let obsCreditFx = 0n;
         for (const l of lineRes.rows) {
           obsDebit += fieldCents(l.DEBIT1 ?? l.DEBIT);
           obsCredit += fieldCents(l.CREDIT1 ?? l.CREDIT);
+          obsDebitFx += fieldCents(l.DEBIT5);
+          obsCreditFx += fieldCents(l.CREDIT5);
         }
+
+        if (plan.mode === 'fx') {
+          const expectedFx = plan.totalFxCents ?? 0n;
+          const localGap = obsDebit - obsCredit;
+          const absLocalGap = localGap < 0n ? -localGap : localGap;
+          const fxOk =
+            isDraft &&
+            lineRes.complete &&
+            lineRes.rows.length === plan.lines.length &&
+            obsDebitFx === expectedFx &&
+            obsCreditFx === expectedFx;
+          if (!fxOk) {
+            return {
+              verified: false,
+              detail: `FX JE draft readback mismatch on ${fncnum}: isDraft=${isDraft}, lines=${lineRes.rows.length}/${plan.lines.length}, debitFx=${formatCents(obsDebitFx)}, creditFx=${formatCents(obsCreditFx)}, expectedFx=${formatCents(expectedFx)}.`,
+            };
+          }
+          return {
+            verified: true,
+            verifiedRef: fncnum,
+            detail: `Verified FX temporary JE draft ${fncnum} (CODE3=${plan.fxCurrency}, fxTotal=${formatCents(obsDebitFx)}, localGap=${formatCents(localGap)}).`,
+            data: {
+              fncnum,
+              fncRef: plan.fncRef,
+              booknum: plan.booknum,
+              fxCurrency: plan.fxCurrency,
+              lineCount: lineRes.rows.length,
+              totalDebitFx: formatCents(obsDebitFx),
+              totalCreditFx: formatCents(obsCreditFx),
+              totalDebitLocal: formatCents(obsDebit),
+              totalCreditLocal: formatCents(obsCredit),
+              localRoundingGap: formatCents(localGap),
+              needsRoundingPlug:
+                localGap !== 0n && absLocalGap <= 5n && !plan.hasExplicitLocalAmounts,
+              explicitLocalAmountsProvided: Boolean(plan.hasExplicitLocalAmounts),
+            },
+          };
+        }
+
         if (
           !isDraft ||
           !lineRes.complete ||

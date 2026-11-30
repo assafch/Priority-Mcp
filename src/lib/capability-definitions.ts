@@ -256,6 +256,18 @@ const accountingRows: Array<
     ['TINVOICES', 'CUSTOMERS', 'CASH_BANKS', 'ACCDATES'],
   ],
   ['acct_master_data_create', 'accounting', 'write', 'implemented', ['SUPPLIERS', 'ACCOUNTS']],
+  // Phase 3 — First irreversible closers (Tier 3), AP payments, and FX rounding (write mode only)
+  ['acct_je_round', 'accounting', 'write', 'implemented', ['FNCTRANS']],
+  ['acct_je_post', 'accounting', 'write', 'implemented', ['FNCTRANS', 'ACCDATES']],
+  ['acct_ar_receipt_close', 'accounting', 'write', 'implemented', ['TINVOICES', 'ACCDATES']],
+  [
+    'acct_ap_payment_draft',
+    'accounting',
+    'write',
+    'implemented',
+    ['QINVOICES', 'SUPPLIERS', 'ACCOUNTS', 'ACCDATES'],
+  ],
+  ['acct_ap_payment_close', 'accounting', 'write', 'implemented', ['QINVOICES', 'ACCDATES']],
 ];
 
 export const ACCOUNTING_TOOL_DEFINITIONS: ToolDefinition[] = accountingRows.map(

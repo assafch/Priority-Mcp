@@ -11,6 +11,7 @@ import {
   type AccountingOutcome,
   serializeAccountingOutcome,
 } from '../../lib/accounting/serializer.js';
+import type { SdkJobResult, SdkWorkerJob } from '../../lib/sdk/types.js';
 import { runApInvoiceDraft } from '../../services/accounting/ap-invoice-draft.js';
 import { runArReceiptDraft } from '../../services/accounting/ar-receipt-draft.js';
 import { runBankStatementSync } from '../../services/accounting/bank-sync.js';
@@ -20,6 +21,7 @@ import { runMasterDataCreate } from '../../services/accounting/master-data.js';
 
 export interface AccountingDraftToolDeps {
   stateDir?: string;
+  runSdkJob?: (job: SdkWorkerJob) => Promise<SdkJobResult>;
   now?: () => number;
 }
 
@@ -138,9 +140,17 @@ export function registerAccountingDraftTools(
   if (isAccountingToolEnabled(acctCfg, 'acct_je_draft', 2)) {
     server.tool(
       'acct_je_draft',
-      'Create a reversible temporary Priority journal entry draft (T<digits> in FNCTRANS + FNCITEMS_SUBFORM) in modes: local | vatSplit | transfer | deposit | lateMemo | swapReversal. Enforces exact-cent balance, deterministic 16-char FNCREF + 48-char BOOKNUM idempotency across all years, reserved-pattern blocking, ERECONNUM>0 bank-line lock, zero-P&L inter-bank transfers, and physical-cheque deposit refusal. dryRun=true by default.',
+      'Create a reversible temporary Priority journal entry draft (T<digits> in FNCTRANS + FNCITEMS_SUBFORM / Web SDK FNCITEMS) in modes: local | vatSplit | fx | transfer | deposit | lateMemo | swapReversal. Enforces exact-cent balance, deterministic 16-char FNCREF + 48-char BOOKNUM idempotency across all years, reserved-pattern blocking, ERECONNUM>0 bank-line lock, zero-P&L inter-bank transfers, FX CODE3/DEBIT5/CREDIT5 validation, and physical-cheque deposit refusal. dryRun=true by default.',
       {
-        mode: z.enum(['local', 'vatSplit', 'transfer', 'deposit', 'lateMemo', 'swapReversal']),
+        mode: z.enum([
+          'local',
+          'vatSplit',
+          'fx',
+          'transfer',
+          'deposit',
+          'lateMemo',
+          'swapReversal',
+        ]),
         balDate: isoDate,
         curDate: isoDate.optional(),
         vatDate: isoDate.optional(),
@@ -153,12 +163,20 @@ export function registerAccountingDraftTools(
               accName: z.string().min(1).max(32),
               debit: decimalStr,
               credit: decimalStr,
+              debitFx: decimalStr.optional(),
+              creditFx: decimalStr.optional(),
               fncIRef1: z.string().min(1).max(32).optional(),
               details: z.string().max(120).optional(),
             }),
           )
           .min(2)
           .max(200)
+          .optional(),
+        fx: z
+          .object({
+            currency: z.string().min(1).max(16),
+            explicitLocalAmounts: z.boolean().optional(),
+          })
           .optional(),
         bankLine: bankLineAnchorSchema.optional(),
         transfer: z
@@ -195,6 +213,7 @@ export function registerAccountingDraftTools(
             {
               stateDir: resolveStateDir(),
               companyScope,
+              runSdkJob: deps.runSdkJob,
               now: deps.now,
             },
           ),
