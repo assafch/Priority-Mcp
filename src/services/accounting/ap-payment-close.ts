@@ -544,6 +544,15 @@ export async function runApPaymentClose(
                 },
                 requireUnique: true,
               },
+              acceptConfirmations: [
+                'סגור',
+                'סגירת',
+                'סופי',
+                'להמשיך',
+                'close',
+                'final',
+                'continue',
+              ],
             },
           });
 

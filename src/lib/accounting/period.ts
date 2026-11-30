@@ -63,6 +63,19 @@ function classifyPeriodRowOpen(row: AccDatesRow): PeriodDateStatus {
   return 'unknown';
 }
 
+function isRangeOrFlagRow(row: AccDatesRow): boolean {
+  return Boolean(
+    extractIsoDate(row.FROMDATE) ||
+      extractIsoDate(row.STARTDATE) ||
+      extractIsoDate(row.TODATE) ||
+      extractIsoDate(row.ENDDATE) ||
+      String(row.OPENFLAG ?? '').trim() ||
+      String(row.CLOSED ?? '').trim() ||
+      String(row.CLOSEFLAG ?? '').trim() ||
+      String(row.STATDES ?? '').trim(),
+  );
+}
+
 export function evaluatePeriodDates(
   dates: readonly string[],
   rows: readonly AccDatesRow[],
@@ -71,6 +84,18 @@ export function evaluatePeriodDates(
   const uniqueDates = [...new Set(dates)].sort();
   const checked: PeriodDateCheck[] = [];
 
+  // Priority installations expose ACCDATES in one of two schemas:
+  //  1. Accounting cutoff-date log ("תאריך חתך להנה״ח"): rows carry `CURDATE` (plus USERLOGIN/UDATE/COSTDATE)
+  //     with NO FROMDATE/TODATE/OPENFLAG/CLOSED columns — dates <= max(CURDATE) are locked/closed,
+  //     and dates > max(CURDATE) are open.
+  //  2. Explicit period-range rows with FROMDATE/TODATE and OPENFLAG/CLOSED/CLOSEFLAG/STATDES.
+  const hasRangeOrFlags = rows.some(isRangeOrFlagRow);
+  const cutoffDates = !hasRangeOrFlags
+    ? rows.map((r) => extractIsoDate(r.CURDATE)).filter((d): d is string => d !== null)
+    : [];
+  const maxCutoffDate =
+    cutoffDates.length > 0 ? cutoffDates.reduce((a, b) => (a >= b ? a : b)) : null;
+
   for (const date of uniqueDates) {
     if (!ISO_DATE_RE.test(date)) {
       checked.push({
@@ -78,6 +103,33 @@ export function evaluatePeriodDates(
         status: 'unknown',
         detail: `Invalid ISO date "${date}"; failing closed.`,
       });
+      continue;
+    }
+
+    if (!hasRangeOrFlags) {
+      if (!maxCutoffDate) {
+        checked.push({
+          date,
+          status: 'unknown',
+          detail: 'ACCDATES contains no parseable CURDATE cutoff; failing closed.',
+        });
+        continue;
+      }
+      if (date <= maxCutoffDate) {
+        checked.push({
+          date,
+          status: 'closed',
+          matchedTo: maxCutoffDate,
+          detail: `Accounting date ${date} is on or before ACCDATES cutoff ${maxCutoffDate} (locked).`,
+        });
+      } else {
+        checked.push({
+          date,
+          status: 'open',
+          matchedFrom: maxCutoffDate,
+          detail: `Accounting date ${date} is after ACCDATES cutoff ${maxCutoffDate} (open).`,
+        });
+      }
       continue;
     }
 

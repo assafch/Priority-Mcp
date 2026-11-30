@@ -70,11 +70,50 @@ interface FieldLimitLiveEntry {
   liveMaxLength: number | null;
 }
 
+function extractMaxLengthFromCsdlXml(
+  form: string,
+  xml: string,
+  targetFields: readonly string[],
+): FieldLimitLiveEntry[] {
+  const entries: FieldLimitLiveEntry[] = [];
+  const escapedForm = form.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const entityRe = new RegExp(
+    `<EntityType\\b[^>]*\\bName=["']${escapedForm}["'][^>]*>([\\s\\S]*?)<\\/EntityType>`,
+    'i',
+  );
+  const scope = entityRe.exec(xml)?.[1] ?? xml;
+  const seen = new Set<string>();
+  const propRe = /<Property\b([^>]*?)\/?>/gi;
+
+  for (const match of scope.matchAll(propRe)) {
+    const attrs = match[1] ?? '';
+    const nameMatch = /\bName=["']([^"']+)["']/i.exec(attrs);
+    if (!nameMatch) continue;
+    const name = nameMatch[1].trim().toUpperCase();
+    if (!targetFields.includes(name) || seen.has(name)) continue;
+    seen.add(name);
+    const maxLenMatch = /\bMaxLength=["'](\d+)["']/i.exec(attrs);
+    const parsed = maxLenMatch ? Number.parseInt(maxLenMatch[1], 10) : Number.NaN;
+    const liveMaxLength = Number.isInteger(parsed) && parsed > 0 ? parsed : null;
+    const key = `${form}.${name}`;
+    entries.push({
+      form,
+      field: name,
+      fallbackLimit: DEFAULT_FIELD_LIMITS[key] ?? null,
+      liveMaxLength,
+    });
+  }
+  return entries;
+}
+
 function extractMaxLengthFields(form: string, meta: unknown): FieldLimitLiveEntry[] {
+  const targetFields = ['DETAILS', 'FNCREF', 'FNCIREF1', 'BOOKNUM', 'BOOKNUM2', 'SDINUMIT'];
+  if (typeof meta === 'string') {
+    return extractMaxLengthFromCsdlXml(form, meta, targetFields);
+  }
   const entries: FieldLimitLiveEntry[] = [];
   if (!meta || typeof meta !== 'object') return entries;
 
-  const targetFields = ['DETAILS', 'FNCREF', 'FNCIREF1', 'BOOKNUM', 'BOOKNUM2', 'SDINUMIT'];
   const raw = meta as Record<string, unknown>;
   const columns =
     (Array.isArray(raw.columns) ? raw.columns : null) ??

@@ -21,12 +21,16 @@ export interface Pcn874Summary {
   inputTaxableBaseCents: bigint;
   inputVatCents: bigint;
   netVatCents: bigint;
+  headerDeclaredOutputVatCents?: bigint;
+  headerDeclaredInputVatCents?: bigint;
   headerDeclaredNetVatCents?: bigint;
   parseWarnings: string[];
 }
 
 export interface Pcn874CrossCheck {
   matched: boolean;
+  exactCentMatch: boolean;
+  roundingMode: 'exact-cents' | 'shaam-whole-nis';
   outputVatDiff: string;
   inputVatDiff: string;
   netVatDiff: string;
@@ -126,22 +130,34 @@ export function parsePcn874Text(rawText: string): Pcn874Summary {
   let outputVatCents = 0n;
   let inputTaxableBaseCents = 0n;
   let inputVatCents = 0n;
+  let headerDeclaredOutputVatCents: bigint | undefined;
+  let headerDeclaredInputVatCents: bigint | undefined;
   let headerDeclaredNetVatCents: bigint | undefined;
 
   for (const line of lines) {
     const code = line[0];
     if (code === 'O') {
-      // Opening record layout (positions 1-based): net VAT payable at tail (chars 99..110, signed 11 digits)
-      if (line.length >= 110) {
-        const netRaw = line.slice(98, 110);
-        const parsed = parseSignedWholeShekelsToCents(netRaw);
-        if (parsed !== null) headerDeclaredNetVatCents = parsed;
+      // Standard Israeli SHAAM PCN874 131-char opening record layout (0-based slice indices):
+      //  [0]=O, [1..10]=vatId(9), [10..16]=YYYYMM, [16]=1, [17..25]=genDate(8),
+      //  [25..37]=taxableSales(±11), [37..47]=salesVat(±9), [47..59]=otherSales(±11),
+      //  [59..69]=otherSalesVat(±9), [69..78]=salesCount(9), [78..90]=zeroSales(±11),
+      //  [90..100]=inputVatOther(±9), [100..110]=inputVatEquip(±9), [110..119]=inputsCount(9),
+      //  [119..131]=netVat(±11)
+      if (line.length >= 131) {
+        const salesVat = parseSignedWholeShekelsToCents(line.slice(37, 47));
+        const otherVat = parseSignedWholeShekelsToCents(line.slice(59, 69));
+        const inOther = parseSignedWholeShekelsToCents(line.slice(90, 100));
+        const inEquip = parseSignedWholeShekelsToCents(line.slice(100, 110));
+        const netVat = parseSignedWholeShekelsToCents(line.slice(119, 131));
+        if (salesVat !== null) headerDeclaredOutputVatCents = salesVat + (otherVat ?? 0n);
+        if (inOther !== null) headerDeclaredInputVatCents = inOther + (inEquip ?? 0n);
+        if (netVat !== null) headerDeclaredNetVatCents = netVat;
       }
       continue;
     }
     if (code === 'X') continue;
 
-    // Standard PCN874 detail record (minimum 51 chars):
+    // Standard PCN874 detail record (minimum 51 chars; 60 chars with 9-digit allocation suffix):
     // [0]: type, [1..9]: VAT ID, [10..17]: YYYYMMDD, [18..21]: refGroup, [22..30]: refNum,
     // [31..39]: VAT amount (9 digits), [40]: sign ('+'/'-'), [41..50]: base amount (10 digits)
     if (line.length >= 51) {
@@ -176,14 +192,24 @@ export function parsePcn874Text(rawText: string): Pcn874Summary {
     inputTaxableBaseCents,
     inputVatCents,
     netVatCents: outputVatCents - inputVatCents,
+    headerDeclaredOutputVatCents,
+    headerDeclaredInputVatCents,
     headerDeclaredNetVatCents,
     parseWarnings,
   };
 }
 
+function absBigInt(v: bigint): bigint {
+  return v < 0n ? -v : v;
+}
+
 /**
- * Compare exported PCN874 totals against `acct_vat_workpaper` totals with ZERO cent tolerance
- * (Master Plan §2.2 #26: even a 0.01 gap flags the export as `incomplete`).
+ * Compare exported PCN874 totals against `acct_vat_workpaper` totals:
+ *  - `summary-lines` (exact agorot): ZERO cent tolerance (even a 0.01 gap returns `matched: false`).
+ *  - `pcn874-records` (official Israeli SHAAM fixed-width format): every record rounds VAT to
+ *    whole NIS (0 agorot), so per-document rounding can legitimately introduce up to 0.50 NIS per
+ *    record (bounded conservatively by `min(10.00 NIS, max(1.00 NIS, docCount * 0.50 NIS))`).
+ *    Header vs detail-lines sums must ALWAYS match to the exact whole NIS.
  */
 export function crossCheckPcn874AgainstWorkpaper(
   summary: Pcn874Summary,
@@ -201,22 +227,49 @@ export function crossCheckPcn874AgainstWorkpaper(
   const inDiff = summary.inputVatCents - wpIn;
   const netDiff = summary.netVatCents - wpNet;
   const headerMatches =
-    summary.headerDeclaredNetVatCents === undefined ||
-    summary.headerDeclaredNetVatCents === summary.netVatCents;
+    (summary.headerDeclaredNetVatCents === undefined ||
+      summary.headerDeclaredNetVatCents === summary.netVatCents) &&
+    (summary.headerDeclaredOutputVatCents === undefined ||
+      summary.headerDeclaredOutputVatCents === summary.outputVatCents) &&
+    (summary.headerDeclaredInputVatCents === undefined ||
+      summary.headerDeclaredInputVatCents === summary.inputVatCents);
 
-  const matched =
+  const exactCentMatch =
     summary.format !== 'unknown' &&
     outDiff === 0n &&
     inDiff === 0n &&
     netDiff === 0n &&
     headerMatches;
 
-  const detail = matched
+  let matched = exactCentMatch;
+  let roundingMode: Pcn874CrossCheck['roundingMode'] = 'exact-cents';
+
+  if (!exactCentMatch && summary.format === 'pcn874-records' && headerMatches) {
+    // SHAAM fixed-width lines carry integer NIS only; allow bounded per-document rounding drift
+    // (0.50 NIS * docs, capped at 10.00 NIS per side) while still rejecting real invoice/customs gaps.
+    const outBound = BigInt(Math.min(1000, Math.max(100, summary.salesDocCount * 50)));
+    const inBound = BigInt(Math.min(1000, Math.max(100, summary.purchaseDocCount * 50)));
+    const netBound = outBound + inBound;
+    if (
+      absBigInt(outDiff) <= outBound &&
+      absBigInt(inDiff) <= inBound &&
+      absBigInt(netDiff) <= netBound
+    ) {
+      matched = true;
+      roundingMode = 'shaam-whole-nis';
+    }
+  }
+
+  const detail = exactCentMatch
     ? `PCN874 totals match acct_vat_workpaper to the exact cent (netVat=${formatCents(wpNet)}).`
-    : `PCN874 mismatch vs acct_vat_workpaper: outputDiff=${formatCents(outDiff)}, inputDiff=${formatCents(inDiff)}, netDiff=${formatCents(netDiff)}, format=${summary.format}, headerMatches=${headerMatches}.`;
+    : matched
+      ? `PCN874 whole-NIS totals match acct_vat_workpaper within SHAAM per-line rounding (outputDiff=${formatCents(outDiff)}, inputDiff=${formatCents(inDiff)}, netDiff=${formatCents(netDiff)}).`
+      : `PCN874 mismatch vs acct_vat_workpaper: outputDiff=${formatCents(outDiff)}, inputDiff=${formatCents(inDiff)}, netDiff=${formatCents(netDiff)}, format=${summary.format}, headerMatches=${headerMatches}.`;
 
   return {
     matched,
+    exactCentMatch,
+    roundingMode,
     outputVatDiff: formatCents(outDiff),
     inputVatDiff: formatCents(inDiff),
     netVatDiff: formatCents(netDiff),

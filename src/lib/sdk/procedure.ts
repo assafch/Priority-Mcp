@@ -242,10 +242,66 @@ export async function downloadNetfile(
   }
 }
 
+function decodeDataUriNetfile(
+  datauri: string,
+  fallbackName: string,
+  maxBytes = DEFAULT_MAX_DOWNLOAD_BYTES,
+): DownloadedNetfile {
+  const comma = datauri.indexOf(',');
+  if (comma < 0) {
+    throw new SdkContractError('INVALID_DATAURI', 'Priority returned a malformed inline datauri.');
+  }
+  const header = datauri.slice(0, comma);
+  const body = datauri.slice(comma + 1);
+  const mimeMatch = /^data:([^;,]+)/i.exec(header);
+  const contentType = mimeMatch?.[1]?.trim() || 'application/octet-stream';
+  const isBase64 = /;base64/i.test(header);
+  const buf = isBase64
+    ? Buffer.from(body, 'base64')
+    : Buffer.from(decodeURIComponent(body), 'utf8');
+  if (buf.byteLength > maxBytes) {
+    throw new SdkContractError(
+      'NETFILE_TOO_LARGE',
+      `Inline datauri exceeded max size of ${maxBytes} bytes.`,
+    );
+  }
+  const headText = buf.subarray(0, 2048).toString('utf8');
+  if (
+    /text\/html/i.test(contentType) &&
+    /(?:<input[^>]+type=["']password["']|priority.*login|signin|logon\.aspx)/i.test(headText)
+  ) {
+    throw new SdkContractError(
+      'LOGIN_REDIRECT_DETECTED',
+      'Inline datauri returned a Priority login HTML page instead of the exported file.',
+    );
+  }
+  return {
+    url: fallbackName,
+    contentType,
+    byteLength: buf.byteLength,
+    sha256: createHash('sha256').update(buf).digest('hex'),
+    contentBase64: buf.toString('base64'),
+  };
+}
+
 function acceptsWarningPrompt(step: SdkProcStep, acceptWarnings: string[]): boolean {
   if (String(step.messagetype ?? '').toLowerCase() !== 'warning') return false;
   const text = String(step.message ?? '').trim();
   return text.length > 0 && acceptWarnings.some((p) => p.trim() === text);
+}
+
+function acceptsConfirmationPrompt(step: SdkProcStep, acceptConfirmations: string[]): boolean {
+  const kind = String(step.messagetype ?? '').toLowerCase();
+  if (kind !== 'confirmation' && kind !== 'question') return false;
+  if (acceptConfirmations.length === 0) return false;
+  const text = String(step.message ?? '')
+    .trim()
+    .toLowerCase();
+  if (!text) return false;
+  return acceptConfirmations.some((token) => {
+    const t = token.trim().toLowerCase();
+    return t.length > 0 && text.includes(t);
+  });
 }
 
 /**
@@ -261,6 +317,7 @@ export async function driveProcedure(
   const endTimeoutMs = contract.endTimeoutMs ?? DEFAULT_END_TIMEOUT_MS;
   const maxSteps = contract.maxSteps ?? DEFAULT_MAX_STEPS;
   const acceptWarnings = contract.acceptWarnings ?? [];
+  const acceptConfirmations = contract.acceptConfirmations ?? [];
 
   const result: SdkJobResult = {
     ok: false,
@@ -364,8 +421,17 @@ export async function driveProcedure(
 
       if (step.type === 'message' && step.proc) {
         const kind = String(step.messagetype ?? '').toLowerCase();
-        if (kind === 'information' || acceptsWarningPrompt(step, acceptWarnings)) {
-          trace.action = kind === 'information' ? 'message(1)' : 'message(1) [accepted warning]';
+        if (
+          kind === 'information' ||
+          acceptsWarningPrompt(step, acceptWarnings) ||
+          acceptsConfirmationPrompt(step, acceptConfirmations)
+        ) {
+          trace.action =
+            kind === 'information'
+              ? 'message(1)'
+              : kind === 'warning'
+                ? 'message(1) [accepted warning]'
+                : `message(1) [accepted ${kind}]`;
           current = await withTimeout(step.proc.message(1), stepTimeoutMs, 'proc.message');
           continue;
         }
@@ -443,18 +509,41 @@ export async function driveProcedure(
         continue;
       }
 
-      if (step.type === 'displayUrl' && step.proc?.continueProc) {
-        const urls: string[] = [];
-        if (typeof step.url === 'string' && step.url) urls.push(step.url);
-        if (Array.isArray(step.Urls)) {
-          for (const entry of step.Urls) {
-            if (typeof entry?.url === 'string' && entry.url) urls.push(entry.url);
-          }
+      if (step.type === 'reportOptions' && step.proc?.reportOptions) {
+        if (!contract.acceptReportOptions && contract.reportFormat === undefined) {
+          trace.action = 'cancel (unexpected reportOptions)';
+          result.cancelConfirmed = await safeCancel(step.proc, endTimeoutMs);
+          result.outcome = 'cancelled';
+          if (!result.cancelConfirmed) result.poisoned = true;
+          throw new SdkContractError(
+            'UNEXPECTED_PROC_STEP',
+            'Priority opened unexpected reportOptions dialog.',
+          );
         }
-        if (contract.downloadDisplayUrl && urls.length > 0) {
+        const fmtId = contract.reportFormat ?? step.formats?.[0]?.id ?? 1;
+        trace.action = `reportOptions(1, ${fmtId})`;
+        current = await withTimeout(
+          step.proc.reportOptions(1, fmtId),
+          stepTimeoutMs,
+          'proc.reportOptions',
+        );
+        continue;
+      }
+
+      if (step.type === 'download' && step.proc?.continueProc) {
+        if (contract.downloadDisplayUrl) {
           result.downloads ??= [];
-          for (const u of urls) {
-            const downloaded = await downloadNetfile(u, session, {
+          if (typeof step.datauri === 'string' && step.datauri.includes(',')) {
+            result.downloads.push(
+              decodeDataUriNetfile(
+                step.datauri,
+                step.filename || 'download.txt',
+                contract.downloadDisplayUrl.maxBytes,
+              ),
+            );
+            trace.action = 'download(datauri) + continueProc';
+          } else if (typeof step.url === 'string' && step.url) {
+            const downloaded = await downloadNetfile(step.url, session, {
               maxBytes: contract.downloadDisplayUrl.maxBytes,
               allowHttpForTests: contract.downloadDisplayUrl.allowHttpForTests,
               timeoutMs: stepTimeoutMs,
@@ -462,8 +551,59 @@ export async function driveProcedure(
               readCookie: hooks.readCookie,
             });
             result.downloads.push(downloaded);
+            trace.action = 'download(url) + continueProc';
+          } else {
+            trace.action = 'download(empty) + continueProc';
           }
-          trace.action = `displayUrl(downloaded ${urls.length}) + continueProc`;
+        } else {
+          trace.action = 'download(skipped) + continueProc';
+        }
+        current = await withTimeout(step.proc.continueProc(), stepTimeoutMs, 'proc.continueProc');
+        continue;
+      }
+
+      if (step.type === 'displayUrl' && step.proc?.continueProc) {
+        const entries: Array<{ url?: string; datauri?: string; filename?: string }> = [];
+        if (
+          (typeof step.url === 'string' && step.url) ||
+          (typeof step.datauri === 'string' && step.datauri.includes(','))
+        ) {
+          entries.push({ url: step.url, datauri: step.datauri, filename: step.filename });
+        }
+        if (Array.isArray(step.Urls)) {
+          for (const entry of step.Urls) {
+            if (
+              (typeof entry?.url === 'string' && entry.url) ||
+              (typeof entry?.datauri === 'string' && entry.datauri.includes(','))
+            ) {
+              entries.push({ url: entry.url, datauri: entry.datauri, filename: entry.filename });
+            }
+          }
+        }
+        if (contract.downloadDisplayUrl && entries.length > 0) {
+          result.downloads ??= [];
+          for (let idx = 0; idx < entries.length; idx++) {
+            const entry = entries[idx];
+            if (entry.datauri?.includes(',')) {
+              result.downloads.push(
+                decodeDataUriNetfile(
+                  entry.datauri,
+                  entry.filename || `display-${idx + 1}.html`,
+                  contract.downloadDisplayUrl.maxBytes,
+                ),
+              );
+            } else if (entry.url) {
+              const downloaded = await downloadNetfile(entry.url, session, {
+                maxBytes: contract.downloadDisplayUrl.maxBytes,
+                allowHttpForTests: contract.downloadDisplayUrl.allowHttpForTests,
+                timeoutMs: stepTimeoutMs,
+                fetchImpl: hooks.fetchImpl,
+                readCookie: hooks.readCookie,
+              });
+              result.downloads.push(downloaded);
+            }
+          }
+          trace.action = `displayUrl(downloaded ${entries.length}) + continueProc`;
         } else {
           trace.action = 'displayUrl(skipped) + continueProc';
         }
@@ -803,6 +943,7 @@ export async function executeFormEdit(
             throw err;
           });
           const acceptWarnings = step.acceptWarnings ?? [];
+          const acceptConfirmations = step.acceptConfirmations ?? [];
           for (let i = 0; i < DEFAULT_MAX_STEPS && procStep && procStep.type !== 'end'; i++) {
             const trace = {
               type: procStep.type,
@@ -813,8 +954,13 @@ export async function executeFormEdit(
             result.steps.push(trace);
             if (procStep.type === 'message' && procStep.proc) {
               const kind = String(procStep.messagetype ?? '').toLowerCase();
-              if (kind === 'information' || acceptsWarningPrompt(procStep, acceptWarnings)) {
-                trace.action = 'message(1)';
+              if (
+                kind === 'information' ||
+                acceptsWarningPrompt(procStep, acceptWarnings) ||
+                acceptsConfirmationPrompt(procStep, acceptConfirmations)
+              ) {
+                trace.action =
+                  kind === 'information' ? 'message(1)' : `message(1) [accepted ${kind}]`;
                 procStep = await withTimeout(
                   procStep.proc.message(1),
                   stepTimeoutMs,
