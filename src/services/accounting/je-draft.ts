@@ -46,6 +46,9 @@ export type JeDraftMode =
   | 'fx'
   | 'transfer'
   | 'deposit'
+  | 'payroll'
+  | 'recurring'
+  | 'opening'
   | 'lateMemo'
   | 'swapReversal';
 
@@ -93,6 +96,20 @@ export interface JeDraftInput {
     targetBankCashName: string;
     settlementRef: string;
     isPhysicalCheque?: boolean;
+  };
+  payroll?: {
+    /** Payroll month `YYYYMM` (generates deterministic `FNCREF='PAY:YYYYMM'`). */
+    yearMonth: string;
+  };
+  recurring?: {
+    scheduleId: string;
+    periodKey: string;
+  };
+  opening?: {
+    /** 4-digit fiscal year `YYYY` (generates deterministic `FNCREF='OPEN:YYYY'`). */
+    fiscalYear: string;
+    /** Refused if true: prior-year bank lines roll via OPENBAL, never copied into opening JEs! */
+    includesBankStatementLines?: boolean;
   };
   swapReversal?: {
     originalFncnum: string;
@@ -336,6 +353,70 @@ export async function runJeDraft(
             ];
             fncRef = encodeFncRef('DP', tuple);
             booknum = encodeBooknum('DP', tuple);
+            lookupRefs = [fncRef];
+          } else if (i.mode === 'payroll') {
+            const ym = i.payroll?.yearMonth?.trim() ?? '';
+            if (!/^\d{6}$/.test(ym)) {
+              return {
+                kind: 'refused',
+                outcome: {
+                  refusal: {
+                    code: 'PAYROLL_MONTH_REQUIRED',
+                    detail:
+                      'mode="payroll" requires payroll.yearMonth in YYYYMM format (e.g. "202604").',
+                  },
+                },
+              };
+            }
+            fncRef = validateExplicitFncRef(`PAY:${ym}`);
+            booknum = encodeBooknum('PY', [ym]);
+            lookupRefs = [fncRef];
+          } else if (i.mode === 'recurring') {
+            const sid = i.recurring?.scheduleId?.trim() ?? '';
+            const pk = i.recurring?.periodKey?.trim() ?? '';
+            if (!sid || !pk) {
+              return {
+                kind: 'refused',
+                outcome: {
+                  refusal: {
+                    code: 'RECURRING_KEY_REQUIRED',
+                    detail:
+                      'mode="recurring" requires recurring.scheduleId and recurring.periodKey.',
+                  },
+                },
+              };
+            }
+            fncRef = encodeFncRef('RC', [sid, pk]);
+            booknum = encodeBooknum('RC', [sid, pk]);
+            lookupRefs = [fncRef];
+          } else if (i.mode === 'opening') {
+            const fy = i.opening?.fiscalYear?.trim() ?? '';
+            if (!/^\d{4}$/.test(fy)) {
+              return {
+                kind: 'refused',
+                outcome: {
+                  refusal: {
+                    code: 'OPENING_YEAR_REQUIRED',
+                    detail:
+                      'mode="opening" requires opening.fiscalYear in YYYY format (e.g. "2026").',
+                  },
+                },
+              };
+            }
+            if (i.opening?.includesBankStatementLines || i.bankLine) {
+              return {
+                kind: 'refused',
+                outcome: {
+                  refusal: {
+                    code: 'OPENING_BANK_LINES_FORBIDDEN',
+                    detail:
+                      'Opening balance journals MUST NOT copy prior-year open bank statement lines; bank balances carry forward via BANKPAGES.OPENBAL.',
+                  },
+                },
+              };
+            }
+            fncRef = validateExplicitFncRef(`OPEN:${fy}`);
+            booknum = encodeBooknum('OP', [fy]);
             lookupRefs = [fncRef];
           } else if (i.mode === 'swapReversal') {
             if (!i.swapReversal?.originalFncnum) {

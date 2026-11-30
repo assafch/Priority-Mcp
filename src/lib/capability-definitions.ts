@@ -280,6 +280,14 @@ const accountingRows: Array<
   ['acct_account_recon', 'accounting', 'write', 'implemented', ['ACCRECON', 'ACCOUNTS']],
   ['acct_account_recon_approve', 'accounting', 'write', 'implemented', ['ACCRECON', 'ACCOUNTS']],
   ['acct_je_reverse', 'accounting', 'write', 'implemented', ['FNCTRANS', 'BANKLINESA', 'ACCDATES']],
+  // Phase 5 — Official PCN874 VAT export (Tier 3, write mode only; completes all 26 core acct_* tools)
+  [
+    'acct_vat_export',
+    'accounting',
+    'write',
+    'implemented',
+    ['AINVOICES', 'EINVOICES', 'CINVOICES', 'PINVOICES', 'FNCTRANS'],
+  ],
 ];
 
 export const ACCOUNTING_TOOL_DEFINITIONS: ToolDefinition[] = accountingRows.map(

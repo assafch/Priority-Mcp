@@ -140,7 +140,7 @@ export function registerAccountingDraftTools(
   if (isAccountingToolEnabled(acctCfg, 'acct_je_draft', 2)) {
     server.tool(
       'acct_je_draft',
-      'Create a reversible temporary Priority journal entry draft (T<digits> in FNCTRANS + FNCITEMS_SUBFORM / Web SDK FNCITEMS) in modes: local | vatSplit | fx | transfer | deposit | lateMemo | swapReversal. Enforces exact-cent balance, deterministic 16-char FNCREF + 48-char BOOKNUM idempotency across all years, reserved-pattern blocking, ERECONNUM>0 bank-line lock, zero-P&L inter-bank transfers, FX CODE3/DEBIT5/CREDIT5 validation, and physical-cheque deposit refusal. dryRun=true by default.',
+      'Create a reversible temporary Priority journal entry draft (T<digits> in FNCTRANS + FNCITEMS_SUBFORM / Web SDK FNCITEMS) in modes: local | vatSplit | fx | transfer | deposit | payroll | recurring | opening | lateMemo | swapReversal. Enforces exact-cent balance, deterministic 16-char FNCREF + 48-char BOOKNUM idempotency across all years, reserved-pattern blocking, ERECONNUM>0 bank-line lock, zero-P&L inter-bank transfers, FX CODE3/DEBIT5/CREDIT5 validation, opening-bank-line refusal, and physical-cheque deposit refusal. dryRun=true by default.',
       {
         mode: z.enum([
           'local',
@@ -148,6 +148,9 @@ export function registerAccountingDraftTools(
           'fx',
           'transfer',
           'deposit',
+          'payroll',
+          'recurring',
+          'opening',
           'lateMemo',
           'swapReversal',
         ]),
@@ -192,6 +195,23 @@ export function registerAccountingDraftTools(
             targetBankCashName: z.string().min(1).max(32),
             settlementRef: z.string().min(1).max(40),
             isPhysicalCheque: z.boolean().optional(),
+          })
+          .optional(),
+        payroll: z
+          .object({
+            yearMonth: z.string().regex(/^\d{6}$/, 'Expected YYYYMM'),
+          })
+          .optional(),
+        recurring: z
+          .object({
+            scheduleId: z.string().min(1).max(24),
+            periodKey: z.string().min(1).max(24),
+          })
+          .optional(),
+        opening: z
+          .object({
+            fiscalYear: z.string().regex(/^\d{4}$/, 'Expected YYYY'),
+            includesBankStatementLines: z.boolean().optional(),
           })
           .optional(),
         swapReversal: z

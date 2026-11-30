@@ -118,7 +118,7 @@ export function registerAccountingReadTools(
   if (isAccountingToolEnabled(acctCfg, 'acct_period_status', 1)) {
     server.tool(
       'acct_period_status',
-      'Uncached read of Priority accounting periods (ACCDATES). Classifies each requested date as open | closed | unknown (failing closed on unknown) and returns matching period rows.',
+      'Uncached read of Priority accounting periods (ACCDATES). Classifies each requested date as open | closed | unknown (failing closed on unknown) and optionally runs a read-only month-end closing checklist (checklist=true: open T* drafts, unreconciled bank lines, trial balance diff, and VAT workpaper/GL cross-check).',
       {
         dates: z
           .array(isoDate)
@@ -132,8 +132,24 @@ export function registerAccountingReadTools(
           .max(2100)
           .optional()
           .describe('Optional 4-digit year filter for returned period rows'),
+        checklist: z
+          .boolean()
+          .optional()
+          .describe(
+            'When true, runs the read-only month-end closing checklist for fromDate..toDate',
+          ),
+        fromDate: isoDate.optional(),
+        toDate: isoDate.optional(),
+        cashNames: z.array(z.string().min(1).max(32)).max(20).optional(),
       },
-      (params) => wrap(() => runPeriodStatus(client, params, deps.now?.())),
+      (params) =>
+        wrap(() =>
+          runPeriodStatus(client, params, {
+            config,
+            runSdkJob,
+            now: deps.now,
+          }),
+        ),
     );
   }
 

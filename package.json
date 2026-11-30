@@ -50,6 +50,7 @@
     "lint:fix": "biome check --fix .",
     "check:privacy": "node scripts/check-privacy.mjs",
     "probe:accounting": "npm run build && node scripts/probe-accounting-readonly.mjs",
+    "pilot:accounting": "npm run build && node scripts/pilot-accounting.mjs",
     "inspect": "npx @modelcontextprotocol/inspector node --experimental-strip-types src/index.ts",
     "inspect:demo": "npx @modelcontextprotocol/inspector node scripts/start.mjs --demo",
     "benchmark:mcp": "npm run build && node scripts/benchmark-mcp.mjs",

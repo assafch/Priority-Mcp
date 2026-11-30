@@ -8,11 +8,14 @@ import { type AccountingCloserToolDeps, registerAccountingCloserTools } from './
 import { type AccountingDraftToolDeps, registerAccountingDraftTools } from './drafts.js';
 import { type AccountingReadToolDeps, registerAccountingReadTools } from './reads.js';
 import { type AccountingReconToolDeps, registerAccountingReconTools } from './recon.js';
+import { registerAccountingResources } from './resources.js';
+import { type AccountingVatToolDeps, registerAccountingVatTools } from './vat.js';
 
 export type AccountingToolDeps = AccountingReadToolDeps &
   AccountingDraftToolDeps &
   AccountingCloserToolDeps &
-  AccountingReconToolDeps;
+  AccountingReconToolDeps &
+  AccountingVatToolDeps;
 
 /**
  * Opt-in Priority Accounting MCP tool registration gate.
@@ -49,9 +52,11 @@ export function registerAccountingTools(
   };
 
   registerAccountingReadTools(server, client, config, sharedDeps);
+  registerAccountingResources(server, config);
   if (config.accounting.mode === 'write') {
     registerAccountingDraftTools(server, client, config, sharedDeps);
     registerAccountingCloserTools(server, client, config, sharedDeps);
     registerAccountingReconTools(server, client, config, sharedDeps);
+    registerAccountingVatTools(server, client, config, sharedDeps);
   }
 }

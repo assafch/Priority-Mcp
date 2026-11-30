@@ -544,6 +544,7 @@ export async function executeAccounting<TInput extends Record<string, unknown>, 
     }
 
     return {
+      ...(readback?.data ?? {}),
       status: finalStatus,
       step: recipe.tool,
       attemptId,
