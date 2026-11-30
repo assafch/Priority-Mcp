@@ -295,6 +295,7 @@ export async function runJeReverse(
                 ],
               },
             ],
+            acceptConfirmations: ['סטורנו', 'ביטול', 'להמשיך', 'storno', 'reverse', 'continue'],
           },
         });
         return {

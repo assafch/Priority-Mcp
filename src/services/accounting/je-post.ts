@@ -565,6 +565,15 @@ export async function runJePost(
                   ],
                 },
               ],
+              acceptConfirmations: [
+                'לרשום',
+                'רישום',
+                'סופי',
+                'להמשיך',
+                'post',
+                'final',
+                'continue',
+              ],
             },
           });
 

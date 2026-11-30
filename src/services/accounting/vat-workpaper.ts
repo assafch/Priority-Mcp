@@ -50,12 +50,18 @@ interface SourceSummary {
   error?: string;
 }
 
-function docSign(row: Record<string, unknown>): bigint {
-  return String(row.DEBIT ?? 'D')
-    .trim()
-    .toUpperCase() === 'C'
-    ? -1n
-    : 1n;
+/**
+ * Apply credit-memo sign safely: Priority credit memos may carry either:
+ *  - `DEBIT='C'` with positive amounts (negate to negative), OR
+ *  - `DEBIT='D'` or `'C'` with ALREADY-negative amounts (keep negative — never double-negate!).
+ */
+function applyCreditSign(row: Record<string, unknown>, cents: bigint): bigint {
+  const isCreditFlag =
+    String(row.DEBIT ?? 'D')
+      .trim()
+      .toUpperCase() === 'C';
+  if (isCreditFlag && cents > 0n) return -cents;
+  return cents;
 }
 
 export async function runVatWorkpaper(
@@ -94,14 +100,13 @@ export async function runVatWorkpaper(
       let formVat = 0n;
 
       for (const row of res.rows) {
-        const sign = docSign(row);
-        const vatCents = fieldCents(row.VAT, warnings) * sign;
-        const totCents = fieldCents(row.TOTPRICE, warnings) * sign;
+        const vatCents = applyCreditSign(row, fieldCents(row.VAT, warnings));
+        const totCents = applyCreditSign(row, fieldCents(row.TOTPRICE, warnings));
         const netCents =
           row.DISPRICE !== undefined && row.DISPRICE !== null
-            ? fieldCents(row.DISPRICE, warnings) * sign
+            ? applyCreditSign(row, fieldCents(row.DISPRICE, warnings))
             : row.QPRICE !== undefined && row.QPRICE !== null
-              ? fieldCents(row.QPRICE, warnings) * sign
+              ? applyCreditSign(row, fieldCents(row.QPRICE, warnings))
               : totCents - vatCents;
 
         if (vatCents === 0n) {
@@ -171,14 +176,13 @@ export async function runVatWorkpaper(
     if (!res.complete) allSourcesComplete = false;
 
     for (const row of res.rows) {
-      const sign = docSign(row);
-      const vatCents = fieldCents(row.VAT, warnings) * sign;
-      const totCents = fieldCents(row.TOTPRICE, warnings) * sign;
+      const vatCents = applyCreditSign(row, fieldCents(row.VAT, warnings));
+      const totCents = applyCreditSign(row, fieldCents(row.TOTPRICE, warnings));
       const netCents =
         row.DISPRICE !== undefined && row.DISPRICE !== null
-          ? fieldCents(row.DISPRICE, warnings) * sign
+          ? applyCreditSign(row, fieldCents(row.DISPRICE, warnings))
           : row.QPRICE !== undefined && row.QPRICE !== null
-            ? fieldCents(row.QPRICE, warnings) * sign
+            ? applyCreditSign(row, fieldCents(row.QPRICE, warnings))
             : totCents - vatCents;
 
       if (vatCents === 0n) {
@@ -220,7 +224,7 @@ export async function runVatWorkpaper(
 
   if (!vatAccounts || (!vatAccounts.sales && !vatAccounts.inputs && !vatAccounts.fixedAssets)) {
     warnings.push(
-      'No PRIORITY_VAT_ACCOUNTS configured; manual journal VAT entries and GL cross-check were not included.',
+      'No PRIORITY_VAT_ACCOUNTS configured; manual journal VAT entries, import customs declarations (Type R), and GL cross-check were not included.',
     );
     glCheck.configured = false;
   } else {

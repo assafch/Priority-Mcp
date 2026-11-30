@@ -38,7 +38,7 @@ export interface SdkProcHandle {
   inputFields?(ok: 0 | 1, data: { EditFields: SdkEditField[] }): Promise<SdkProcStep>;
   inputOptions?(ok: 0 | 1, option: number): Promise<SdkProcStep>;
   inputHelp?(field: number, value?: string): Promise<SdkProcStep>;
-  reportOptions?(format: number): Promise<SdkProcStep>;
+  reportOptions?(okOrFormat: number, format?: number): Promise<SdkProcStep>;
   documentOptions?(format: number, pdf: 0 | 1, word: 0 | 1, mode?: string): Promise<SdkProcStep>;
   continueProc?(): Promise<SdkProcStep>;
   clientContinue?(): Promise<SdkProcStep>;
@@ -54,8 +54,11 @@ export interface SdkProcStep extends WebSdkProcStep {
     [key: string]: unknown;
   };
   EditFields?: SdkEditField[];
-  Urls?: Array<{ url?: string; [key: string]: unknown }>;
+  Urls?: Array<{ url?: string; datauri?: string; filename?: string; [key: string]: unknown }>;
   url?: string;
+  datauri?: string;
+  filename?: string;
+  formats?: Array<{ id?: number; title?: string; [key: string]: unknown }>;
 }
 
 /** Extended form handle adding form-mutation and subform methods used by accounting flows. */
@@ -174,7 +177,13 @@ export interface ProcedureContract {
   inputOptions?: InputOptionsContract[];
   /** Exact warning prompt texts allowed to be answered OK (`message(1)`). Default none. */
   acceptWarnings?: string[];
-  /** Download `displayUrl` files inside the worker with active session cookies. */
+  /** Narrow allowlist of case-insensitive substrings allowed on `confirmation` / `question` prompts. Default none. */
+  acceptConfirmations?: string[];
+  /** Allow `reportOptions` step (used by report/export procedures such as NVATINTERFACE). */
+  acceptReportOptions?: boolean;
+  /** Preferred report format id when `reportOptions` is presented (defaults to first offered format id or 1). */
+  reportFormat?: number;
+  /** Download `displayUrl` / `download` files (URL or inline `datauri`) inside the worker with active session cookies. */
   downloadDisplayUrl?: {
     maxBytes?: number;
     allowHttpForTests?: boolean;
@@ -223,6 +232,7 @@ export interface FormEditStep {
   activationType?: 'P' | 'R';
   requireForeground?: boolean;
   acceptWarnings?: string[];
+  acceptConfirmations?: string[];
   /** Narrow allowlist of expected intermediate warning substrings/texts valid ONLY during this step. */
   expectedIntermediateWarnings?: string[];
 }

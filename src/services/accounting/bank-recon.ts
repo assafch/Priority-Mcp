@@ -657,6 +657,7 @@ export async function runBankRecon(
             activationName: stageAct,
             activationType: 'P',
             acceptWarnings: plan.acceptWarnings,
+            acceptConfirmations: ['התאמ', 'להמשיך', 'reconcil', 'continue'],
           });
         }
 

@@ -495,6 +495,15 @@ export async function runArReceiptClose(
                 },
                 requireUnique: true,
               },
+              acceptConfirmations: [
+                'סגור',
+                'סגירת',
+                'סופי',
+                'להמשיך',
+                'close',
+                'final',
+                'continue',
+              ],
             },
           });
 

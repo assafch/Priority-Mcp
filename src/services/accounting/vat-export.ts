@@ -243,6 +243,8 @@ export async function runVatExport(
                 ],
               },
             ],
+            acceptReportOptions: true,
+            acceptConfirmations: ['מע"מ', 'מע״מ', 'דוח', 'להמשיך', 'vat', 'continue'],
             downloadDisplayUrl: {
               maxBytes: 25 * 1024 * 1024,
             },

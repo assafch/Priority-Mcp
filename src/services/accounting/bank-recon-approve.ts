@@ -336,6 +336,7 @@ export async function runBankReconApprove(
                 ],
               },
             ],
+            acceptConfirmations: ['התאמ', 'אישור', 'להמשיך', 'reconcil', 'approve', 'continue'],
           },
         });
         return {

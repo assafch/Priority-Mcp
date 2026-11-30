@@ -281,6 +281,7 @@ export async function runAccountReconApprove(
               },
               requireUnique: true,
             },
+            acceptConfirmations: ['התאמ', 'אישור', 'להמשיך', 'reconcil', 'approve', 'continue'],
           },
         });
         return {
