@@ -1,11 +1,22 @@
 import { createHash } from 'node:crypto';
-import { TOOL_DEFINITIONS } from '../lib/capability-definitions.js';
+import { ACCOUNTING_TOOL_DEFINITIONS, TOOL_DEFINITIONS } from '../lib/capability-definitions.js';
 import { currentOperation } from './operation-context.js';
 import type { MetricBucket, MetricEvent, MetricsSnapshot } from './types.js';
 export type { MetricEvent, MetricsSnapshot } from './types.js';
 
-const tools = new Set(TOOL_DEFINITIONS.map((definition) => definition.name));
-const forms = new Set(TOOL_DEFINITIONS.flatMap((definition) => definition.requiredForms));
+const allDefinitions = [...TOOL_DEFINITIONS, ...ACCOUNTING_TOOL_DEFINITIONS];
+const tools = new Set(allDefinitions.map((definition) => definition.name));
+const forms = new Set([
+  ...allDefinitions.flatMap((definition) => definition.requiredForms),
+  'BANKRECONQ',
+  'BANKTRANSTYPES',
+  'FNCPATTERNS',
+  'RECONMETHODS',
+  'RECONTYPES',
+  'TRIALBAL',
+  'ACCRECON',
+  'QINVOICES',
+]);
 const phases = new Set([
   'tool',
   'queue',

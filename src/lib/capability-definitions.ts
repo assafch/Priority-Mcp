@@ -202,8 +202,51 @@ export const TOOL_DEFINITIONS: ToolDefinition[] = rows.map(
     requiredForms,
   }),
 );
+
+/**
+ * Opt-in accounting connectivity tool definitions (kept separate from `TOOL_DEFINITIONS` so
+ * legacy capability lists and profiles stay byte-identical when `PRIORITY_ACCOUNTING_MODE=off`).
+ */
+const accountingRows: Array<
+  [string, string, ToolDefinition['mode'], ToolDefinition['implementation'], string[]]
+> = [
+  ['acct_readiness', 'accounting', 'read', 'implemented', []],
+  ['acct_period_status', 'accounting', 'read', 'implemented', ['ACCDATES']],
+  ['acct_reference_data', 'accounting', 'read', 'implemented', ['ACCOUNTS', 'CASH_BANKS']],
+  [
+    'acct_bank_snapshot',
+    'accounting',
+    'read',
+    'implemented',
+    ['CASH_BANKS', 'BANKPAGES', 'BANKLINESA', 'ACCOUNTS'],
+  ],
+  ['acct_ledger', 'accounting', 'read', 'implemented', ['ACCOUNTS']],
+  ['acct_je_find', 'accounting', 'read', 'implemented', ['FNCTRANS']],
+  ['acct_recon_workspace', 'accounting', 'read', 'implemented', ['BANKRECONSP']],
+  ['acct_trial_balance', 'accounting', 'read', 'implemented', ['ACCOUNTS']],
+  [
+    'acct_vat_workpaper',
+    'accounting',
+    'read',
+    'implemented',
+    ['AINVOICES', 'EINVOICES', 'CINVOICES', 'PINVOICES', 'FNCTRANS'],
+  ],
+];
+
+export const ACCOUNTING_TOOL_DEFINITIONS: ToolDefinition[] = accountingRows.map(
+  ([name, domain, mode, implementation, requiredForms]) => ({
+    name,
+    domain,
+    mode,
+    implementation,
+    requiredForms,
+  }),
+);
+
 export const definitionFor = (name: string): ToolDefinition => {
-  const definition = TOOL_DEFINITIONS.find((tool) => tool.name === name);
+  const definition =
+    TOOL_DEFINITIONS.find((tool) => tool.name === name) ??
+    ACCOUNTING_TOOL_DEFINITIONS.find((tool) => tool.name === name);
   if (!definition) throw new Error(`Missing capability definition: ${name}`);
   return definition;
 };

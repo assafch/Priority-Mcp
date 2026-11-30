@@ -1,6 +1,7 @@
 import type { Config } from '../config.js';
+import { isAccountingToolEnabled } from './accounting/config.js';
 import { toolAllowed } from './capabilities.js';
-import { TOOL_DEFINITIONS } from './capability-definitions.js';
+import { ACCOUNTING_TOOL_DEFINITIONS, TOOL_DEFINITIONS } from './capability-definitions.js';
 export const OPERATIONS_TOOLS = new Set([
   'priority_healthcheck',
   'priority_get_capabilities',
@@ -42,17 +43,25 @@ export function effectiveTools(
   profile: 'full' | 'operations' | 'accounting',
   config: Config,
 ): string[] {
-  return TOOL_DEFINITIONS.filter((d) => {
-    if (!toolAllowed(config, d.name)) return false;
-    if (profile === 'full') return true;
-    if (profile === 'operations') {
-      return OPERATIONS_TOOLS.has(d.name) && d.implementation === 'implemented';
-    }
-    return (
-      (ACCOUNTING_PROFILE_BASE_TOOLS.has(d.name) || d.name.startsWith('acct_')) &&
-      d.implementation === 'implemented'
-    );
-  }).map((d) => d.name);
+  const accountingDefs =
+    config.accounting && config.accounting.mode !== 'off'
+      ? ACCOUNTING_TOOL_DEFINITIONS.filter((d) =>
+          isAccountingToolEnabled(config.accounting, d.name, d.mode === 'read' ? 1 : 2),
+        )
+      : [];
+  return [...TOOL_DEFINITIONS, ...accountingDefs]
+    .filter((d) => {
+      if (!toolAllowed(config, d.name)) return false;
+      if (profile === 'full') return true;
+      if (profile === 'operations') {
+        return OPERATIONS_TOOLS.has(d.name) && d.implementation === 'implemented';
+      }
+      return (
+        (ACCOUNTING_PROFILE_BASE_TOOLS.has(d.name) || d.name.startsWith('acct_')) &&
+        d.implementation === 'implemented'
+      );
+    })
+    .map((d) => d.name);
 }
 /** Profile controls discovery only; explicit policy still applies to every component read. */
 export function dependenciesAllowed(config: Config, names: string[]): boolean {
