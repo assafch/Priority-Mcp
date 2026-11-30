@@ -1020,4 +1020,113 @@ describe('second-review hardening', () => {
       'duplicate',
     );
   });
+
+  it('locateRow paginates across multiple SDK pages to locate a draft on page 2', async () => {
+    let closed = false;
+    const pinvId: CloseIdentity = {
+      form: 'PINVOICES',
+      ivnum: 'T9308',
+      booknum: 'SUP-INV-1',
+      party: 'SUP01',
+      totprice: 98.7,
+    };
+    const pinvDraft: InvoiceRow = {
+      ...draft,
+      IVTYPE: 'P',
+      BOOKNUM: 'SUP-INV-1',
+      CUSTNAME: undefined,
+      SUPNAME: 'SUP01',
+    };
+    const pinvFinal: InvoiceRow = {
+      ...pinvDraft,
+      IVNUM: 'GI990001',
+      STATDES: 'סופית',
+      FINAL: 'Y',
+      FNCNUM: '99003999',
+    };
+    fakeOData({ rows: () => (closed ? [pinvFinal] : [pinvDraft]) });
+
+    const pageCalls: number[] = [];
+    const pagedSdk: WebSdkModule = {
+      login: vi.fn(async () => ({})),
+      formStart: vi.fn(async (name) => ({
+        activations: { [`${CLOSE_ACTIVATION}.P`]: { background: 0, confirm: 1 } },
+        setSearchFilter: vi.fn(async () => ({})),
+        getRows: vi.fn(async (fromRow: number) => {
+          pageCalls.push(fromRow);
+          if (fromRow === 1) {
+            return {
+              [name]: {
+                '1': sdkDraftRow('GI100001', {
+                  BOOKNUM: 'SUP-INV-1',
+                  SUPNAME: 'SUP99',
+                  STATDES: 'סופית',
+                }),
+                '2': sdkDraftRow('GI100002', {
+                  BOOKNUM: 'SUP-INV-1',
+                  SUPNAME: 'SUP98',
+                  STATDES: 'סופית',
+                }),
+              },
+            };
+          }
+          if (fromRow === 3) {
+            return {
+              [name]: {
+                '3': sdkDraftRow('T9308', {
+                  BOOKNUM: 'SUP-INV-1',
+                  SUPNAME: 'SUP01',
+                  STATDES: 'טיוטא',
+                }),
+              },
+            };
+          }
+          return { [name]: {} };
+        }),
+        setActiveRow: vi.fn(async () => ({})),
+        activateStart: vi.fn(async () => {
+          closed = true;
+          return { type: 'end' };
+        }),
+        activateEnd: vi.fn(async () => ({})),
+        endCurrentForm: vi.fn(async () => ({})),
+      })),
+    };
+
+    const out = await closeInvoice(client(), { ...pinvId, dryRun: false }, false, {
+      ...deps(pagedSdk),
+      sdkPageThreshold: 2,
+    });
+    expect(out.status).toBe('closed');
+    expect(pageCalls).toEqual([1, 3]);
+  });
+
+  it('locateRow refuses with SEARCH_INCOMPLETE when SDK pagination exceeds maxLocatePages', async () => {
+    fakeOData({ rows: () => [draft] });
+    const endlessSdk: WebSdkModule = {
+      login: vi.fn(async () => ({})),
+      formStart: vi.fn(async (name) => ({
+        activations: { [`${CLOSE_ACTIVATION}.P`]: { background: 0, confirm: 1 } },
+        setSearchFilter: vi.fn(async () => ({})),
+        getRows: vi.fn(async (fromRow: number) => ({
+          [name]: {
+            [String(fromRow)]: sdkDraftRow(`GI${fromRow}`, { STATDES: 'סופית' }),
+            [String(fromRow + 1)]: sdkDraftRow(`GI${fromRow + 1}`, { STATDES: 'סופית' }),
+          },
+        })),
+        setActiveRow: vi.fn(async () => ({})),
+        activateStart: vi.fn(async () => ({ type: 'end' })),
+        activateEnd: vi.fn(async () => ({})),
+        endCurrentForm: vi.fn(async () => ({})),
+      })),
+    };
+
+    const out = await closeInvoice(client(), { ...ID, dryRun: false }, false, {
+      ...deps(endlessSdk),
+      maxLocatePages: 2,
+      sdkPageThreshold: 2,
+    });
+    expect(out.status).toBe('failed');
+    expect((out as { error: string }).error).toContain('SEARCH_INCOMPLETE');
+  });
 });

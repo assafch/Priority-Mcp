@@ -2,6 +2,8 @@ node_modules
 dist
 .build.lock
 .env
+.env.*
+!.env.example
 *.tsbuildinfo
 .local-web/
 output/playwright/
@@ -14,3 +16,10 @@ output/import-step-attempts.jsonl
 output/import-step-claims/
 output/locks/
 output/import-approvals/
+
+# Runtime accounting state and private exports (must stay out of git).
+output/accounting/
+output/accounting-approvals/
+exports/
+*.lease
+*-attempts.jsonl

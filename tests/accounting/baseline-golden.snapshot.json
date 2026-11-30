@@ -1,0 +1,4565 @@
+{
+  "fullReadOnly": {
+    "toolCount": 128,
+    "tools": [
+      {
+        "name": "bonded_fill_detail",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "f788bbb88575bd5cb0e881ab21835a930c1b121c4dbaf5c90049e3f3ba2b6a64",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "bonded_fill_detail_guide",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "412a8531fe3b17a9faaa8154eb97e9390df43a08b1fe1bef389caafd5011ad60",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "bonded_line_costs",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "bbf431008c35791902673ba9b38fdfd2d5a6189320525620225c7e05662cc985",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "bonded_line_costs_guide",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "412a8531fe3b17a9faaa8154eb97e9390df43a08b1fe1bef389caafd5011ad60",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "bonded_receipt",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "56e1151ecb36f6e8375bd8353a8c2aef6421a0f3ccaaa72f4336fe5e8f3c4723",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "bonded_receipt_finalize",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "b08481430421c903361821a9d164aebbed06b42725c630013779c77bfb5b4da7",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "bonded_receipt_guide",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "412a8531fe3b17a9faaa8154eb97e9390df43a08b1fe1bef389caafd5011ad60",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "bonded_release_draft",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "65d3d9a4d7d0bd5fc75b161e811ecf226c8467b7fac603e87285f09799c06458",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "bonded_release_finalize",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "027ae1041529a382577c43c7839901ba55638d35e0178715b7eb0d6802412951",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "bonded_release_guide",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "412a8531fe3b17a9faaa8154eb97e9390df43a08b1fe1bef389caafd5011ad60",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "bonded_status",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "bc0bebabd83d54841be0422254ce8b5bc9d17602d469ee68629d09421b4f9976",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "costing_run",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "f94ba5a28f96d12bb48f7efeb69a71275e32bd77fbb0dbdf879a03aa38b46a8b",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "impfile_close",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "fd422988dcaa8ce2f76510e8ce0a8b07e9c681eb45c101da2c02ece3b719804d",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "impfile_close_run",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "440a2312fc73ef5956519467338b8e152369639c29207188bc3276c7b1e8c752",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "impfile_cost_report",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "1c49025a567b76d02f4866bcf39d50c4a972cfa972346dd11d50a655def3442d",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "impfile_costing_readiness",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "21f16644fee6c3d43a208de91ea7dbde4c04e90b8d609463fd79a96315faa852",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "impfile_expected_costs",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "c5622f29e5ea2fdc45fadd45684e7bda880d91bb41253b4b14af010f26f30b47",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "impfile_get",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "0f5345087a543fbc4c2663787303358606ee3c00f64adbc70f2abe9470cc0268",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "impfile_landed_cost",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "412a8531fe3b17a9faaa8154eb97e9390df43a08b1fe1bef389caafd5011ad60",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "impfile_link_invoice",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "8c06a9296d6ce19c7e91a2ebda0ba74393a8de21df2662ea964e5f21aace1e36",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "impfile_manual_alloc",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "9a5d82c836e01890061f79f4cbe30a6672b6212c2fafd738270e6f396c666fde",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "impfile_open",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "95d552a8f5ef9dc1fc77a8792716e849b21d2f06e04420646da7f701a6d78439",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "impfile_preflight",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "3a921597345ce2aaa9fd757e894f3a991a9bb24c50707c19bd32ffb475c4bb16",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "impfile_reopen",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "4d1aa0b3fa910f015689778dea24d59a49a66f0f0c18696f23135591ed706c15",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "impfile_run_calc",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "f788bbb88575bd5cb0e881ab21835a930c1b121c4dbaf5c90049e3f3ba2b6a64",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "impfile_run_calc_guide",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "412a8531fe3b17a9faaa8154eb97e9390df43a08b1fe1bef389caafd5011ad60",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "impfile_search",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "63adc5995df1ed1609ebefd0d60f7f0e506b71a40f246db0de37a802026fa5ef",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "impfile_update",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "92b31b8408d2a31ddf75a85d4d5b5867a14d1df72925aaa325663622b263fb46",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "pinvoice_create",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "1691fa5c03fb07fbb83dd7c18b886a8dedb736efa3cb52f919ef606bca55d1f0",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "pinvoice_set_declaration",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "2a9c6932362706f4202df13bc498f81293914bea9ca0f9e9affa725c668922f1",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "po_close_lines",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "5502563c5838fec20a02776b82563984c3753de073762b032ca6a3c1037cdaad",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "po_match",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "48e79f945058bc26893ccbaa6bfab3bd61023d196cf66a665e77358ab5bbd532",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_add_line",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "bbfce20186b809a78cb5f4a4cb96624b44e29bbc6427b8d80375d2c4c6d4e306",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_adjust_stock",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "ee43991c259810a46d84d4e8b8a1f2ffd6e8d581aac026766de17d50f3c6b150",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_ar_open_items",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "07e1274eb7c4fadf9959618d56a6511891e22adc21f7f73719dacb3abd044dc3",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_cancel_order",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "5c35056294c17631b03824a8c3449d3d320162a3d29079eabf39cf719c0d7fd0",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_close_invoice",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "f682b5c1651829bad40c19e5db4544f0c79343823c00047c06b0cc9181748822",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_confirm_order",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "d6667b3e56263f56bde26774246ec324afbf6a814f41a6f8a019078581e80b40",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_create_activity",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "35f5d999fd758088e744a4a21b910b2c1eb07c6a772f5f4d2699e28c1373062e",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_create_credit_memo",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "0c0800e7038dc5cb73e8e8840045d3feea21264e83278c70bb55fec7db66956d",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_create_customer",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "3a651d92110888e36bb267423933081d905aed0a8476020d3a86fb058580e8c4",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_create_invoice",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "7fcb17c1556c469462f390d5312ef3cd87403c7e3d54519e6641a419299fa0a2",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_create_order",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "794c17cdd29030e9196dbe74ffd05b6117f479fef8ff96cef62a1eec64ed3a30",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_create_purchase_order",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "8dcab57c366d73891cd9b51704d64671f06dd39e99978ecadd8574ddaa0e8b1a",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_create_record",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "8e718da7ed92d4e6670ec03bb90b4e2f7e2bc480e0f8a77a5a61b89674090c87",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_customer_ledger",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "b814f4e437778392e3da59ecb024c599e9482ca1e110cebd1eaff7e5ab67ff2b",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_customer_receipts_cheques",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "d742b248f129d425eebc81593f434a0c4d6aaad000374ef9b196868aa9bf779b",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_customer_snapshot",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "7b84095343b4712c805ed0e37aa3db97f2c6498ea5955b8c5e2a955f569cebd1",
+        "outputSchemaHash": "e2a8144a0e4e6014731eac318363b2b19a96b5a5f5c96ba1693f06aad4cb9d11"
+      },
+      {
+        "name": "priority_delete_line",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "631e0bf952ad767ccca30b87761ff21f075a3cda1e668d5c87d1d1c7e73f8a1e",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_describe_form",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "e731a745bd7810174f44d4308f3d965015f55fcd4bc70aa950655e68d57bd24f",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_execute_odata_query",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "7b73dd3b4f6876c0cbb54fd182750446384e24e4a28cc9c4f28d892f503d8bdc",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_aging_report",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "cdced8bc7af3af3c532acefa28c4796b23f426a58f569879f84e898bc45fd309",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_ap_aging_summary",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "7a014b717a77aac971ea0ab5c0ff47bb13e6cae7ef9442d9dedb15ce36381b15",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_ar_aging_summary",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "7a014b717a77aac971ea0ab5c0ff47bb13e6cae7ef9442d9dedb15ce36381b15",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_attachment_url",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "3433c864f75b7097928e23e83f8230e297caaf96d152a6630cc323a1818a6d95",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_backorder_report",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "810944b703037742feb0bedb332142b4438cd212fae7d0b32a3b912cdb9f9833",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_bank_balances",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "ed1286b0904994850e27e311375020e7f00ec41218db0a9a51519f2a6ec7c07d",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_capabilities",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "25ead331ef93ab7c142290bcd4f818d3a7fcd721d931d0431601b680929d4ff0",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_cash_position",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "d2a9f5039d7230f4ee23e09317fd013cd1581142c8ddfed50577031688f0c9bf",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_cashflow_projection",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "3cffe5e624af71e614871cea5b1f28ed4d97f6d07cacf97f006c0c90bc4e6d8d",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_current_user",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "7a014b717a77aac971ea0ab5c0ff47bb13e6cae7ef9442d9dedb15ce36381b15",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_customer",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "fb19949ae0590a1f289672e2263f4c00ac2f3a6fc35b5c5597585a5fd7b7f143",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_customer_activities",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "eccb7b0d62703e2f0801572ff65ee637a535caa01714777a29c2e2cd4a4ba2a4",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_customer_aging",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "fe9e5a67fc7d7d68defe2755056ebf2875d220e99c90eae8eb53e049ba15d79c",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_customer_balance",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "fe9e5a67fc7d7d68defe2755056ebf2875d220e99c90eae8eb53e049ba15d79c",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_customer_contacts",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "fe9e5a67fc7d7d68defe2755056ebf2875d220e99c90eae8eb53e049ba15d79c",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_customer_documents",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "3876bac48a38a26dd7e26b6048bc247c4492db3a975d7878785acee16c5f1b38",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_customer_price_list",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "fe9e5a67fc7d7d68defe2755056ebf2875d220e99c90eae8eb53e049ba15d79c",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_entity_metadata",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "3502e89299660d739ff26b292b0a20c21299674d530f49e17bc0be52a0d09d9c",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_entity_schema",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "18008d7855897f2e0b323271677d8ce42225f9289a92dc6f6d4faa8fc03a78c2",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_incoming_shipments",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "6e33e534700334d6302fb14c12347ec76f5104783a1076dc3bda88e66962e7bb",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_invoice",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "0f053b67994a50546863664465b64c6ea95fe85278422f8b8f9b23bcd0a3b8de",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_low_stock_alerts",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "6e33e534700334d6302fb14c12347ec76f5104783a1076dc3bda88e66962e7bb",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_open_debts",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "b0bb65445bada085f9e2479bf9e3a5006a9de8cca13fd14e0a3ca0f2de97893a",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_open_tasks",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "9685caf454c58ce439271af222e11cfdb9caf0f28d8888ef81dd76a7781f624c",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_order",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "d8f4a4eb811b079d4e03fb766ce9d26f99aa726192b04396c348a16158a93f86",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_order_shipment_status",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "630c796dca5f9bfd3c1fd8c52c64de55b1545263f8ff7658eecaa973424146f9",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_out_of_stock",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "6e33e534700334d6302fb14c12347ec76f5104783a1076dc3bda88e66962e7bb",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_overdue_invoices",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "583d0734e955f90d25d192018e902b6ade8135dc33140eb0766e8a84ca2c1725",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_payment_history",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "eccb7b0d62703e2f0801572ff65ee637a535caa01714777a29c2e2cd4a4ba2a4",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_pending_orders",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "810944b703037742feb0bedb332142b4438cd212fae7d0b32a3b912cdb9f9833",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_product",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "11dbf3d27acf8700184b1d4c2183a87dffe7f8a8e7052867c28b63c799d8bd49",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_product_price",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "bd1c0db12cceef5264a3e6eb0116608128b25d321a5a5b0b8905fed177ce93ca",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_product_sales_history",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "f1856d5dbdeb84aeb5c13dae746f766cb854903e77d40b643d2dac3c239c7573",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_purchase_order",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "db53eaa867ec22f37deb259c43f121c7e01bf89dcf01bdee7df38a2eae738397",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_record",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "604bde03dc91393b44720815ebda80e35cd8836159b9f5a6e62a317d511eec99",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_revenue_by_period",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "38b70ed2c93b7de4688d02aa4ebeec82ddd1d29a089414045dbda42133ddb791",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_stock_levels",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "85b4c90fde113875f725bce54e33408ba5647633cdbfc202c80d7c7ed392f44e",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_supplier",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "aa534447fcf75ab5f8511fafddf882c8ae93b8c2a563a663ee24a8d0b7148a95",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_supplier_balance",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "e5ff27f2291ff8a96293ff956a2cffb64a26af3fb020b79fbdedbdc9cc8806f9",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_top_customers",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "d61f7b44844063da0e688bb8acbb2e988feeecaae3fb9a38900d2dca6b1ebc50",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_top_debtors",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "6c4467cf0a78d6a1b5d61c073d0bb32664369976987fcd14238fcd0cc7c9fb7f",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_top_products",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "d61f7b44844063da0e688bb8acbb2e988feeecaae3fb9a38900d2dca6b1ebc50",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_unpaid_invoices_for_customer",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "eccb7b0d62703e2f0801572ff65ee637a535caa01714777a29c2e2cd4a4ba2a4",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_healthcheck",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "d5358c7eeec26968257a353341343f4a3deb36ecdce17995dbbc369463fe76b4",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_import_diagnosis",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "6100c587206521f76bd290c40cd3961b9865bd541d5cba40d2812285730e3e53",
+        "outputSchemaHash": "e2a8144a0e4e6014731eac318363b2b19a96b5a5f5c96ba1693f06aad4cb9d11"
+      },
+      {
+        "name": "priority_list_activities",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "d4023b954e06b3e6f7c75d20f767a3a2ad6c9509e6a766d54d3ae7c8363ac3e8",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_list_attachments",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "e93c77c316f2091f1d8d7c1d8785f2f253858d51ff85f2afedd285bc8d29adba",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_list_companies",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "7a014b717a77aac971ea0ab5c0ff47bb13e6cae7ef9442d9dedb15ce36381b15",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_list_customers",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "53a86bc69f7a97fb1d8f8060c6b6d5fcbee5b5a8e315284fb9ca5c7ff57dda52",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_list_entities",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "399d9d4dc68166c04650270f4bb982af99cf1557e1be745ce1cca6f41556b965",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_list_forms",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "c7f96f958c858b8bdd91a4950f936e6f863e590a9839530f9bb2ee4f12a586c6",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_list_invoices",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "9435c76896656473e906607aac1c70ae888438afeea286c78cd7421dfee756e7",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_list_orders",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "80dac7cb35de82c44ce7dd6c6507b0569b616a5469313b8cd9bdce4f1d3036aa",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_list_products",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "4fae1e8fdc69f6e151eed8bd254ad4e59fd5db0eeb0e74ca38abf0de5c990bf0",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_list_purchase_orders",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "2d775d38a552e261cfea85d1ab88200ede7a22894d097b89564e105b0121f054",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_list_suppliers",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "408339ca0408c7e38751be3f9bd8679541e2df849fdeddbd40e45aff983fbb6c",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_list_warehouses",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "5639dd612668c0c044a79d6d26eceb271e4c6420aa5094214b13170152821cc0",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_mark_invoice_disputed",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "075e3774c83378a9b6dadc62cef2cac749aa666e036160d990c2b1013c19c8c3",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_order_diagnosis",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "821ffe2bcfdd7561cf9f714cd1ccc21e85b1ef900d70faa25eab583a18f47a6e",
+        "outputSchemaHash": "e2a8144a0e4e6014731eac318363b2b19a96b5a5f5c96ba1693f06aad4cb9d11"
+      },
+      {
+        "name": "priority_prepare_query",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "042883847530a446ce2c5c4c13ee67d1c6938db11a7e9a21120615ec9447cea8",
+        "outputSchemaHash": "0550f631ef0d4033c2b8236b61bbf633fc80de58e995d081ca60efecfa073dfd"
+      },
+      {
+        "name": "priority_print_document",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "df9990f2d0149540fb970595d7787a3b3b4193902fdeba686d47216a51de11d3",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_product_sales_by_period",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "7b3a3a6e8d65e0771d5aa895a303524bab6a47c76e128045b567a3e2b4564d89",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_query",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "4ce2970e7598977412c78afc13ed31e667388c9c2e7fecbfd94edbec431c5ab9",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_record_payment_promise",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "8b48405d61ae3533e74e785451b52fbb84536b5121a6ac7d0cd63f9c66c87207",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_resolve_entity",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "d0bd135c897a8595f00e025fcdbf2a522dd78ad36cbf17675093c4e0c32b1fbe",
+        "outputSchemaHash": "5490c14a4beda3a240bff8394f1321f4911451031780f9a8207e6cd771ba77a2"
+      },
+      {
+        "name": "priority_schedule_followup",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "f602cc7c94ea6717d41b929f42f6fe428313e8444847c92cf142e2c7e5902940",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_search_customers",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "4aa7368a67b8c1178a5b72a674491b598f50f8ce70338533c6320859954e2544",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_search_products",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "2c0f5034141b6f0d060893b1b361bfe76c53acece1d90555f8d45540e19d1fb7",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_search_suppliers",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "e9f83eb0033586a11d3e048df257b9a83b01ff7fb9ebd52ecd18b2bf0730e16f",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_transfer_stock",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "e3d478872a6583034fc9e969bc5f89bf7e97e3a27d82247e14ec32ec7842f928",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_update_customer",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "aec3c9722a17d78c90ddbd52fdb4202e105b796177d9fd1b0ff58dbd1e6b9707",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_update_line",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "f3bd4c8566fa03ae4160393205870b91c7ac5b2d40682c0b76d7dfbb93176e17",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_update_order",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "421fcd0366cd6f20f3e9f7d4004b493d3a5b6b755a40997cf44c5ec9f4de755c",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_update_product_price",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "fd5539b33534bf83d0523865e3d05396e1274fa6f1277901b7bfa882ee75921d",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_update_record",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "aa9c31d28f5567b6185ca24e5162ad77827bce4d0031791fe1847a99e06d9e3a",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_upload_attachment",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "33fcd48c00f6244cddd784ad971e3a207c8d72c679cdd176e31ab2ec758e0fa2",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_void_invoice",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "5ac691a2884870bd0568df581c6e7b61c48f400cfe54f4eaf4b6655cb186e35c",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      }
+    ],
+    "promptNames": [
+      "cash_position_summary",
+      "daily_briefing",
+      "debt_collection_workflow",
+      "inventory_reorder_check",
+      "order_fulfillment_check"
+    ],
+    "resourceUris": [
+      "priority://company/info",
+      "priority://user/profile"
+    ]
+  },
+  "fullWritable": {
+    "toolCount": 128,
+    "tools": [
+      {
+        "name": "bonded_fill_detail",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "f788bbb88575bd5cb0e881ab21835a930c1b121c4dbaf5c90049e3f3ba2b6a64",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "bonded_fill_detail_guide",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "412a8531fe3b17a9faaa8154eb97e9390df43a08b1fe1bef389caafd5011ad60",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "bonded_line_costs",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "bbf431008c35791902673ba9b38fdfd2d5a6189320525620225c7e05662cc985",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "bonded_line_costs_guide",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "412a8531fe3b17a9faaa8154eb97e9390df43a08b1fe1bef389caafd5011ad60",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "bonded_receipt",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "56e1151ecb36f6e8375bd8353a8c2aef6421a0f3ccaaa72f4336fe5e8f3c4723",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "bonded_receipt_finalize",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "b08481430421c903361821a9d164aebbed06b42725c630013779c77bfb5b4da7",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "bonded_receipt_guide",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "412a8531fe3b17a9faaa8154eb97e9390df43a08b1fe1bef389caafd5011ad60",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "bonded_release_draft",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "65d3d9a4d7d0bd5fc75b161e811ecf226c8467b7fac603e87285f09799c06458",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "bonded_release_finalize",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "027ae1041529a382577c43c7839901ba55638d35e0178715b7eb0d6802412951",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "bonded_release_guide",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "412a8531fe3b17a9faaa8154eb97e9390df43a08b1fe1bef389caafd5011ad60",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "bonded_status",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "bc0bebabd83d54841be0422254ce8b5bc9d17602d469ee68629d09421b4f9976",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "costing_run",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "f94ba5a28f96d12bb48f7efeb69a71275e32bd77fbb0dbdf879a03aa38b46a8b",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "impfile_close",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "fd422988dcaa8ce2f76510e8ce0a8b07e9c681eb45c101da2c02ece3b719804d",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "impfile_close_run",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "440a2312fc73ef5956519467338b8e152369639c29207188bc3276c7b1e8c752",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "impfile_cost_report",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "1c49025a567b76d02f4866bcf39d50c4a972cfa972346dd11d50a655def3442d",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "impfile_costing_readiness",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "21f16644fee6c3d43a208de91ea7dbde4c04e90b8d609463fd79a96315faa852",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "impfile_expected_costs",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "c5622f29e5ea2fdc45fadd45684e7bda880d91bb41253b4b14af010f26f30b47",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "impfile_get",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "0f5345087a543fbc4c2663787303358606ee3c00f64adbc70f2abe9470cc0268",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "impfile_landed_cost",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "412a8531fe3b17a9faaa8154eb97e9390df43a08b1fe1bef389caafd5011ad60",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "impfile_link_invoice",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "8c06a9296d6ce19c7e91a2ebda0ba74393a8de21df2662ea964e5f21aace1e36",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "impfile_manual_alloc",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "9a5d82c836e01890061f79f4cbe30a6672b6212c2fafd738270e6f396c666fde",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "impfile_open",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "95d552a8f5ef9dc1fc77a8792716e849b21d2f06e04420646da7f701a6d78439",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "impfile_preflight",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "3a921597345ce2aaa9fd757e894f3a991a9bb24c50707c19bd32ffb475c4bb16",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "impfile_reopen",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "4d1aa0b3fa910f015689778dea24d59a49a66f0f0c18696f23135591ed706c15",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "impfile_run_calc",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "f788bbb88575bd5cb0e881ab21835a930c1b121c4dbaf5c90049e3f3ba2b6a64",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "impfile_run_calc_guide",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "412a8531fe3b17a9faaa8154eb97e9390df43a08b1fe1bef389caafd5011ad60",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "impfile_search",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "63adc5995df1ed1609ebefd0d60f7f0e506b71a40f246db0de37a802026fa5ef",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "impfile_update",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "92b31b8408d2a31ddf75a85d4d5b5867a14d1df72925aaa325663622b263fb46",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "pinvoice_create",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "1691fa5c03fb07fbb83dd7c18b886a8dedb736efa3cb52f919ef606bca55d1f0",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "pinvoice_set_declaration",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "2a9c6932362706f4202df13bc498f81293914bea9ca0f9e9affa725c668922f1",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "po_close_lines",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "5502563c5838fec20a02776b82563984c3753de073762b032ca6a3c1037cdaad",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "po_match",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "48e79f945058bc26893ccbaa6bfab3bd61023d196cf66a665e77358ab5bbd532",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_add_line",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "bbfce20186b809a78cb5f4a4cb96624b44e29bbc6427b8d80375d2c4c6d4e306",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_adjust_stock",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "ee43991c259810a46d84d4e8b8a1f2ffd6e8d581aac026766de17d50f3c6b150",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_ar_open_items",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "07e1274eb7c4fadf9959618d56a6511891e22adc21f7f73719dacb3abd044dc3",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_cancel_order",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "5c35056294c17631b03824a8c3449d3d320162a3d29079eabf39cf719c0d7fd0",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_close_invoice",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "f682b5c1651829bad40c19e5db4544f0c79343823c00047c06b0cc9181748822",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_confirm_order",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "d6667b3e56263f56bde26774246ec324afbf6a814f41a6f8a019078581e80b40",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_create_activity",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "35f5d999fd758088e744a4a21b910b2c1eb07c6a772f5f4d2699e28c1373062e",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_create_credit_memo",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "0c0800e7038dc5cb73e8e8840045d3feea21264e83278c70bb55fec7db66956d",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_create_customer",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "3a651d92110888e36bb267423933081d905aed0a8476020d3a86fb058580e8c4",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_create_invoice",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "7fcb17c1556c469462f390d5312ef3cd87403c7e3d54519e6641a419299fa0a2",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_create_order",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "794c17cdd29030e9196dbe74ffd05b6117f479fef8ff96cef62a1eec64ed3a30",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_create_purchase_order",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "8dcab57c366d73891cd9b51704d64671f06dd39e99978ecadd8574ddaa0e8b1a",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_create_record",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "8e718da7ed92d4e6670ec03bb90b4e2f7e2bc480e0f8a77a5a61b89674090c87",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_customer_ledger",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "b814f4e437778392e3da59ecb024c599e9482ca1e110cebd1eaff7e5ab67ff2b",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_customer_receipts_cheques",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "d742b248f129d425eebc81593f434a0c4d6aaad000374ef9b196868aa9bf779b",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_customer_snapshot",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "7b84095343b4712c805ed0e37aa3db97f2c6498ea5955b8c5e2a955f569cebd1",
+        "outputSchemaHash": "e2a8144a0e4e6014731eac318363b2b19a96b5a5f5c96ba1693f06aad4cb9d11"
+      },
+      {
+        "name": "priority_delete_line",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "631e0bf952ad767ccca30b87761ff21f075a3cda1e668d5c87d1d1c7e73f8a1e",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_describe_form",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "e731a745bd7810174f44d4308f3d965015f55fcd4bc70aa950655e68d57bd24f",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_execute_odata_query",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "7b73dd3b4f6876c0cbb54fd182750446384e24e4a28cc9c4f28d892f503d8bdc",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_aging_report",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "cdced8bc7af3af3c532acefa28c4796b23f426a58f569879f84e898bc45fd309",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_ap_aging_summary",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "7a014b717a77aac971ea0ab5c0ff47bb13e6cae7ef9442d9dedb15ce36381b15",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_ar_aging_summary",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "7a014b717a77aac971ea0ab5c0ff47bb13e6cae7ef9442d9dedb15ce36381b15",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_attachment_url",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "3433c864f75b7097928e23e83f8230e297caaf96d152a6630cc323a1818a6d95",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_backorder_report",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "810944b703037742feb0bedb332142b4438cd212fae7d0b32a3b912cdb9f9833",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_bank_balances",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "ed1286b0904994850e27e311375020e7f00ec41218db0a9a51519f2a6ec7c07d",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_capabilities",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "25ead331ef93ab7c142290bcd4f818d3a7fcd721d931d0431601b680929d4ff0",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_cash_position",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "d2a9f5039d7230f4ee23e09317fd013cd1581142c8ddfed50577031688f0c9bf",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_cashflow_projection",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "3cffe5e624af71e614871cea5b1f28ed4d97f6d07cacf97f006c0c90bc4e6d8d",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_current_user",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "7a014b717a77aac971ea0ab5c0ff47bb13e6cae7ef9442d9dedb15ce36381b15",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_customer",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "fb19949ae0590a1f289672e2263f4c00ac2f3a6fc35b5c5597585a5fd7b7f143",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_customer_activities",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "eccb7b0d62703e2f0801572ff65ee637a535caa01714777a29c2e2cd4a4ba2a4",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_customer_aging",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "fe9e5a67fc7d7d68defe2755056ebf2875d220e99c90eae8eb53e049ba15d79c",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_customer_balance",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "fe9e5a67fc7d7d68defe2755056ebf2875d220e99c90eae8eb53e049ba15d79c",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_customer_contacts",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "fe9e5a67fc7d7d68defe2755056ebf2875d220e99c90eae8eb53e049ba15d79c",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_customer_documents",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "3876bac48a38a26dd7e26b6048bc247c4492db3a975d7878785acee16c5f1b38",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_customer_price_list",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "fe9e5a67fc7d7d68defe2755056ebf2875d220e99c90eae8eb53e049ba15d79c",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_entity_metadata",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "3502e89299660d739ff26b292b0a20c21299674d530f49e17bc0be52a0d09d9c",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_entity_schema",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "18008d7855897f2e0b323271677d8ce42225f9289a92dc6f6d4faa8fc03a78c2",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_incoming_shipments",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "6e33e534700334d6302fb14c12347ec76f5104783a1076dc3bda88e66962e7bb",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_invoice",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "0f053b67994a50546863664465b64c6ea95fe85278422f8b8f9b23bcd0a3b8de",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_low_stock_alerts",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "6e33e534700334d6302fb14c12347ec76f5104783a1076dc3bda88e66962e7bb",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_open_debts",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "b0bb65445bada085f9e2479bf9e3a5006a9de8cca13fd14e0a3ca0f2de97893a",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_open_tasks",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "9685caf454c58ce439271af222e11cfdb9caf0f28d8888ef81dd76a7781f624c",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_order",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "d8f4a4eb811b079d4e03fb766ce9d26f99aa726192b04396c348a16158a93f86",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_order_shipment_status",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "630c796dca5f9bfd3c1fd8c52c64de55b1545263f8ff7658eecaa973424146f9",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_out_of_stock",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "6e33e534700334d6302fb14c12347ec76f5104783a1076dc3bda88e66962e7bb",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_overdue_invoices",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "583d0734e955f90d25d192018e902b6ade8135dc33140eb0766e8a84ca2c1725",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_payment_history",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "eccb7b0d62703e2f0801572ff65ee637a535caa01714777a29c2e2cd4a4ba2a4",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_pending_orders",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "810944b703037742feb0bedb332142b4438cd212fae7d0b32a3b912cdb9f9833",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_product",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "11dbf3d27acf8700184b1d4c2183a87dffe7f8a8e7052867c28b63c799d8bd49",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_product_price",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "bd1c0db12cceef5264a3e6eb0116608128b25d321a5a5b0b8905fed177ce93ca",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_product_sales_history",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "f1856d5dbdeb84aeb5c13dae746f766cb854903e77d40b643d2dac3c239c7573",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_purchase_order",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "db53eaa867ec22f37deb259c43f121c7e01bf89dcf01bdee7df38a2eae738397",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_record",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "604bde03dc91393b44720815ebda80e35cd8836159b9f5a6e62a317d511eec99",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_revenue_by_period",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "38b70ed2c93b7de4688d02aa4ebeec82ddd1d29a089414045dbda42133ddb791",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_stock_levels",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "85b4c90fde113875f725bce54e33408ba5647633cdbfc202c80d7c7ed392f44e",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_supplier",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "aa534447fcf75ab5f8511fafddf882c8ae93b8c2a563a663ee24a8d0b7148a95",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_supplier_balance",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "e5ff27f2291ff8a96293ff956a2cffb64a26af3fb020b79fbdedbdc9cc8806f9",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_top_customers",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "d61f7b44844063da0e688bb8acbb2e988feeecaae3fb9a38900d2dca6b1ebc50",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_top_debtors",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "6c4467cf0a78d6a1b5d61c073d0bb32664369976987fcd14238fcd0cc7c9fb7f",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_top_products",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "d61f7b44844063da0e688bb8acbb2e988feeecaae3fb9a38900d2dca6b1ebc50",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_unpaid_invoices_for_customer",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "eccb7b0d62703e2f0801572ff65ee637a535caa01714777a29c2e2cd4a4ba2a4",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_healthcheck",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "d5358c7eeec26968257a353341343f4a3deb36ecdce17995dbbc369463fe76b4",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_import_diagnosis",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "6100c587206521f76bd290c40cd3961b9865bd541d5cba40d2812285730e3e53",
+        "outputSchemaHash": "e2a8144a0e4e6014731eac318363b2b19a96b5a5f5c96ba1693f06aad4cb9d11"
+      },
+      {
+        "name": "priority_list_activities",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "d4023b954e06b3e6f7c75d20f767a3a2ad6c9509e6a766d54d3ae7c8363ac3e8",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_list_attachments",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "e93c77c316f2091f1d8d7c1d8785f2f253858d51ff85f2afedd285bc8d29adba",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_list_companies",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "7a014b717a77aac971ea0ab5c0ff47bb13e6cae7ef9442d9dedb15ce36381b15",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_list_customers",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "53a86bc69f7a97fb1d8f8060c6b6d5fcbee5b5a8e315284fb9ca5c7ff57dda52",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_list_entities",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "399d9d4dc68166c04650270f4bb982af99cf1557e1be745ce1cca6f41556b965",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_list_forms",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "c7f96f958c858b8bdd91a4950f936e6f863e590a9839530f9bb2ee4f12a586c6",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_list_invoices",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "9435c76896656473e906607aac1c70ae888438afeea286c78cd7421dfee756e7",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_list_orders",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "80dac7cb35de82c44ce7dd6c6507b0569b616a5469313b8cd9bdce4f1d3036aa",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_list_products",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "4fae1e8fdc69f6e151eed8bd254ad4e59fd5db0eeb0e74ca38abf0de5c990bf0",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_list_purchase_orders",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "2d775d38a552e261cfea85d1ab88200ede7a22894d097b89564e105b0121f054",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_list_suppliers",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "408339ca0408c7e38751be3f9bd8679541e2df849fdeddbd40e45aff983fbb6c",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_list_warehouses",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "5639dd612668c0c044a79d6d26eceb271e4c6420aa5094214b13170152821cc0",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_mark_invoice_disputed",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "075e3774c83378a9b6dadc62cef2cac749aa666e036160d990c2b1013c19c8c3",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_order_diagnosis",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "821ffe2bcfdd7561cf9f714cd1ccc21e85b1ef900d70faa25eab583a18f47a6e",
+        "outputSchemaHash": "e2a8144a0e4e6014731eac318363b2b19a96b5a5f5c96ba1693f06aad4cb9d11"
+      },
+      {
+        "name": "priority_prepare_query",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "042883847530a446ce2c5c4c13ee67d1c6938db11a7e9a21120615ec9447cea8",
+        "outputSchemaHash": "0550f631ef0d4033c2b8236b61bbf633fc80de58e995d081ca60efecfa073dfd"
+      },
+      {
+        "name": "priority_print_document",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "df9990f2d0149540fb970595d7787a3b3b4193902fdeba686d47216a51de11d3",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_product_sales_by_period",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "7b3a3a6e8d65e0771d5aa895a303524bab6a47c76e128045b567a3e2b4564d89",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_query",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "4ce2970e7598977412c78afc13ed31e667388c9c2e7fecbfd94edbec431c5ab9",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_record_payment_promise",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "8b48405d61ae3533e74e785451b52fbb84536b5121a6ac7d0cd63f9c66c87207",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_resolve_entity",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "d0bd135c897a8595f00e025fcdbf2a522dd78ad36cbf17675093c4e0c32b1fbe",
+        "outputSchemaHash": "5490c14a4beda3a240bff8394f1321f4911451031780f9a8207e6cd771ba77a2"
+      },
+      {
+        "name": "priority_schedule_followup",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "f602cc7c94ea6717d41b929f42f6fe428313e8444847c92cf142e2c7e5902940",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_search_customers",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "4aa7368a67b8c1178a5b72a674491b598f50f8ce70338533c6320859954e2544",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_search_products",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "2c0f5034141b6f0d060893b1b361bfe76c53acece1d90555f8d45540e19d1fb7",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_search_suppliers",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "e9f83eb0033586a11d3e048df257b9a83b01ff7fb9ebd52ecd18b2bf0730e16f",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_transfer_stock",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "e3d478872a6583034fc9e969bc5f89bf7e97e3a27d82247e14ec32ec7842f928",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_update_customer",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "aec3c9722a17d78c90ddbd52fdb4202e105b796177d9fd1b0ff58dbd1e6b9707",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_update_line",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "f3bd4c8566fa03ae4160393205870b91c7ac5b2d40682c0b76d7dfbb93176e17",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_update_order",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "421fcd0366cd6f20f3e9f7d4004b493d3a5b6b755a40997cf44c5ec9f4de755c",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_update_product_price",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "fd5539b33534bf83d0523865e3d05396e1274fa6f1277901b7bfa882ee75921d",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_update_record",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "aa9c31d28f5567b6185ca24e5162ad77827bce4d0031791fe1847a99e06d9e3a",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_upload_attachment",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "33fcd48c00f6244cddd784ad971e3a207c8d72c679cdd176e31ab2ec758e0fa2",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_void_invoice",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "5ac691a2884870bd0568df581c6e7b61c48f400cfe54f4eaf4b6655cb186e35c",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      }
+    ],
+    "promptNames": [
+      "cash_position_summary",
+      "daily_briefing",
+      "debt_collection_workflow",
+      "inventory_reorder_check",
+      "order_fulfillment_check"
+    ],
+    "resourceUris": [
+      "priority://company/info",
+      "priority://user/profile"
+    ]
+  },
+  "operationsReadOnly": {
+    "toolCount": 25,
+    "tools": [
+      {
+        "name": "impfile_get",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "0f5345087a543fbc4c2663787303358606ee3c00f64adbc70f2abe9470cc0268",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "impfile_preflight",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "3a921597345ce2aaa9fd757e894f3a991a9bb24c50707c19bd32ffb475c4bb16",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_customer_snapshot",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "7b84095343b4712c805ed0e37aa3db97f2c6498ea5955b8c5e2a955f569cebd1",
+        "outputSchemaHash": "e2a8144a0e4e6014731eac318363b2b19a96b5a5f5c96ba1693f06aad4cb9d11"
+      },
+      {
+        "name": "priority_get_capabilities",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "25ead331ef93ab7c142290bcd4f818d3a7fcd721d931d0431601b680929d4ff0",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_customer",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "fb19949ae0590a1f289672e2263f4c00ac2f3a6fc35b5c5597585a5fd7b7f143",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_customer_balance",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "fe9e5a67fc7d7d68defe2755056ebf2875d220e99c90eae8eb53e049ba15d79c",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_entity_metadata",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "3502e89299660d739ff26b292b0a20c21299674d530f49e17bc0be52a0d09d9c",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_invoice",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "0f053b67994a50546863664465b64c6ea95fe85278422f8b8f9b23bcd0a3b8de",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_open_debts",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "b0bb65445bada085f9e2479bf9e3a5006a9de8cca13fd14e0a3ca0f2de97893a",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_order",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "d8f4a4eb811b079d4e03fb766ce9d26f99aa726192b04396c348a16158a93f86",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_product",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "11dbf3d27acf8700184b1d4c2183a87dffe7f8a8e7052867c28b63c799d8bd49",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_record",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "604bde03dc91393b44720815ebda80e35cd8836159b9f5a6e62a317d511eec99",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_stock_levels",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "85b4c90fde113875f725bce54e33408ba5647633cdbfc202c80d7c7ed392f44e",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_supplier",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "aa534447fcf75ab5f8511fafddf882c8ae93b8c2a563a663ee24a8d0b7148a95",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_healthcheck",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "d5358c7eeec26968257a353341343f4a3deb36ecdce17995dbbc369463fe76b4",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_import_diagnosis",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "6100c587206521f76bd290c40cd3961b9865bd541d5cba40d2812285730e3e53",
+        "outputSchemaHash": "e2a8144a0e4e6014731eac318363b2b19a96b5a5f5c96ba1693f06aad4cb9d11"
+      },
+      {
+        "name": "priority_list_customers",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "53a86bc69f7a97fb1d8f8060c6b6d5fcbee5b5a8e315284fb9ca5c7ff57dda52",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_list_invoices",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "9435c76896656473e906607aac1c70ae888438afeea286c78cd7421dfee756e7",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_list_orders",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "80dac7cb35de82c44ce7dd6c6507b0569b616a5469313b8cd9bdce4f1d3036aa",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_list_products",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "4fae1e8fdc69f6e151eed8bd254ad4e59fd5db0eeb0e74ca38abf0de5c990bf0",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_order_diagnosis",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "821ffe2bcfdd7561cf9f714cd1ccc21e85b1ef900d70faa25eab583a18f47a6e",
+        "outputSchemaHash": "e2a8144a0e4e6014731eac318363b2b19a96b5a5f5c96ba1693f06aad4cb9d11"
+      },
+      {
+        "name": "priority_prepare_query",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "042883847530a446ce2c5c4c13ee67d1c6938db11a7e9a21120615ec9447cea8",
+        "outputSchemaHash": "0550f631ef0d4033c2b8236b61bbf633fc80de58e995d081ca60efecfa073dfd"
+      },
+      {
+        "name": "priority_product_sales_by_period",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "7b3a3a6e8d65e0771d5aa895a303524bab6a47c76e128045b567a3e2b4564d89",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_query",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "4ce2970e7598977412c78afc13ed31e667388c9c2e7fecbfd94edbec431c5ab9",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_resolve_entity",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "d0bd135c897a8595f00e025fcdbf2a522dd78ad36cbf17675093c4e0c32b1fbe",
+        "outputSchemaHash": "5490c14a4beda3a240bff8394f1321f4911451031780f9a8207e6cd771ba77a2"
+      }
+    ],
+    "promptNames": [
+      "cash_position_summary",
+      "daily_briefing",
+      "debt_collection_workflow",
+      "inventory_reorder_check",
+      "order_fulfillment_check"
+    ],
+    "resourceUris": [
+      "priority://company/info",
+      "priority://user/profile"
+    ]
+  },
+  "demoSandbox": {
+    "toolCount": 128,
+    "tools": [
+      {
+        "name": "bonded_fill_detail",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "f788bbb88575bd5cb0e881ab21835a930c1b121c4dbaf5c90049e3f3ba2b6a64",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "bonded_fill_detail_guide",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "412a8531fe3b17a9faaa8154eb97e9390df43a08b1fe1bef389caafd5011ad60",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "bonded_line_costs",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "bbf431008c35791902673ba9b38fdfd2d5a6189320525620225c7e05662cc985",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "bonded_line_costs_guide",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "412a8531fe3b17a9faaa8154eb97e9390df43a08b1fe1bef389caafd5011ad60",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "bonded_receipt",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "56e1151ecb36f6e8375bd8353a8c2aef6421a0f3ccaaa72f4336fe5e8f3c4723",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "bonded_receipt_finalize",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "b08481430421c903361821a9d164aebbed06b42725c630013779c77bfb5b4da7",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "bonded_receipt_guide",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "412a8531fe3b17a9faaa8154eb97e9390df43a08b1fe1bef389caafd5011ad60",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "bonded_release_draft",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "65d3d9a4d7d0bd5fc75b161e811ecf226c8467b7fac603e87285f09799c06458",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "bonded_release_finalize",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "027ae1041529a382577c43c7839901ba55638d35e0178715b7eb0d6802412951",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "bonded_release_guide",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "412a8531fe3b17a9faaa8154eb97e9390df43a08b1fe1bef389caafd5011ad60",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "bonded_status",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "bc0bebabd83d54841be0422254ce8b5bc9d17602d469ee68629d09421b4f9976",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "costing_run",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "f94ba5a28f96d12bb48f7efeb69a71275e32bd77fbb0dbdf879a03aa38b46a8b",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "impfile_close",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "fd422988dcaa8ce2f76510e8ce0a8b07e9c681eb45c101da2c02ece3b719804d",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "impfile_close_run",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "440a2312fc73ef5956519467338b8e152369639c29207188bc3276c7b1e8c752",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "impfile_cost_report",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "1c49025a567b76d02f4866bcf39d50c4a972cfa972346dd11d50a655def3442d",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "impfile_costing_readiness",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "21f16644fee6c3d43a208de91ea7dbde4c04e90b8d609463fd79a96315faa852",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "impfile_expected_costs",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "c5622f29e5ea2fdc45fadd45684e7bda880d91bb41253b4b14af010f26f30b47",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "impfile_get",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "0f5345087a543fbc4c2663787303358606ee3c00f64adbc70f2abe9470cc0268",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "impfile_landed_cost",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "412a8531fe3b17a9faaa8154eb97e9390df43a08b1fe1bef389caafd5011ad60",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "impfile_link_invoice",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "8c06a9296d6ce19c7e91a2ebda0ba74393a8de21df2662ea964e5f21aace1e36",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "impfile_manual_alloc",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "9a5d82c836e01890061f79f4cbe30a6672b6212c2fafd738270e6f396c666fde",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "impfile_open",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "95d552a8f5ef9dc1fc77a8792716e849b21d2f06e04420646da7f701a6d78439",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "impfile_preflight",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "3a921597345ce2aaa9fd757e894f3a991a9bb24c50707c19bd32ffb475c4bb16",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "impfile_reopen",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "4d1aa0b3fa910f015689778dea24d59a49a66f0f0c18696f23135591ed706c15",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "impfile_run_calc",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "f788bbb88575bd5cb0e881ab21835a930c1b121c4dbaf5c90049e3f3ba2b6a64",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "impfile_run_calc_guide",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "412a8531fe3b17a9faaa8154eb97e9390df43a08b1fe1bef389caafd5011ad60",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "impfile_search",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "63adc5995df1ed1609ebefd0d60f7f0e506b71a40f246db0de37a802026fa5ef",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "impfile_update",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "92b31b8408d2a31ddf75a85d4d5b5867a14d1df72925aaa325663622b263fb46",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "pinvoice_create",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "1691fa5c03fb07fbb83dd7c18b886a8dedb736efa3cb52f919ef606bca55d1f0",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "pinvoice_set_declaration",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "2a9c6932362706f4202df13bc498f81293914bea9ca0f9e9affa725c668922f1",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "po_close_lines",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "5502563c5838fec20a02776b82563984c3753de073762b032ca6a3c1037cdaad",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "po_match",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "48e79f945058bc26893ccbaa6bfab3bd61023d196cf66a665e77358ab5bbd532",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_add_line",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "bbfce20186b809a78cb5f4a4cb96624b44e29bbc6427b8d80375d2c4c6d4e306",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_adjust_stock",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "ee43991c259810a46d84d4e8b8a1f2ffd6e8d581aac026766de17d50f3c6b150",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_ar_open_items",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "07e1274eb7c4fadf9959618d56a6511891e22adc21f7f73719dacb3abd044dc3",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_cancel_order",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "5c35056294c17631b03824a8c3449d3d320162a3d29079eabf39cf719c0d7fd0",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_close_invoice",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "f682b5c1651829bad40c19e5db4544f0c79343823c00047c06b0cc9181748822",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_confirm_order",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "d6667b3e56263f56bde26774246ec324afbf6a814f41a6f8a019078581e80b40",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_create_activity",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "35f5d999fd758088e744a4a21b910b2c1eb07c6a772f5f4d2699e28c1373062e",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_create_credit_memo",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "0c0800e7038dc5cb73e8e8840045d3feea21264e83278c70bb55fec7db66956d",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_create_customer",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "3a651d92110888e36bb267423933081d905aed0a8476020d3a86fb058580e8c4",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_create_invoice",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "7fcb17c1556c469462f390d5312ef3cd87403c7e3d54519e6641a419299fa0a2",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_create_order",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "794c17cdd29030e9196dbe74ffd05b6117f479fef8ff96cef62a1eec64ed3a30",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_create_purchase_order",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "8dcab57c366d73891cd9b51704d64671f06dd39e99978ecadd8574ddaa0e8b1a",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_create_record",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "8e718da7ed92d4e6670ec03bb90b4e2f7e2bc480e0f8a77a5a61b89674090c87",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_customer_ledger",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "b814f4e437778392e3da59ecb024c599e9482ca1e110cebd1eaff7e5ab67ff2b",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_customer_receipts_cheques",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "d742b248f129d425eebc81593f434a0c4d6aaad000374ef9b196868aa9bf779b",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_customer_snapshot",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "7b84095343b4712c805ed0e37aa3db97f2c6498ea5955b8c5e2a955f569cebd1",
+        "outputSchemaHash": "e2a8144a0e4e6014731eac318363b2b19a96b5a5f5c96ba1693f06aad4cb9d11"
+      },
+      {
+        "name": "priority_delete_line",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "631e0bf952ad767ccca30b87761ff21f075a3cda1e668d5c87d1d1c7e73f8a1e",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_describe_form",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "e731a745bd7810174f44d4308f3d965015f55fcd4bc70aa950655e68d57bd24f",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_execute_odata_query",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "7b73dd3b4f6876c0cbb54fd182750446384e24e4a28cc9c4f28d892f503d8bdc",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_aging_report",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "cdced8bc7af3af3c532acefa28c4796b23f426a58f569879f84e898bc45fd309",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_ap_aging_summary",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "7a014b717a77aac971ea0ab5c0ff47bb13e6cae7ef9442d9dedb15ce36381b15",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_ar_aging_summary",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "7a014b717a77aac971ea0ab5c0ff47bb13e6cae7ef9442d9dedb15ce36381b15",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_attachment_url",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "3433c864f75b7097928e23e83f8230e297caaf96d152a6630cc323a1818a6d95",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_backorder_report",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "810944b703037742feb0bedb332142b4438cd212fae7d0b32a3b912cdb9f9833",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_bank_balances",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "ed1286b0904994850e27e311375020e7f00ec41218db0a9a51519f2a6ec7c07d",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_capabilities",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "25ead331ef93ab7c142290bcd4f818d3a7fcd721d931d0431601b680929d4ff0",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_cash_position",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "d2a9f5039d7230f4ee23e09317fd013cd1581142c8ddfed50577031688f0c9bf",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_cashflow_projection",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "3cffe5e624af71e614871cea5b1f28ed4d97f6d07cacf97f006c0c90bc4e6d8d",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_current_user",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "7a014b717a77aac971ea0ab5c0ff47bb13e6cae7ef9442d9dedb15ce36381b15",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_customer",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "fb19949ae0590a1f289672e2263f4c00ac2f3a6fc35b5c5597585a5fd7b7f143",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_customer_activities",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "eccb7b0d62703e2f0801572ff65ee637a535caa01714777a29c2e2cd4a4ba2a4",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_customer_aging",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "fe9e5a67fc7d7d68defe2755056ebf2875d220e99c90eae8eb53e049ba15d79c",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_customer_balance",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "fe9e5a67fc7d7d68defe2755056ebf2875d220e99c90eae8eb53e049ba15d79c",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_customer_contacts",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "fe9e5a67fc7d7d68defe2755056ebf2875d220e99c90eae8eb53e049ba15d79c",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_customer_documents",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "3876bac48a38a26dd7e26b6048bc247c4492db3a975d7878785acee16c5f1b38",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_customer_price_list",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "fe9e5a67fc7d7d68defe2755056ebf2875d220e99c90eae8eb53e049ba15d79c",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_entity_metadata",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "3502e89299660d739ff26b292b0a20c21299674d530f49e17bc0be52a0d09d9c",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_entity_schema",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "18008d7855897f2e0b323271677d8ce42225f9289a92dc6f6d4faa8fc03a78c2",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_incoming_shipments",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "6e33e534700334d6302fb14c12347ec76f5104783a1076dc3bda88e66962e7bb",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_invoice",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "0f053b67994a50546863664465b64c6ea95fe85278422f8b8f9b23bcd0a3b8de",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_low_stock_alerts",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "6e33e534700334d6302fb14c12347ec76f5104783a1076dc3bda88e66962e7bb",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_open_debts",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "b0bb65445bada085f9e2479bf9e3a5006a9de8cca13fd14e0a3ca0f2de97893a",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_open_tasks",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "9685caf454c58ce439271af222e11cfdb9caf0f28d8888ef81dd76a7781f624c",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_order",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "d8f4a4eb811b079d4e03fb766ce9d26f99aa726192b04396c348a16158a93f86",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_order_shipment_status",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "630c796dca5f9bfd3c1fd8c52c64de55b1545263f8ff7658eecaa973424146f9",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_out_of_stock",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "6e33e534700334d6302fb14c12347ec76f5104783a1076dc3bda88e66962e7bb",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_overdue_invoices",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "583d0734e955f90d25d192018e902b6ade8135dc33140eb0766e8a84ca2c1725",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_payment_history",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "eccb7b0d62703e2f0801572ff65ee637a535caa01714777a29c2e2cd4a4ba2a4",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_pending_orders",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "810944b703037742feb0bedb332142b4438cd212fae7d0b32a3b912cdb9f9833",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_product",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "11dbf3d27acf8700184b1d4c2183a87dffe7f8a8e7052867c28b63c799d8bd49",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_product_price",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "bd1c0db12cceef5264a3e6eb0116608128b25d321a5a5b0b8905fed177ce93ca",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_product_sales_history",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "f1856d5dbdeb84aeb5c13dae746f766cb854903e77d40b643d2dac3c239c7573",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_purchase_order",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "db53eaa867ec22f37deb259c43f121c7e01bf89dcf01bdee7df38a2eae738397",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_record",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "604bde03dc91393b44720815ebda80e35cd8836159b9f5a6e62a317d511eec99",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_revenue_by_period",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "38b70ed2c93b7de4688d02aa4ebeec82ddd1d29a089414045dbda42133ddb791",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_stock_levels",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "85b4c90fde113875f725bce54e33408ba5647633cdbfc202c80d7c7ed392f44e",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_supplier",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "aa534447fcf75ab5f8511fafddf882c8ae93b8c2a563a663ee24a8d0b7148a95",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_supplier_balance",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "e5ff27f2291ff8a96293ff956a2cffb64a26af3fb020b79fbdedbdc9cc8806f9",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_top_customers",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "d61f7b44844063da0e688bb8acbb2e988feeecaae3fb9a38900d2dca6b1ebc50",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_top_debtors",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "6c4467cf0a78d6a1b5d61c073d0bb32664369976987fcd14238fcd0cc7c9fb7f",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_top_products",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "d61f7b44844063da0e688bb8acbb2e988feeecaae3fb9a38900d2dca6b1ebc50",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_get_unpaid_invoices_for_customer",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "eccb7b0d62703e2f0801572ff65ee637a535caa01714777a29c2e2cd4a4ba2a4",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_healthcheck",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "d5358c7eeec26968257a353341343f4a3deb36ecdce17995dbbc369463fe76b4",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_import_diagnosis",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "6100c587206521f76bd290c40cd3961b9865bd541d5cba40d2812285730e3e53",
+        "outputSchemaHash": "e2a8144a0e4e6014731eac318363b2b19a96b5a5f5c96ba1693f06aad4cb9d11"
+      },
+      {
+        "name": "priority_list_activities",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "d4023b954e06b3e6f7c75d20f767a3a2ad6c9509e6a766d54d3ae7c8363ac3e8",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_list_attachments",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "e93c77c316f2091f1d8d7c1d8785f2f253858d51ff85f2afedd285bc8d29adba",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_list_companies",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "7a014b717a77aac971ea0ab5c0ff47bb13e6cae7ef9442d9dedb15ce36381b15",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_list_customers",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "53a86bc69f7a97fb1d8f8060c6b6d5fcbee5b5a8e315284fb9ca5c7ff57dda52",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_list_entities",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "399d9d4dc68166c04650270f4bb982af99cf1557e1be745ce1cca6f41556b965",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_list_forms",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "c7f96f958c858b8bdd91a4950f936e6f863e590a9839530f9bb2ee4f12a586c6",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_list_invoices",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "9435c76896656473e906607aac1c70ae888438afeea286c78cd7421dfee756e7",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_list_orders",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "80dac7cb35de82c44ce7dd6c6507b0569b616a5469313b8cd9bdce4f1d3036aa",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_list_products",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "4fae1e8fdc69f6e151eed8bd254ad4e59fd5db0eeb0e74ca38abf0de5c990bf0",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_list_purchase_orders",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "2d775d38a552e261cfea85d1ab88200ede7a22894d097b89564e105b0121f054",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_list_suppliers",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "408339ca0408c7e38751be3f9bd8679541e2df849fdeddbd40e45aff983fbb6c",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_list_warehouses",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "5639dd612668c0c044a79d6d26eceb271e4c6420aa5094214b13170152821cc0",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_mark_invoice_disputed",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "075e3774c83378a9b6dadc62cef2cac749aa666e036160d990c2b1013c19c8c3",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_order_diagnosis",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "821ffe2bcfdd7561cf9f714cd1ccc21e85b1ef900d70faa25eab583a18f47a6e",
+        "outputSchemaHash": "e2a8144a0e4e6014731eac318363b2b19a96b5a5f5c96ba1693f06aad4cb9d11"
+      },
+      {
+        "name": "priority_prepare_query",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "042883847530a446ce2c5c4c13ee67d1c6938db11a7e9a21120615ec9447cea8",
+        "outputSchemaHash": "0550f631ef0d4033c2b8236b61bbf633fc80de58e995d081ca60efecfa073dfd"
+      },
+      {
+        "name": "priority_print_document",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "df9990f2d0149540fb970595d7787a3b3b4193902fdeba686d47216a51de11d3",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_product_sales_by_period",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "7b3a3a6e8d65e0771d5aa895a303524bab6a47c76e128045b567a3e2b4564d89",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_query",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "4ce2970e7598977412c78afc13ed31e667388c9c2e7fecbfd94edbec431c5ab9",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_record_payment_promise",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "8b48405d61ae3533e74e785451b52fbb84536b5121a6ac7d0cd63f9c66c87207",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_resolve_entity",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "d0bd135c897a8595f00e025fcdbf2a522dd78ad36cbf17675093c4e0c32b1fbe",
+        "outputSchemaHash": "5490c14a4beda3a240bff8394f1321f4911451031780f9a8207e6cd771ba77a2"
+      },
+      {
+        "name": "priority_schedule_followup",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "f602cc7c94ea6717d41b929f42f6fe428313e8444847c92cf142e2c7e5902940",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_search_customers",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "4aa7368a67b8c1178a5b72a674491b598f50f8ce70338533c6320859954e2544",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_search_products",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "2c0f5034141b6f0d060893b1b361bfe76c53acece1d90555f8d45540e19d1fb7",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_search_suppliers",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "e9f83eb0033586a11d3e048df257b9a83b01ff7fb9ebd52ecd18b2bf0730e16f",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_transfer_stock",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "e3d478872a6583034fc9e969bc5f89bf7e97e3a27d82247e14ec32ec7842f928",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_update_customer",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "aec3c9722a17d78c90ddbd52fdb4202e105b796177d9fd1b0ff58dbd1e6b9707",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_update_line",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "f3bd4c8566fa03ae4160393205870b91c7ac5b2d40682c0b76d7dfbb93176e17",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_update_order",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "421fcd0366cd6f20f3e9f7d4004b493d3a5b6b755a40997cf44c5ec9f4de755c",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_update_product_price",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "fd5539b33534bf83d0523865e3d05396e1274fa6f1277901b7bfa882ee75921d",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_update_record",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "aa9c31d28f5567b6185ca24e5162ad77827bce4d0031791fe1847a99e06d9e3a",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_upload_attachment",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "33fcd48c00f6244cddd784ad971e3a207c8d72c679cdd176e31ab2ec758e0fa2",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      },
+      {
+        "name": "priority_void_invoice",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchemaHash": "5ac691a2884870bd0568df581c6e7b61c48f400cfe54f4eaf4b6655cb186e35c",
+        "outputSchemaHash": "ec14651aa40d53021d28442d4fa404aa2a2fcb8b29c4a89d8a7a83087d63dbe5"
+      }
+    ],
+    "promptNames": [
+      "cash_position_summary",
+      "daily_briefing",
+      "debt_collection_workflow",
+      "inventory_reorder_check",
+      "order_fulfillment_check"
+    ],
+    "resourceUris": [
+      "priority://company/info",
+      "priority://user/profile"
+    ]
+  }
+}

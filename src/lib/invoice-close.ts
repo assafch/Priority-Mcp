@@ -22,6 +22,9 @@ import {
   withTimeout,
 } from '../client/web-sdk.js';
 import { escapeODataString } from './sanitize.js';
+import { describeError, normalizeFormMessage } from './sdk/errors.js';
+
+export { describeError, normalizeFormMessage };
 
 /**
  * Closing (finalizing) a Priority invoice the way Priority does it: the direct activation
@@ -175,6 +178,10 @@ export interface CloseDeps {
   now?: () => number;
   stepTimeoutMs?: number;
   endTimeoutMs?: number;
+  /** Max SDK getRows pages scanned by locateRow (default 50). */
+  maxLocatePages?: number;
+  /** Minimum rows on a page that triggers fetching the next page even after finding target (default 100). */
+  sdkPageThreshold?: number;
 }
 
 export interface CloseParams extends CloseIdentity {
@@ -266,25 +273,6 @@ function isFinalRow(row: InvoiceRow): boolean {
 
 function isOpenDraft(row: InvoiceRow): boolean {
   return isTemporary(row) && row.STATDES === DRAFT_STATUS && row.FINAL !== 'Y';
-}
-
-/** Plain-object rejections from the SDK ({type, code, message}) must not become "[object Object]". */
-export function describeError(err: unknown): string {
-  if (err instanceof Error) return err.message;
-  if (typeof err === 'string') return err;
-  if (err && typeof err === 'object') {
-    const o = err as Record<string, unknown>;
-    const parts = ['type', 'code', 'message']
-      .filter((k) => o[k] !== undefined && o[k] !== null && o[k] !== '')
-      .map((k) => `${k}=${String(o[k])}`);
-    if (parts.length) return parts.join(' ');
-    try {
-      return JSON.stringify(err).slice(0, 500);
-    } catch {
-      return String(err);
-    }
-  }
-  return String(err);
 }
 
 // ------------------------------------------------------------------ OData ------
@@ -593,24 +581,8 @@ interface OpenedForm {
   failure: () => Error | undefined;
 }
 
-/**
- * The SDK calls the formStart message callback with ONE argument — the message, carrying the form
- * as `.form` (index.js sendMessage; typings MessagesCallback). Older in-house scripts assumed
- * (form, message); both shapes are accepted so a message is never read as `undefined`.
- */
-export function normalizeFormMessage(
-  args: unknown[],
-  fallbackForm?: WebSdkForm,
-): { form: WebSdkForm | undefined; message: WebSdkServerMessage } {
-  if (args.length >= 2 && args[1] && typeof args[1] === 'object') {
-    return {
-      form: (args[0] as WebSdkForm) ?? fallbackForm,
-      message: args[1] as WebSdkServerMessage,
-    };
-  }
-  const message = (args[0] ?? {}) as WebSdkServerMessage & { form?: WebSdkForm };
-  return { form: message.form ?? fallbackForm, message };
-}
+const DEFAULT_MAX_LOCATE_PAGES = 50;
+const DEFAULT_SDK_PAGE_THRESHOLD = 100;
 
 async function openForm(
   session: WebSdkSession,
@@ -654,8 +626,12 @@ async function locateRow(
   before: InvoiceRow | undefined,
   allowSiblingDrafts: boolean,
   stepTimeoutMs: number,
+  paging: { maxPages?: number; pageThreshold?: number } = {},
 ): Promise<{ index: number; row: WebSdkRow; rows: WebSdkRow[] }> {
   const { form, failure } = opened;
+  const maxPages = Math.max(1, paging.maxPages ?? DEFAULT_MAX_LOCATE_PAGES);
+  const pageThreshold = Math.max(1, paging.pageThreshold ?? DEFAULT_SDK_PAGE_THRESHOLD);
+
   // Filter by BOOKNUM, not IVNUM: since 01.11.2026 an IVNUM filter on a PINVOICES draft returns 0 rows.
   await withTimeout(
     form.setSearchFilter({
@@ -667,9 +643,55 @@ async function locateRow(
     'setSearchFilter',
   );
   if (failure()) throw failure();
-  const res = await withTimeout(form.getRows(1), stepTimeoutMs, 'getRows');
-  if (failure()) throw failure();
-  const all = numericRows(res?.[id.form]);
+
+  const collected = new Map<number, WebSdkRow>();
+  let fromRow = 1;
+  let reachedEnd = false;
+
+  for (let page = 0; page < maxPages; page++) {
+    const res = await withTimeout(form.getRows(fromRow), stepTimeoutMs, 'getRows');
+    if (failure()) throw failure();
+    const batch = numericRows(res?.[id.form]);
+    if (batch.length === 0) {
+      reachedEnd = true;
+      break;
+    }
+
+    let added = 0;
+    let maxIdx = fromRow - 1;
+    for (const [idx, row] of batch) {
+      if (!collected.has(idx)) {
+        collected.set(idx, row);
+        added++;
+      }
+      if (idx > maxIdx) maxIdx = idx;
+    }
+
+    if (added === 0) {
+      reachedEnd = true;
+      break;
+    }
+
+    const foundTarget = [...collected.values()].some((r) => r.IVNUM === id.ivnum);
+    if (foundTarget && batch.length < pageThreshold) {
+      reachedEnd = true;
+      break;
+    }
+    fromRow = maxIdx + 1;
+  }
+
+  if (!reachedEnd) {
+    const probe = await withTimeout(form.getRows(fromRow), stepTimeoutMs, 'getRows');
+    if (failure()) throw failure();
+    const extra = numericRows(probe?.[id.form]).filter(([idx]) => !collected.has(idx));
+    if (extra.length > 0) {
+      throw new Error(
+        `SEARCH_INCOMPLETE: SDK pagination exceeded ${maxPages} pages for BOOKNUM ${id.booknum}; refusing to decide on a partial read`,
+      );
+    }
+  }
+
+  const all = [...collected.entries()].sort((a, b) => a[0] - b[0]);
   const matches = all.filter(([, r]) => r.IVNUM === id.ivnum);
   if (matches.length !== 1) {
     throw new Error(
@@ -725,7 +747,10 @@ export async function probeSdk(
   try {
     opened = await openForm(session, id, stepTimeoutMs);
     const activation = opened.form.activations?.[CLOSE_ACTIVATION_KEY];
-    const { index, row, rows } = await locateRow(opened, id, before, true, stepTimeoutMs);
+    const { index, row, rows } = await locateRow(opened, id, before, true, stepTimeoutMs, {
+      maxPages: deps.maxLocatePages,
+      pageThreshold: deps.sdkPageThreshold,
+    });
     return {
       login: session.describe(),
       activation:
@@ -789,6 +814,10 @@ export async function runCloseActivation(
       before,
       options.allowSiblingDrafts,
       stepTimeoutMs,
+      {
+        maxPages: deps.maxLocatePages,
+        pageThreshold: deps.sdkPageThreshold,
+      },
     );
     trace.sdkRow = row;
     await withTimeout(form.setActiveRow(index), stepTimeoutMs, 'setActiveRow');

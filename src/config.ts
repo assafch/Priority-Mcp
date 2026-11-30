@@ -5,6 +5,11 @@ import {
   DEMO_ENVIRONMENT,
   DEMO_SERVICE_ROOT,
 } from './demo/demo-data.js';
+import {
+  type AccountingConfig,
+  AccountingConfigError,
+  loadAccountingConfig,
+} from './lib/accounting/config.js';
 
 const DEMO_TRUTHY = new Set(['1', 'true', 'yes', 'on']);
 
@@ -111,7 +116,7 @@ const configSchema = z
       .default('true')
       .transform((v) => v === 'true'),
     priorityReportConcurrency: z.coerce.number().int().min(1).max(2).default(2),
-    priorityToolProfile: z.enum(['full', 'operations']).default('full'),
+    priorityToolProfile: z.enum(['full', 'operations', 'accounting']).default('full'),
     priorityAllowedTools: z.string().optional().transform(parseToolList),
     priorityBlockedTools: z.string().optional().transform(parseToolList),
     cacheTtlSeconds: z.coerce.number().int().positive().default(60),
@@ -175,7 +180,9 @@ const configSchema = z
     }
   });
 
-export type Config = z.infer<typeof configSchema>;
+export type Config = z.infer<typeof configSchema> & {
+  accounting?: AccountingConfig;
+};
 
 export function loadConfig(
   env: NodeJS.ProcessEnv = process.env,
@@ -236,5 +243,23 @@ export function loadConfig(
     console.error(
       '[config] RATE_LIMIT_PER_MINUTE exceeds the conservative process-local default; confirm the account limit and budget other integrations separately.',
     );
-  return result.data;
+
+  let accounting: AccountingConfig;
+  try {
+    accounting = loadAccountingConfig(env, {
+      demo,
+      transport: result.data.mcpTransport,
+    });
+  } catch (err) {
+    const message =
+      err instanceof AccountingConfigError
+        ? `${err.code}: ${err.message}`
+        : err instanceof Error
+          ? err.message
+          : String(err);
+    console.error(`Accounting configuration error:\n  - ${message}`);
+    process.exit(1);
+  }
+
+  return { ...result.data, accounting };
 }

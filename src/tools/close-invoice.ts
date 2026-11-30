@@ -2,9 +2,9 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { toMcpError } from '../client/errors.js';
 import type { PriorityClient } from '../client/priority-client.js';
-import { WebSdkSession, deriveWebSdkLoginConfig, loadWebSdk } from '../client/web-sdk.js';
 import type { Config } from '../config.js';
 import { CLOSABLE_FORM_NAMES, type CloseDeps, closeInvoice } from '../lib/invoice-close.js';
+import { defaultWebSdkGateway, getSharedWebSdkSession } from '../lib/sdk/gateway.js';
 import { textResult } from '../lib/write-guard.js';
 
 /**
@@ -17,13 +17,8 @@ export function registerCloseInvoiceTool(
   config: Config,
   deps: CloseDeps = {},
 ) {
-  let session: WebSdkSession | undefined;
-  const sessionFactory =
-    deps.session ??
-    (() => {
-      session ??= new WebSdkSession(loadWebSdk(), deriveWebSdkLoginConfig(config));
-      return session;
-    });
+  const usesSharedSdk = !deps.session;
+  const sessionFactory = deps.session ?? (() => getSharedWebSdkSession(config));
 
   server.tool(
     'priority_close_invoice',
@@ -101,12 +96,17 @@ No activation runs when PRIORITY_READ_ONLY=true (dry-run previews and probeSdk s
     },
     async (params) => {
       try {
-        const outcome = await closeInvoice(
-          client,
-          { ...params, form: params.form as (typeof CLOSABLE_FORM_NAMES)[number] },
-          config.priorityReadOnly,
-          { ...deps, session: sessionFactory },
-        );
+        const execute = () =>
+          closeInvoice(
+            client,
+            { ...params, form: params.form as (typeof CLOSABLE_FORM_NAMES)[number] },
+            config.priorityReadOnly,
+            { ...deps, session: sessionFactory },
+          );
+        const outcome =
+          usesSharedSdk && (!params.dryRun || params.probeSdk)
+            ? await defaultWebSdkGateway.run('priority_close_invoice', execute)
+            : await execute();
         // acknowledged = Priority completed the procedure (not merely: we sent something).
         const acknowledged =
           outcome.status === 'closed' ||

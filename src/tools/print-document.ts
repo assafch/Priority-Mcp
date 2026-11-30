@@ -2,12 +2,7 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { toMcpError } from '../client/errors.js';
 import type { PriorityClient } from '../client/priority-client.js';
-import {
-  WebSdkSession,
-  deriveWebSdkLoginConfig,
-  loadWebSdk,
-  webSdkCookie,
-} from '../client/web-sdk.js';
+import { deriveWebSdkLoginConfig, webSdkCookie } from '../client/web-sdk.js';
 import type { Config } from '../config.js';
 import { convertHtmlToPdf } from '../lib/html-to-pdf.js';
 import {
@@ -18,6 +13,7 @@ import {
   type PrintOutcome,
   printDocument,
 } from '../lib/print-document.js';
+import { defaultWebSdkGateway, getSharedWebSdkSession } from '../lib/sdk/gateway.js';
 import { textResult } from '../lib/write-guard.js';
 
 const FORM_HELP = PRINT_FORM_NAMES.map(
@@ -92,13 +88,8 @@ export function registerPrintDocumentTool(
   config: Config,
   deps: PrintDeps = {},
 ) {
-  let session: WebSdkSession | undefined;
-  const sessionFactory =
-    deps.session ??
-    (() => {
-      session ??= new WebSdkSession(loadWebSdk(), deriveWebSdkLoginConfig(config));
-      return session;
-    });
+  const usesSharedSdk = !deps.session;
+  const sessionFactory = deps.session ?? (() => getSharedWebSdkSession(config));
   // PriUserV2 goes only to the Priority web host the SDK logged in to, over https.
   const fileCookie =
     deps.fileCookie ??
@@ -149,30 +140,34 @@ export function registerPrintDocumentTool(
     },
     async (params) => {
       try {
-        const outcome = await printDocument(
-          client,
-          {
-            form: params.form,
-            key: params.key,
-            format: params.format,
-            listFormats: params.listFormats,
-            acceptMessages: params.acceptMessages,
-          },
-          {
-            ...deps,
-            session: sessionFactory,
-            fileCookie,
-            outputDir: deps.outputDir ?? (process.env.PRIORITY_PRINT_DIR || undefined),
-            maxBytes: deps.maxBytes ?? envNumber('PRIORITY_PRINT_MAX_BYTES'),
-            htmlToPdf:
-              deps.htmlToPdf ??
-              ((html, pageUrl) =>
-                convertHtmlToPdf(
-                  { html, pageUrl },
-                  { chromePath: process.env.PRIORITY_CHROME_PATH },
-                )),
-          },
-        );
+        const execute = () =>
+          printDocument(
+            client,
+            {
+              form: params.form,
+              key: params.key,
+              format: params.format,
+              listFormats: params.listFormats,
+              acceptMessages: params.acceptMessages,
+            },
+            {
+              ...deps,
+              session: sessionFactory,
+              fileCookie,
+              outputDir: deps.outputDir ?? (process.env.PRIORITY_PRINT_DIR || undefined),
+              maxBytes: deps.maxBytes ?? envNumber('PRIORITY_PRINT_MAX_BYTES'),
+              htmlToPdf:
+                deps.htmlToPdf ??
+                ((html, pageUrl) =>
+                  convertHtmlToPdf(
+                    { html, pageUrl },
+                    { chromePath: process.env.PRIORITY_CHROME_PATH },
+                  )),
+            },
+          );
+        const outcome = usesSharedSdk
+          ? await defaultWebSdkGateway.run('priority_print_document', execute)
+          : await execute();
         return toToolResult(outcome);
       } catch (err) {
         throw toMcpError(err);
