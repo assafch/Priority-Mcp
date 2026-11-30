@@ -2,7 +2,7 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { toMcpError } from '../client/errors.js';
 import type { PriorityClient } from '../client/priority-client.js';
-import { WebSdkSession, deriveWebSdkLoginConfig, loadWebSdk } from '../client/web-sdk.js';
+import type { WebSdkSession } from '../client/web-sdk.js';
 import type { Config } from '../config.js';
 import {
   LEDGER_FORM,
@@ -18,6 +18,7 @@ import {
   writeLedgerPdf,
 } from '../lib/customer-ledger.js';
 import { convertHtmlToPdf } from '../lib/html-to-pdf.js';
+import { defaultWebSdkGateway, getSharedWebSdkSession } from '../lib/sdk/gateway.js';
 import { textResult } from '../lib/write-guard.js';
 
 const DESCRIPTION = `Produce a customer ledger statement (כרטסת לקוח) for a date range as a Hebrew PDF ready to send, plus the lines as data.
@@ -44,13 +45,8 @@ export function registerCustomerLedgerTool(
   config: Config,
   deps: LedgerToolDeps = {},
 ) {
-  let session: WebSdkSession | undefined;
-  const sessionFactory =
-    deps.session ??
-    (() => {
-      session ??= new WebSdkSession(loadWebSdk(), deriveWebSdkLoginConfig(config));
-      return session;
-    });
+  const usesSharedSdk = !deps.session;
+  const sessionFactory = deps.session ?? (() => getSharedWebSdkSession(config));
 
   server.tool(
     'priority_customer_ledger',
@@ -79,7 +75,11 @@ export function registerCustomerLedgerTool(
         assertRange(params.dateFrom, params.dateTo);
         const custname = params.customerId.trim();
         const customer = await readCustomer(client, custname);
-        const { lines: all } = await readLedgerLines(sessionFactory(), customer.custname);
+        const { lines: all } = usesSharedSdk
+          ? await defaultWebSdkGateway.run('priority_customer_ledger', () =>
+              readLedgerLines(sessionFactory(), customer.custname),
+            )
+          : await readLedgerLines(sessionFactory(), customer.custname);
         const cut = buildStatement(all, params.dateFrom, params.dateTo);
         const statement: LedgerStatement = {
           customer,

@@ -21,11 +21,26 @@ import { ReadCoalescer } from './read-coalescer.js';
 import { acquireReadFence } from './read-fence.js';
 import { acquireScheduler } from './request-scheduler.js';
 
+export type RetryMode = 'default' | 'never';
+
 export interface ReadOptions {
   cache?: boolean;
   signal?: AbortSignal;
   deadlineAt?: number;
   budgetMs?: number;
+  /** 'never' disables all automatic retries (including HTTP 429). Legacy default is 'default'. */
+  retryMode?: RetryMode;
+  /** Return raw UTF-8 response body text instead of JSON.parse (for lexical decimal parsing). */
+  rawText?: boolean;
+}
+
+export interface WriteOptions {
+  signal?: AbortSignal;
+  deadlineAt?: number;
+  budgetMs?: number;
+  /** 'never' enforces single-attempt dispatch (no retry even on HTTP 429). */
+  retryMode?: RetryMode;
+  rawText?: boolean;
 }
 
 interface RequestOptions extends ReadOptions {
@@ -293,6 +308,7 @@ export class PriorityClient {
     subform: string,
     subKeys: Record<string, string | number>,
     body: unknown,
+    options: WriteOptions = {},
   ): Promise<T> {
     this.invalidateCache(entity);
     return this.send<T>(
@@ -300,6 +316,8 @@ export class PriorityClient {
       'PATCH',
       body,
       false,
+      options.signal,
+      options,
     );
   }
 
@@ -309,6 +327,7 @@ export class PriorityClient {
     keys: RecordKey,
     subform: string,
     subKeys: Record<string, string | number>,
+    options: WriteOptions = {},
   ): Promise<void> {
     this.invalidateCache(entity);
     await this.send(
@@ -316,6 +335,8 @@ export class PriorityClient {
       'DELETE',
       undefined,
       false,
+      options.signal,
+      options,
     );
   }
 
@@ -408,7 +429,7 @@ export class PriorityClient {
       if (method === 'GET') recordReadObservation(ctx, result.observedAt, cached, sensitive);
       return result.data;
     };
-    const cacheable = method === 'GET' && useCache && this.activeWrites === 0;
+    const cacheable = method === 'GET' && useCache && !budget.rawText && this.activeWrites === 0;
     if (cacheable) {
       const cached = this.cache.getEntry<T>(url);
       if (cached !== undefined) {
@@ -422,10 +443,10 @@ export class PriorityClient {
     }
     if (!cacheable) {
       this.metrics.record({ ...metric, phase: 'cache', cache: 'bypass' });
-      return observe(await this.sendAttempts<T>(url, method, body, false, generation, ctx));
+      return observe(await this.sendAttempts<T>(url, method, body, false, generation, ctx, budget));
     }
     if (!this.coalesceReads)
-      return observe(await this.sendAttempts<T>(url, method, body, true, generation, ctx));
+      return observe(await this.sendAttempts<T>(url, method, body, true, generation, ctx, budget));
     const key = `${this.scopeId}:${generation}:${url}`;
     this.metrics.record({
       ...metric,
@@ -436,13 +457,21 @@ export class PriorityClient {
       key,
       ctx,
       (sharedSignal) =>
-        this.sendAttempts<T>(url, method, body, true, generation, {
-          ...ctx,
-          // Subscribers enforce their own deadlines; one short-lived subscriber cannot terminate
-          // a later subscriber's work. All leaving aborts this shared signal immediately.
-          signal: AbortSignal.any([sharedSignal, this.shutdown.signal]),
-          deadlineAt: Number.POSITIVE_INFINITY,
-        }),
+        this.sendAttempts<T>(
+          url,
+          method,
+          body,
+          true,
+          generation,
+          {
+            ...ctx,
+            // Subscribers enforce their own deadlines; one short-lived subscriber cannot terminate
+            // a later subscriber's work. All leaving aborts this shared signal immediately.
+            signal: AbortSignal.any([sharedSignal, this.shutdown.signal]),
+            deadlineAt: Number.POSITIVE_INFINITY,
+          },
+          budget,
+        ),
     );
     return observe(result);
   }
@@ -503,8 +532,10 @@ export class PriorityClient {
     useCache: boolean,
     generation: number,
     ctx: OperationContext,
+    options: Pick<ReadOptions, 'retryMode' | 'rawText'> = {},
   ): Promise<{ data: T; observedAt: number }> {
     const metric = { form: this.requestedResource(url)?.form, method };
+    const maxAttempts = options.retryMode === 'never' ? 1 : 3;
     const deadline = new AbortController();
     const deadlineTimer = Number.isFinite(ctx.deadlineAt)
       ? setTimeout(
@@ -523,7 +554,7 @@ export class PriorityClient {
     const maxBytes = url.endsWith('/$metadata') ? this.maxMetadataBodyBytes : this.maxReadBodyBytes;
     try {
       let lastError: unknown;
-      for (let attempt = 0; attempt < 3; attempt++) {
+      for (let attempt = 0; attempt < maxAttempts; attempt++) {
         signal.throwIfAborted();
         const queuedAt = performance.now();
         let release: (() => void) | undefined;
@@ -600,7 +631,7 @@ export class PriorityClient {
           recordNetwork('ok', Buffer.byteLength(text));
           if (!text) return { data: undefined as T, observedAt: Date.now() };
           let data: T;
-          if ((res.headers.get('content-type') ?? '').includes('json')) {
+          if (!options.rawText && (res.headers.get('content-type') ?? '').includes('json')) {
             const parseStarted = performance.now();
             try {
               data = JSON.parse(text) as T;
@@ -649,8 +680,8 @@ export class PriorityClient {
             throw new PriorityError('Request deadline exceeded or cancelled.', 408);
           lastError = error;
           const status = error instanceof PriorityError ? error.statusCode : undefined;
-          if (!isRetryable(method, status)) throw error;
-          if (attempt < 2) {
+          if (options.retryMode === 'never' || !isRetryable(method, status)) throw error;
+          if (attempt < maxAttempts - 1) {
             // Release concurrency before sleeping; the shared 429 pause still prevents admission.
             release();
             release = undefined;
@@ -819,15 +850,20 @@ export class PriorityClient {
   }
 
   /** POST create (supports OData deep-insert: header object + nested subform arrays). */
-  async create<T = unknown>(entity: string, body: unknown): Promise<T> {
+  async create<T = unknown>(entity: string, body: unknown, options: WriteOptions = {}): Promise<T> {
     this.invalidateCache(entity);
-    return this.request<T>(entity, undefined, undefined, { method: 'POST', body });
+    return this.request<T>(entity, undefined, undefined, { ...options, method: 'POST', body });
   }
 
   /** PATCH update by key. */
-  async update<T = unknown>(entity: string, key: RecordKey, body: unknown): Promise<T> {
+  async update<T = unknown>(
+    entity: string,
+    key: RecordKey,
+    body: unknown,
+    options: WriteOptions = {},
+  ): Promise<T> {
     this.invalidateCache(entity);
-    return this.request<T>(entity, key, undefined, { method: 'PATCH', body });
+    return this.request<T>(entity, key, undefined, { ...options, method: 'PATCH', body });
   }
 
   /** PATCH a record identified by a COMPOSITE key (single-value update() 404s on such forms). */
@@ -835,9 +871,17 @@ export class PriorityClient {
     entity: string,
     keys: Record<string, string | number>,
     body: unknown,
+    options: WriteOptions = {},
   ): Promise<T> {
     this.invalidateCache(entity);
-    return this.send<T>(this.resolveCompositeUrl(entity, keys), 'PATCH', body, false);
+    return this.send<T>(
+      this.resolveCompositeUrl(entity, keys),
+      'PATCH',
+      body,
+      false,
+      options.signal,
+      options,
+    );
   }
 
   /**
@@ -856,14 +900,22 @@ export class PriorityClient {
     key: RecordKey,
     subform: string,
     body: unknown,
+    options: WriteOptions = {},
   ): Promise<T> {
     this.invalidateCache(form);
-    return this.send<T>(this.resolveSubformUrl(form, key, subform), 'POST', body, false);
+    return this.send<T>(
+      this.resolveSubformUrl(form, key, subform),
+      'POST',
+      body,
+      false,
+      options.signal,
+      options,
+    );
   }
 
   /** DELETE by key. */
-  async delete(entity: string, key: string): Promise<void> {
+  async delete(entity: string, key: string, options: WriteOptions = {}): Promise<void> {
     this.invalidateCache(entity);
-    await this.request(entity, key, undefined, { method: 'DELETE' });
+    await this.request(entity, key, undefined, { ...options, method: 'DELETE' });
   }
 }

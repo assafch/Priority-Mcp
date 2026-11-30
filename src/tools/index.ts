@@ -2,6 +2,7 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { PriorityClient } from '../client/priority-client.js';
 import type { Config } from '../config.js';
 import { toolRegistry } from '../lib/tool-registry.js';
+import { registerAccountingTools } from './accounting/index.js';
 import { registerActivityTools } from './activities.js';
 import { registerArCollectionsTools } from './ar-collections.js';
 import { registerCapabilityTools } from './capabilities.js';
@@ -72,4 +73,7 @@ export function registerAllTools(server: McpServer, client: PriorityClient, conf
   registerImpfileStepTools(gated, client, config);
   // The irreversible steps (final, close, costing): each needs the approval code of its own preview.
   registerImpfileFinalStepTools(gated, client, config);
+
+  // Opt-in accounting connectivity layer (hidden completely when PRIORITY_ACCOUNTING_MODE=off).
+  registerAccountingTools(gated, client, config);
 }

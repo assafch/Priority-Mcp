@@ -8,20 +8,22 @@
 
 <p align="center">
   <strong>Connect AI assistants to Priority ERP</strong><br/>
-  128 tools &middot; import files end to end &middot; live AR collections &middot; zero-setup <code>--demo</code> sandbox &middot; 5 workflow prompts
+  128 core tools + 26 opt-in automated bookkeeping tools &middot; import files end to end &middot; live AR collections &middot; zero-setup <code>--demo</code> sandbox &middot; 5 workflow prompts
 </p>
 
 <p align="center">
   <a href="https://assafch.github.io/Priority-Mcp/"><img src="https://img.shields.io/badge/Live%20Demo-Interactive%20Showcase-F97316?style=flat-square" alt="Live Interactive Showcase" /></a>
   <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="MIT License" /></a>
   <a href="https://nodejs.org"><img src="https://img.shields.io/badge/node-%3E%3D22.13-brightgreen.svg" alt="Node 22.13+" /></a>
-  <a href="#tools"><img src="https://img.shields.io/badge/tools-128-blue.svg" alt="128 tools" /></a>
+  <a href="#tools"><img src="https://img.shields.io/badge/tools-128%20core%20%2B%2026%20accounting-blue.svg" alt="154 tools (128 core + 26 accounting)" /></a>
+  <a href="#automated-bookkeeping-opt-in"><img src="https://img.shields.io/badge/bookkeeping-26%20tools%20%C2%B7%205%20SOPs-7c3aed.svg" alt="Automated bookkeeping: 26 opt-in tools and 5 SOPs" /></a>
   <a href="#import-files-end-to-end"><img src="https://img.shields.io/badge/import%20files-12%20official%20steps-0d9488.svg" alt="Import files: 12 official steps" /></a>
   <a href="#mcp-prompts-5"><img src="https://img.shields.io/badge/prompts-5-purple.svg" alt="5 prompts" /></a>
 </p>
 
 <p align="center">
   <a href="#try-it-in-30-seconds-demo-sandbox">Demo Sandbox</a> &bull;
+  <a href="#automated-bookkeeping-opt-in">Automated Bookkeeping</a> &bull;
   <a href="#import-files-end-to-end">Import Files</a> &bull;
   <a href="#quick-start">Quick Start</a> &bull;
   <a href="#setup-recipes">Setup Recipes</a> &bull;
@@ -158,6 +160,76 @@ knows when a first real run needs the owner watching.</sub>
 
 Full contract, pilot protocol and checks: [`docs/impfiles-runbook.md`](docs/impfiles-runbook.md).
 </details>
+
+---
+
+## Automated Bookkeeping (Opt-In)
+
+<table align="center">
+  <tr>
+    <td align="center"><strong>26</strong><br/><sub>opt-in <code>acct_*</code> tools</sub></td>
+    <td align="center"><strong>3 tiers</strong><br/><sub>9 read &middot; 10 draft &middot; 7 closer</sub></td>
+    <td align="center"><strong>5</strong><br/><sub><code>priority://accounting/*</code> SOPs</sub></td>
+    <td align="center"><strong><code>off</code> by default</strong><br/><sub>128-tool baseline unchanged</sub></td>
+  </tr>
+</table>
+
+An opt-in bookkeeping connectivity layer (`PRIORITY_ACCOUNTING_MODE=off|read|write`) built for end-to-end Priority accounting workflows: daily bank & credit-card statement sync and reconciliation, balanced multi-currency journal entries & FX rounding, AP supplier invoices and partial/full payments, AR customer receipts, native storno reversals, monthly closing checklists, and exact-cent PCN874 VAT exports.
+
+When `PRIORITY_ACCOUNTING_MODE` is unset or `off` (default), **zero** accounting tools or resources are registered and the 128-tool baseline stays byte-identical.
+
+### Safety kernel
+
+- **Exact money, zero float drift:** All amounts use integer minor units (`bigint` agorot) with lexical OData decimal parsing (no `JSON.parse` IEEE-754 precision loss).
+- **Isolated Web SDK worker:** Every Web SDK read, staging action, and procedure runs FIFO in a dedicated `child_process.fork()` worker with hard deadline `SIGKILL`, automatic respawn, and zero-retry execution (`retryMode: 'never'`).
+- **Fail-closed procedures & wildcard guards:** `CLOSEFNC` verifies the exact single-field `FNCTRANS.FNCNUM` dialog before overwriting Priority's `*` wildcard default with `^T\d+$`; unexpected dialogs cancel immediately.
+- **Persistent quarantine & cross-process locks:** Uncertain mutations enter a 180-second cooldown and persistent quarantine outside Git (`PRIORITY_ACCOUNTING_STATE_DIR`); no blind re-dispatch.
+- **Approval v2 for Tier 3 closers:** Single-use codes bind `toolName`, exact `targetKey`, canonical input hash, live state `fingerprint`, `periodProof`, and `configRevision`. Production defaults to out-of-band (`stdio`) or external `issuer` (`http`); `inline` is restricted to `--demo`.
+- **Generic-write bypass guard:** When `PRIORITY_ACCOUNTING_MODE=write` is active, raw `priority_create_record` / `priority_update_record` / `priority_add_line` / `priority_delete_line` are blocked on sensitive accounting forms unless explicitly exempted.
+- **Zero-PII repository gate:** `npm run check:privacy` enforces placeholder-only fixtures and blocks real IDs, tokens, or tenant data from ever entering Git.
+
+### Tiers & Tools (26)
+
+| Tier | Mode | Tools |
+|:-----|:----:|:------|
+| **T1 — Read-Only (9)** | `read` / `write` | `acct_readiness` · `acct_period_status` · `acct_reference_data` · `acct_bank_snapshot` · `acct_ledger` · `acct_je_find` · `acct_recon_workspace` · `acct_trial_balance` · `acct_vat_workpaper` |
+| **T2 — Reversible Drafts & Staging (10)** | `write` | `acct_bank_statement_sync` · `acct_je_draft` · `acct_je_discard` · `acct_je_round` · `acct_ap_invoice_draft` · `acct_ap_payment_draft` · `acct_ar_receipt_draft` · `acct_master_data_create` · `acct_bank_recon` · `acct_account_recon` |
+| **T3 — Irreversible Closers & Export (7)** | `write` + Approval v2 | `acct_je_post` · `acct_je_reverse` · `acct_ar_receipt_close` · `acct_ap_payment_close` · `acct_bank_recon_approve` · `acct_account_recon_approve` · `acct_vat_export` |
+
+### Built-In Accounting SOP Resources (5)
+
+Registered automatically when `PRIORITY_ACCOUNTING_MODE !== 'off'`:
+
+| URI | Workflow |
+|:----|:---------|
+| `priority://accounting/bank-cycle` | Daily bank & credit-card statement sync, JE drafting, posting & bank reconciliation |
+| `priority://accounting/vat-close` | Monthly closing checklist, VAT workpaper completeness & exact-cent PCN874 export |
+| `priority://accounting/ap-workflow` | AP supplier invoice, partial/full payment (`PAYFLAG='Y'` → `DEBIT`), and sub-ledger matching |
+| `priority://accounting/ar-workflow` | AR customer receipt, official PDF printing, clearing deposits & customer reconciliation |
+| `priority://accounting/reversals-and-recovery` | Draft discard, native storno (`STORNOFLAG`), payroll/opening JEs & quarantine recovery |
+
+### Enabling & Operator CLIs
+
+```bash
+# Try all 26 accounting tools offline in --demo sandbox (no Priority credentials needed)
+PRIORITY_ACCOUNTING_MODE=write PRIORITY_TOOL_PROFILE=accounting node scripts/start.mjs --demo
+
+# Run the read-only live readiness probe against a tenant (writes nothing)
+npm run probe:accounting
+
+# Run the operator pilot walkthrough (--no-network runs offline against the demo sandbox)
+npm run pilot:accounting -- --no-network
+
+# Verify zero-PII / zero-tenant-data hygiene across the repository
+npm run check:privacy
+```
+
+Key environment variables when enabling live accounting writes:
+- `PRIORITY_ACCOUNTING_MODE`: `off` (default) | `read` | `write`
+- `PRIORITY_TOOL_PROFILE=accounting`: focuses the tool surface on accounting + reusable core tools (`priority_ar_open_items`, `priority_customer_receipts_cheques`, `priority_close_invoice`, `priority_print_document`)
+- `PRIORITY_ACCOUNTING_STATE_DIR` / `PRIORITY_ACCOUNTING_EXPORT_DIR`: absolute directories **outside** any Git worktree (required for `write` mode / PCN874 private `0600` exports)
+- `PRIORITY_APPROVAL_DELIVERY`: `outofband` (default on `stdio`), `elicit`, `issuer` (required on `http`), or `inline` (`--demo` only)
+- `PRIORITY_ACCOUNTING_PILOT` / `PRIORITY_ACCOUNTING_ENABLED_TOOLS`: restrict live rollout to a single piloted tool or explicit allowlist
 
 ---
 
@@ -654,13 +726,18 @@ the step tools above; each guide names its tool and what stays with the owner.
 
 ---
 
-## MCP Resources (3)
+## MCP Resources (3 core + 5 opt-in accounting SOPs)
 
 | URI | Description |
 |:----|:------------|
 | `priority://schema/{entity}` | JSON schema of any entity |
 | `priority://company/info` | Current company metadata |
 | `priority://user/profile` | Current user and connection info |
+| `priority://accounting/bank-cycle` | *(Opt-in)* Daily bank & credit-card statement & reconciliation SOP |
+| `priority://accounting/vat-close` | *(Opt-in)* Monthly VAT closing checklist & PCN874 export SOP |
+| `priority://accounting/ap-workflow` | *(Opt-in)* AP supplier invoice, payment & sub-ledger reconciliation SOP |
+| `priority://accounting/ar-workflow` | *(Opt-in)* AR customer receipt, printing & reconciliation SOP |
+| `priority://accounting/reversals-and-recovery` | *(Opt-in)* Storno reversals, special JEs & quarantine recovery SOP |
 
 ---
 
@@ -821,10 +898,12 @@ See [docs/security.md](docs/security.md) for the full security guide.
 git clone https://github.com/assafch/Priority-Mcp.git
 cd Priority-Mcp
 npm install
-npm run dev        # Run with Node's TypeScript stripping
-npm test           # Vitest
-npm run lint       # Biome
-npm run inspect    # MCP Inspector
+npm run dev              # Run with Node's TypeScript stripping
+npm test                 # Vitest
+npm run lint             # Biome
+npm run check:privacy    # Zero-PII & zero-tenant-data repository gate
+npm run site:build       # Regenerate GitHub Pages showcase data
+npm run inspect          # MCP Inspector
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidelines.
@@ -839,17 +918,18 @@ src/
 ├── server.ts             # McpServer setup
 ├── config.ts             # Zod env validation
 ├── logger.ts             # Pino structured logging
-├── client/               # Priority OData HTTP client
+├── client/               # Priority OData HTTP client + Web SDK supervisor
 │   ├── priority-client.ts
 │   ├── odata-builder.ts  # Type-safe $filter/$expand/$select builder
 │   ├── auth.ts           # HTTP Basic + optional X-App-Id/X-App-Key headers
 │   ├── cache.ts          # In-memory LRU with TTL
 │   ├── rate-limit.ts     # Sliding window rate limiter
+│   ├── web-sdk-supervisor.ts # Isolated fork worker for Priority Web SDK procedures
 │   └── errors.ts         # Priority→MCP error mapping (surfaces status + body)
-├── tools/                # 126 MCP tools — generic.ts (building blocks) + one file per domain
-├── resources/            # 3 MCP resources
+├── tools/                # 128 core MCP tools + 26 opt-in accounting tools (tools/accounting/)
+├── resources/            # 3 core MCP resources (+ 5 accounting SOPs when opted in)
 ├── prompts/              # 5 MCP prompts
-└── lib/                  # Shared utilities (write-guard, sanitize, format)
+└── lib/                  # Shared utilities (write-guard, sanitize, format, lib/accounting/)
 ```
 
 ---

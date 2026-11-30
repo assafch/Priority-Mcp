@@ -2,8 +2,8 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { toMcpError } from '../client/errors.js';
 import type { PriorityClient } from '../client/priority-client.js';
-import { WebSdkSession, deriveWebSdkLoginConfig, loadWebSdk } from '../client/web-sdk.js';
 import type { Config } from '../config.js';
+import { defaultWebSdkGateway, getSharedWebSdkSession } from '../lib/sdk/gateway.js';
 import { textResult } from '../lib/write-guard.js';
 import {
   type FinalDeps,
@@ -72,19 +72,16 @@ export function registerImpfileFinalStepTools(
   injected: FinalDeps = {},
 ) {
   // The Web SDK is loaded and logged in only when a program tool actually needs it.
-  let session: WebSdkSession | undefined;
+  const usesSharedSdk = !injected.session;
   const deps: FinalDeps = {
     ...injected,
-    session:
-      injected.session ??
-      (() => {
-        session ??= new WebSdkSession(loadWebSdk(), deriveWebSdkLoginConfig(config));
-        return session;
-      }),
+    session: injected.session ?? (() => getSharedWebSdkSession(config)),
   };
-  const run = async (work: () => Promise<StepOutcome>) => {
+  const run = async (work: () => Promise<StepOutcome>, sdkLabel?: string) => {
     try {
-      return toResult(await work());
+      const outcome =
+        usesSharedSdk && sdkLabel ? await defaultWebSdkGateway.run(sdkLabel, work) : await work();
+      return toResult(outcome);
     } catch (err) {
       throw toMcpError(err);
     }
@@ -129,7 +126,11 @@ Next: bonded_release_draft.
 ${PROGRAM}
 ${CONTRACT}`,
     { impfnum, dryRun, probe, approvalCode },
-    (params) => run(() => closeImportFile(client, config, params, deps)),
+    (params) =>
+      run(
+        () => closeImportFile(client, config, params, deps),
+        !params.dryRun || params.probe ? 'impfile_close_run' : undefined,
+      ),
   );
 
   server.tool(
@@ -189,6 +190,10 @@ ${CONTRACT}`,
         .describe('Scan releases from this date, YYYY-MM-DD (default: the last 365 days)'),
       approvalCode,
     },
-    (params) => run(() => runCosting(client, config, params, deps)),
+    (params) =>
+      run(
+        () => runCosting(client, config, params, deps),
+        !params.dryRun || params.probe ? 'costing_run' : undefined,
+      ),
   );
 }

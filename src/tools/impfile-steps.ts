@@ -2,8 +2,8 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { toMcpError } from '../client/errors.js';
 import type { PriorityClient } from '../client/priority-client.js';
-import { WebSdkSession, deriveWebSdkLoginConfig, loadWebSdk } from '../client/web-sdk.js';
 import type { Config } from '../config.js';
+import { defaultWebSdkGateway, getSharedWebSdkSession } from '../lib/sdk/gateway.js';
 import { textResult } from '../lib/write-guard.js';
 import {
   type StepDeps,
@@ -57,19 +57,16 @@ export function registerImpfileStepTools(
   injected: StepDeps = {},
 ) {
   // The Web SDK is loaded and logged in only when a program tool actually needs it.
-  let session: WebSdkSession | undefined;
+  const usesSharedSdk = !injected.session;
   const deps: StepDeps = {
     ...injected,
-    session:
-      injected.session ??
-      (() => {
-        session ??= new WebSdkSession(loadWebSdk(), deriveWebSdkLoginConfig(config));
-        return session;
-      }),
+    session: injected.session ?? (() => getSharedWebSdkSession(config)),
   };
-  const run = async (work: () => Promise<StepOutcome>) => {
+  const run = async (work: () => Promise<StepOutcome>, sdkLabel?: string) => {
     try {
-      return toResult(await work());
+      const outcome =
+        usesSharedSdk && sdkLabel ? await defaultWebSdkGateway.run(sdkLabel, work) : await work();
+      return toResult(outcome);
     } catch (err) {
       throw toMcpError(err);
     }
@@ -182,7 +179,11 @@ the content → only that line is removed (on a closed file a 0 line is left, wi
 ${PROGRAM_CONTRACT}
 ${COMMON}`,
     programParams,
-    (params) => run(() => fillDetail(client, config, params, deps)),
+    (params) =>
+      run(
+        () => fillDetail(client, config, params, deps),
+        !params.dryRun || params.probe ? 'bonded_fill_detail' : undefined,
+      ),
   );
 
   server.tool(
@@ -198,7 +199,11 @@ The close itself ("סגירת התיק") is impfile_close_run, with the owner's 
 ${PROGRAM_CONTRACT}
 ${COMMON}`,
     programParams,
-    (params) => run(() => runLoadingCalc(client, config, params, deps)),
+    (params) =>
+      run(
+        () => runLoadingCalc(client, config, params, deps),
+        !params.dryRun || params.probe ? 'impfile_run_calc' : undefined,
+      ),
   );
 
   server.tool(
@@ -290,6 +295,10 @@ ${COMMON}`,
         .default(false)
         .describe('run although every line already carries costs (default: already-done)'),
     },
-    (params) => run(() => registerLineCosts(client, config, params, deps)),
+    (params) =>
+      run(
+        () => registerLineCosts(client, config, params, deps),
+        !params.dryRun || params.probe ? 'bonded_line_costs' : undefined,
+      ),
   );
 }

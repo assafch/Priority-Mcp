@@ -1,6 +1,7 @@
 import type { Config } from '../config.js';
+import { isAccountingToolEnabled } from './accounting/config.js';
 import { toolAllowed } from './capabilities.js';
-import { TOOL_DEFINITIONS } from './capability-definitions.js';
+import { ACCOUNTING_TOOL_DEFINITIONS, TOOL_DEFINITIONS } from './capability-definitions.js';
 export const OPERATIONS_TOOLS = new Set([
   'priority_healthcheck',
   'priority_get_capabilities',
@@ -28,12 +29,39 @@ export const OPERATIONS_TOOLS = new Set([
   'priority_get_open_debts',
   'priority_get_supplier',
 ]);
-export function effectiveTools(profile: 'full' | 'operations', config: Config): string[] {
-  return TOOL_DEFINITIONS.filter(
-    (d) =>
-      toolAllowed(config, d.name) &&
-      (profile === 'full' || (OPERATIONS_TOOLS.has(d.name) && d.implementation === 'implemented')),
-  ).map((d) => d.name);
+export const ACCOUNTING_PROFILE_BASE_TOOLS = new Set([
+  'priority_healthcheck',
+  'priority_get_capabilities',
+  'priority_get_current_user',
+  'priority_ar_open_items',
+  'priority_customer_receipts_cheques',
+  'priority_close_invoice',
+  'priority_print_document',
+]);
+
+export function effectiveTools(
+  profile: 'full' | 'operations' | 'accounting',
+  config: Config,
+): string[] {
+  const accountingDefs =
+    config.accounting && config.accounting.mode !== 'off'
+      ? ACCOUNTING_TOOL_DEFINITIONS.filter((d) =>
+          isAccountingToolEnabled(config.accounting, d.name, d.mode === 'read' ? 1 : 2),
+        )
+      : [];
+  return [...TOOL_DEFINITIONS, ...accountingDefs]
+    .filter((d) => {
+      if (!toolAllowed(config, d.name)) return false;
+      if (profile === 'full') return true;
+      if (profile === 'operations') {
+        return OPERATIONS_TOOLS.has(d.name) && d.implementation === 'implemented';
+      }
+      return (
+        (ACCOUNTING_PROFILE_BASE_TOOLS.has(d.name) || d.name.startsWith('acct_')) &&
+        d.implementation === 'implemented'
+      );
+    })
+    .map((d) => d.name);
 }
 /** Profile controls discovery only; explicit policy still applies to every component read. */
 export function dependenciesAllowed(config: Config, names: string[]): boolean {
@@ -113,14 +141,45 @@ const STEP_TOOLS: ReadonlySet<string> = new Set([
   'impfile_close_run',
   'bonded_release_finalize',
 ]);
+const ACCOUNTING_STEP_TOOLS: ReadonlySet<string> = new Set([
+  'acct_bank_statement_sync',
+  'acct_je_draft',
+  'acct_je_round',
+  'acct_je_discard',
+  'acct_je_post',
+  'acct_je_reverse',
+  'acct_ap_invoice_draft',
+  'acct_ap_payment_draft',
+  'acct_ap_payment_close',
+  'acct_ar_receipt_draft',
+  'acct_ar_receipt_close',
+  'acct_bank_recon',
+  'acct_bank_recon_approve',
+  'acct_account_recon',
+  'acct_account_recon_approve',
+  'acct_vat_export',
+]);
+
+const ACCOUNTING_REPORT_TOOLS: ReadonlySet<string> = new Set([
+  'acct_bank_snapshot',
+  'acct_ledger',
+  'acct_trial_balance',
+  'acct_vat_workpaper',
+]);
+
 /** The costing program runs on every part of the company: about a minute live, five allowed. */
 export const COSTING_TOOL_BUDGET_MS = 300_000;
 export function operationBudgetMsForTool(name: string): number | undefined {
   if (name === 'costing_run') return COSTING_TOOL_BUDGET_MS;
-  return STEP_TOOLS.has(name) ? STEP_TOOL_BUDGET_MS : undefined;
+  if (STEP_TOOLS.has(name) || ACCOUNTING_STEP_TOOLS.has(name)) return STEP_TOOL_BUDGET_MS;
+  return undefined;
 }
 
 export function workClassForTool(name: string): import('../runtime/types.js').WorkClass {
+  // Explicit accounting classification BEFORE legacy regex heuristics.
+  if (name === 'acct_readiness') return 'discovery';
+  if (ACCOUNTING_REPORT_TOOLS.has(name)) return 'report';
+  if (name.startsWith('acct_')) return 'interactive';
   if (
     [
       'priority_list_entities',

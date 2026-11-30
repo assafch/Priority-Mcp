@@ -202,8 +202,108 @@ export const TOOL_DEFINITIONS: ToolDefinition[] = rows.map(
     requiredForms,
   }),
 );
+
+/**
+ * Opt-in accounting connectivity tool definitions (kept separate from `TOOL_DEFINITIONS` so
+ * legacy capability lists and profiles stay byte-identical when `PRIORITY_ACCOUNTING_MODE=off`).
+ */
+const accountingRows: Array<
+  [string, string, ToolDefinition['mode'], ToolDefinition['implementation'], string[]]
+> = [
+  ['acct_readiness', 'accounting', 'read', 'implemented', []],
+  ['acct_period_status', 'accounting', 'read', 'implemented', ['ACCDATES']],
+  ['acct_reference_data', 'accounting', 'read', 'implemented', ['ACCOUNTS', 'CASH_BANKS']],
+  [
+    'acct_bank_snapshot',
+    'accounting',
+    'read',
+    'implemented',
+    ['CASH_BANKS', 'BANKPAGES', 'BANKLINESA', 'ACCOUNTS'],
+  ],
+  ['acct_ledger', 'accounting', 'read', 'implemented', ['ACCOUNTS']],
+  ['acct_je_find', 'accounting', 'read', 'implemented', ['FNCTRANS']],
+  ['acct_recon_workspace', 'accounting', 'read', 'implemented', ['BANKRECONSP']],
+  ['acct_trial_balance', 'accounting', 'read', 'implemented', ['ACCOUNTS']],
+  [
+    'acct_vat_workpaper',
+    'accounting',
+    'read',
+    'implemented',
+    ['AINVOICES', 'EINVOICES', 'CINVOICES', 'PINVOICES', 'FNCTRANS'],
+  ],
+  // Phase 2 — Tier 2 reversible draft writes & bank statement sync (write mode only)
+  [
+    'acct_bank_statement_sync',
+    'accounting',
+    'write',
+    'implemented',
+    ['CASH_BANKS', 'BANKPAGES', 'BANKLINESA', 'ACCDATES'],
+  ],
+  ['acct_je_draft', 'accounting', 'write', 'implemented', ['FNCTRANS', 'ACCOUNTS', 'ACCDATES']],
+  ['acct_je_discard', 'accounting', 'write', 'implemented', ['FNCTRANS']],
+  [
+    'acct_ap_invoice_draft',
+    'accounting',
+    'write',
+    'implemented',
+    ['PINVOICES', 'SUPPLIERS', 'ACCOUNTS', 'ACCDATES'],
+  ],
+  [
+    'acct_ar_receipt_draft',
+    'accounting',
+    'write',
+    'implemented',
+    ['TINVOICES', 'CUSTOMERS', 'CASH_BANKS', 'ACCDATES'],
+  ],
+  ['acct_master_data_create', 'accounting', 'write', 'implemented', ['SUPPLIERS', 'ACCOUNTS']],
+  // Phase 3 — First irreversible closers (Tier 3), AP payments, and FX rounding (write mode only)
+  ['acct_je_round', 'accounting', 'write', 'implemented', ['FNCTRANS']],
+  ['acct_je_post', 'accounting', 'write', 'implemented', ['FNCTRANS', 'ACCDATES']],
+  ['acct_ar_receipt_close', 'accounting', 'write', 'implemented', ['TINVOICES', 'ACCDATES']],
+  [
+    'acct_ap_payment_draft',
+    'accounting',
+    'write',
+    'implemented',
+    ['QINVOICES', 'SUPPLIERS', 'ACCOUNTS', 'ACCDATES'],
+  ],
+  ['acct_ap_payment_close', 'accounting', 'write', 'implemented', ['QINVOICES', 'ACCDATES']],
+  // Phase 4 — Bank & account reconciliations and native journal storno (write mode only)
+  ['acct_bank_recon', 'accounting', 'write', 'implemented', ['BANKRECONSP', 'BANKLINESA']],
+  [
+    'acct_bank_recon_approve',
+    'accounting',
+    'write',
+    'implemented',
+    ['BANKRECONSP', 'BANKLINESA', 'FNCTRANS'],
+  ],
+  ['acct_account_recon', 'accounting', 'write', 'implemented', ['ACCRECON', 'ACCOUNTS']],
+  ['acct_account_recon_approve', 'accounting', 'write', 'implemented', ['ACCRECON', 'ACCOUNTS']],
+  ['acct_je_reverse', 'accounting', 'write', 'implemented', ['FNCTRANS', 'BANKLINESA', 'ACCDATES']],
+  // Phase 5 — Official PCN874 VAT export (Tier 3, write mode only; completes all 26 core acct_* tools)
+  [
+    'acct_vat_export',
+    'accounting',
+    'write',
+    'implemented',
+    ['AINVOICES', 'EINVOICES', 'CINVOICES', 'PINVOICES', 'FNCTRANS'],
+  ],
+];
+
+export const ACCOUNTING_TOOL_DEFINITIONS: ToolDefinition[] = accountingRows.map(
+  ([name, domain, mode, implementation, requiredForms]) => ({
+    name,
+    domain,
+    mode,
+    implementation,
+    requiredForms,
+  }),
+);
+
 export const definitionFor = (name: string): ToolDefinition => {
-  const definition = TOOL_DEFINITIONS.find((tool) => tool.name === name);
+  const definition =
+    TOOL_DEFINITIONS.find((tool) => tool.name === name) ??
+    ACCOUNTING_TOOL_DEFINITIONS.find((tool) => tool.name === name);
   if (!definition) throw new Error(`Missing capability definition: ${name}`);
   return definition;
 };

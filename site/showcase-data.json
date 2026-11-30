@@ -1,16 +1,752 @@
 {
   "version": "0.3.0",
-  "generatedAt": "2026-11-29",
+  "generatedAt": "2026-11-30",
   "stats": {
-    "totalTools": 128,
-    "implementedTools": 104,
-    "readTools": 80,
-    "writeTools": 41,
+    "totalTools": 154,
+    "coreTools": 128,
+    "accountingTools": 26,
+    "accountingReadTools": 9,
+    "accountingDraftTools": 10,
+    "accountingCloserTools": 7,
+    "accountingResources": 5,
+    "implementedTools": 130,
+    "readTools": 89,
+    "writeTools": 58,
     "guideTools": 7,
-    "domains": 18,
+    "domains": 19,
     "importSteps": 12
   },
   "tools": [
+    {
+      "name": "acct_account_recon",
+      "summary": "Reversible Tier 2 sub-ledger/GL account reconciliation workspace steps (prepare=PREPACCRECON with HE/EN category mapping | stage=ACCRECON with setSearchFilter(ACCNAME) and narrow intermediate unbalanced-warning window on rows 1..n-1 | release). Enforces shared workspace mutex and exact zero-sum group invariant. dryRun=true by default.",
+      "description": "Reversible Tier 2 sub-ledger/GL account reconciliation workspace steps (prepare=PREPACCRECON with HE/EN category mapping | stage=ACCRECON with setSearchFilter(ACCNAME) and narrow intermediate unbalanced-warning window on rows 1..n-1 | release). Enforces shared workspace mutex and exact zero-sum group invariant. dryRun=true by default.",
+      "domain": "accounting",
+      "mode": "write",
+      "implementation": "implemented",
+      "forms": [
+        "ACCRECON",
+        "ACCOUNTS"
+      ],
+      "params": [
+        "action",
+        "accName",
+        "category",
+        "balDate",
+        "replaceWorkspace",
+        "holderId",
+        "expectedWorkspaceFingerprint",
+        "tempReconNum",
+        "rows",
+        "dryRun"
+      ],
+      "required": [
+        "action",
+        "accName"
+      ],
+      "optIn": "accounting",
+      "tier": "T2"
+    },
+    {
+      "name": "acct_account_recon_approve",
+      "summary": "IRREVERSIBLE Tier 3: Approve one staged zero-sum group in ACCRECON via CLOSEACCRECONI with bounded teardown. Authoritative readback verifies permanent RECONNUM > 0 in ARFNCITEMS4_SUBFORM AND absence from ARFNCITEMS3_SUBFORM (never relies on ACCRECON disappearance alone). dryRun=true by default.",
+      "description": "IRREVERSIBLE Tier 3: Approve one staged zero-sum group in ACCRECON via CLOSEACCRECONI with bounded teardown. Authoritative readback verifies permanent RECONNUM > 0 in ARFNCITEMS4_SUBFORM AND absence from ARFNCITEMS3_SUBFORM (never relies on ACCRECON disappearance alone). dryRun=true by default.",
+      "domain": "accounting",
+      "mode": "write",
+      "implementation": "implemented",
+      "forms": [
+        "ACCRECON",
+        "ACCOUNTS"
+      ],
+      "params": [
+        "accName",
+        "expectedWorkspaceFingerprint",
+        "tempReconNum",
+        "expectedRows",
+        "holderId",
+        "dryRun",
+        "approvalCode"
+      ],
+      "required": [
+        "accName",
+        "expectedWorkspaceFingerprint",
+        "tempReconNum",
+        "expectedRows"
+      ],
+      "optIn": "accounting",
+      "tier": "T3"
+    },
+    {
+      "name": "acct_ap_invoice_draft",
+      "summary": "Create a general/expense AP supplier invoice or credit memo DRAFT in PINVOICES + PINVOICEITEMS_SUBFORM (separate from import-file pinvoice_create). Enforces live (SUPNAME, BOOKNUM) duplicate guard, 9-digit SDINUMIT allocation validation when required, exact-cent VAT deductibility splits (full | partial | none), and uncached readback (never $select=VATFLAG). Finalize separately via priority_close_invoice. dryRun=true by default.",
+      "description": "Create a general/expense AP supplier invoice or credit memo DRAFT in PINVOICES + PINVOICEITEMS_SUBFORM (separate from import-file pinvoice_create). Enforces live (SUPNAME, BOOKNUM) duplicate guard, 9-digit SDINUMIT allocation validation when required, exact-cent VAT deductibility splits (full | partial | none), and uncached readback (never $select=VATFLAG). Finalize separately via priority_close_invoice. dryRun=true by default.",
+      "domain": "accounting",
+      "mode": "write",
+      "implementation": "implemented",
+      "forms": [
+        "PINVOICES",
+        "SUPPLIERS",
+        "ACCOUNTS",
+        "ACCDATES"
+      ],
+      "params": [
+        "supName",
+        "booknum",
+        "ivDate",
+        "debit",
+        "currency",
+        "details",
+        "detailsPolicy",
+        "allocation",
+        "vatMode",
+        "vatPartialRatio",
+        "netAmount",
+        "vatAmount",
+        "grossAmount",
+        "expenseAccount",
+        "partName",
+        "dryRun"
+      ],
+      "required": [
+        "supName",
+        "booknum",
+        "ivDate",
+        "details",
+        "vatMode",
+        "netAmount",
+        "vatAmount",
+        "grossAmount",
+        "expenseAccount"
+      ],
+      "optIn": "accounting",
+      "tier": "T2"
+    },
+    {
+      "name": "acct_ap_payment_close",
+      "summary": "IRREVERSIBLE Tier 3: Finalize supplier payment draft(s) in QINVOICES via CLOSEQIV. Refuses to close if any partial-payment row still has unedited full balance (PARTIAL_PAYMENT_DEBIT_NOT_EDITED) or TOTPRICE != sum(marks)+advance. Enforces PRIORITY_ACCOUNTING_DOC_BATCH_MAX (default 1, max 5), Approval v2, and uncached OData readback. dryRun=true by default.",
+      "description": "IRREVERSIBLE Tier 3: Finalize supplier payment draft(s) in QINVOICES via CLOSEQIV. Refuses to close if any partial-payment row still has unedited full balance (PARTIAL_PAYMENT_DEBIT_NOT_EDITED) or TOTPRICE != sum(marks)+advance. Enforces PRIORITY_ACCOUNTING_DOC_BATCH_MAX (default 1, max 5), Approval v2, and uncached OData readback. dryRun=true by default.",
+      "domain": "accounting",
+      "mode": "write",
+      "implementation": "implemented",
+      "forms": [
+        "QINVOICES",
+        "ACCDATES"
+      ],
+      "params": [
+        "items",
+        "dryRun",
+        "approvalCode"
+      ],
+      "required": [
+        "items"
+      ],
+      "optIn": "accounting",
+      "tier": "T3"
+    },
+    {
+      "name": "acct_ap_payment_draft",
+      "summary": "Create or safely resume a supplier payment / bank transfer DRAFT in QINVOICES + HFNCITEMS2 + HFNCITEMS via Web SDK. Enforces BOOKNUM duplicate guard, IVBALANCE >= paySum (OVERPAY refusal), two-step partial payment (PAYFLAG=\"Y\" then HFNCITEMS.DEBIT=paySum) with flagged-needs-debit-edit stage tracking, advance lines without writing ACCNAME, and uncached OData readback. dryRun=true by default.",
+      "description": "Create or safely resume a supplier payment / bank transfer DRAFT in QINVOICES + HFNCITEMS2 + HFNCITEMS via Web SDK. Enforces BOOKNUM duplicate guard, IVBALANCE >= paySum (OVERPAY refusal), two-step partial payment (PAYFLAG=\"Y\" then HFNCITEMS.DEBIT=paySum) with flagged-needs-debit-edit stage tracking, advance lines without writing ACCNAME, and uncached OData readback. dryRun=true by default.",
+      "domain": "accounting",
+      "mode": "write",
+      "implementation": "implemented",
+      "forms": [
+        "QINVOICES",
+        "SUPPLIERS",
+        "ACCOUNTS",
+        "ACCDATES"
+      ],
+      "params": [
+        "accName",
+        "cashName",
+        "booknum",
+        "ivDate",
+        "payDate",
+        "currency",
+        "details",
+        "detailsPolicy",
+        "marks",
+        "advance",
+        "resumeDraftIvnum",
+        "dryRun"
+      ],
+      "required": [
+        "accName",
+        "cashName",
+        "booknum",
+        "ivDate",
+        "payDate",
+        "details"
+      ],
+      "optIn": "accounting",
+      "tier": "T2"
+    },
+    {
+      "name": "acct_ar_receipt_close",
+      "summary": "IRREVERSIBLE Tier 3: Finalize customer receipt draft(s) in TINVOICES via CLOSETIV. Locates by CUSTNAME + STATDES=\"טיוטא\" (bypassing Priority 25.1+ IVNUM=T... search bug), verifies exact TOTPRICE and DIFF==0, applies bounded teardown, enforces PRIORITY_ACCOUNTING_DOC_BATCH_MAX (default 1, max 5), Approval v2, and uncached OData readback. dryRun=true by default.",
+      "description": "IRREVERSIBLE Tier 3: Finalize customer receipt draft(s) in TINVOICES via CLOSETIV. Locates by CUSTNAME + STATDES=\"טיוטא\" (bypassing Priority 25.1+ IVNUM=T... search bug), verifies exact TOTPRICE and DIFF==0, applies bounded teardown, enforces PRIORITY_ACCOUNTING_DOC_BATCH_MAX (default 1, max 5), Approval v2, and uncached OData readback. dryRun=true by default.",
+      "domain": "accounting",
+      "mode": "write",
+      "implementation": "implemented",
+      "forms": [
+        "TINVOICES",
+        "ACCDATES"
+      ],
+      "params": [
+        "items",
+        "dryRun",
+        "approvalCode"
+      ],
+      "required": [
+        "items"
+      ],
+      "optIn": "accounting",
+      "tier": "T3"
+    },
+    {
+      "name": "acct_ar_receipt_draft",
+      "summary": "Create a customer receipt DRAFT in TINVOICES + TPAYMENT_SUBFORM (+ optional TFNCITEMS_SUBFORM). Enforces live uncached duplicate protection on cheque tuples (BANKCODE, BRANCH, PAYACCOUNT, CARDNUM) and transfer/card references, and verifies TOTPRICE and DIFF==0 on readback. dryRun=true by default.",
+      "description": "Create a customer receipt DRAFT in TINVOICES + TPAYMENT_SUBFORM (+ optional TFNCITEMS_SUBFORM). Enforces live uncached duplicate protection on cheque tuples (BANKCODE, BRANCH, PAYACCOUNT, CARDNUM) and transfer/card references, and verifies TOTPRICE and DIFF==0 on readback. dryRun=true by default.",
+      "domain": "accounting",
+      "mode": "write",
+      "implementation": "implemented",
+      "forms": [
+        "TINVOICES",
+        "CUSTOMERS",
+        "CASH_BANKS",
+        "ACCDATES"
+      ],
+      "params": [
+        "custName",
+        "cashName",
+        "ivDate",
+        "currency",
+        "details",
+        "detailsPolicy",
+        "payments",
+        "allocations",
+        "lookbackDays",
+        "dryRun"
+      ],
+      "required": [
+        "custName",
+        "cashName",
+        "ivDate",
+        "payments"
+      ],
+      "optIn": "accounting",
+      "tier": "T2"
+    },
+    {
+      "name": "acct_bank_recon",
+      "summary": "Reversible Tier 2 bank/card reconciliation workspace steps (prepare=PREPBANKRECON | auto=BANKRECON | stage=BANKRECONSP+CLOSEBANKRECONISP | release). Enforces shared workspace mutex, 15-min advisory reservation, replaceWorkspace=true on occupied workspaces, exact-cent zero-sum groups within one cashbook, and SDK<->OData sign normalization. dryRun=true by default.",
+      "description": "Reversible Tier 2 bank/card reconciliation workspace steps (prepare=PREPBANKRECON | auto=BANKRECON | stage=BANKRECONSP+CLOSEBANKRECONISP | release). Enforces shared workspace mutex, 15-min advisory reservation, replaceWorkspace=true on occupied workspaces, exact-cent zero-sum groups within one cashbook, and SDK<->OData sign normalization. dryRun=true by default.",
+      "domain": "accounting",
+      "mode": "write",
+      "implementation": "implemented",
+      "forms": [
+        "BANKRECONSP",
+        "BANKLINESA"
+      ],
+      "params": [
+        "action",
+        "cashName",
+        "untilDate",
+        "replaceWorkspace",
+        "holderId",
+        "acceptWarnings",
+        "methodName",
+        "methodOption",
+        "expectedWorkspaceFingerprint",
+        "groups",
+        "dryRun"
+      ],
+      "required": [
+        "action",
+        "cashName"
+      ],
+      "optIn": "accounting",
+      "tier": "T2"
+    },
+    {
+      "name": "acct_bank_recon_approve",
+      "summary": "IRREVERSIBLE Tier 3: Approve all staged bank/card reconciliation groups via CLOSEBANKRECON. Fingerprint binds ALL staged groups in BANKRECONSP and refuses WORKSPACE_EXTRA_GROUPS if any unapproved staged group exists. Authoritative readback verifies BANKLINESA.ERECONNUM > 0 on every expected bank line (+ optional FNCITEMS_SUBFORM journal lines). dryRun=true by default.",
+      "description": "IRREVERSIBLE Tier 3: Approve all staged bank/card reconciliation groups via CLOSEBANKRECON. Fingerprint binds ALL staged groups in BANKRECONSP and refuses WORKSPACE_EXTRA_GROUPS if any unapproved staged group exists. Authoritative readback verifies BANKLINESA.ERECONNUM > 0 on every expected bank line (+ optional FNCITEMS_SUBFORM journal lines). dryRun=true by default.",
+      "domain": "accounting",
+      "mode": "write",
+      "implementation": "implemented",
+      "forms": [
+        "BANKRECONSP",
+        "BANKLINESA",
+        "FNCTRANS"
+      ],
+      "params": [
+        "cashName",
+        "expectedWorkspaceFingerprint",
+        "expectedStagedGroupNums",
+        "expectedBankLines",
+        "expectedJournalFncnums",
+        "holderId",
+        "dryRun",
+        "approvalCode"
+      ],
+      "required": [
+        "cashName",
+        "expectedWorkspaceFingerprint",
+        "expectedStagedGroupNums",
+        "expectedBankLines"
+      ],
+      "optIn": "accounting",
+      "tier": "T3"
+    },
+    {
+      "name": "acct_bank_snapshot",
+      "summary": "Unified read-only snapshot for ONE bank or credit-card cashbook: statement pages with exact-cent OPENBAL+CREDIT-DEBIT==CLOSEBAL & chain checks, unreconciled BANKLINESA lines, multi-year open GL book lines (ARFNCITEMS3_SUBFORM / ACCFNCITEMS2_SUBFORM — never single-year ACCFNCITEMS_SUBFORM), compact reconciled aggregates, and exact-cent match candidates. Totals are locked before 24KB display trimming.",
+      "description": "Unified read-only snapshot for ONE bank or credit-card cashbook: statement pages with exact-cent OPENBAL+CREDIT-DEBIT==CLOSEBAL & chain checks, unreconciled BANKLINESA lines, multi-year open GL book lines (ARFNCITEMS3_SUBFORM / ACCFNCITEMS2_SUBFORM — never single-year ACCFNCITEMS_SUBFORM), compact reconciled aggregates, and exact-cent match candidates. Totals are locked before 24KB display trimming.",
+      "domain": "accounting",
+      "mode": "read",
+      "implementation": "implemented",
+      "forms": [
+        "CASH_BANKS",
+        "BANKPAGES",
+        "BANKLINESA",
+        "ACCOUNTS"
+      ],
+      "params": [
+        "cashName",
+        "year",
+        "fromDate",
+        "toDate",
+        "sections",
+        "maxPages"
+      ],
+      "required": [
+        "cashName"
+      ],
+      "optIn": "accounting",
+      "tier": "T1"
+    },
+    {
+      "name": "acct_bank_statement_sync",
+      "summary": "Idempotently create or append missing lines to a Priority BANKPAGES statement (+ PATCH CLOSEBAL on the latest open page only). Enforces exact-cent OPENBAL+CREDIT-DEBIT==CLOSEBAL, balance-chain continuity, credit-card OPENBAL=0 & settlementGate, and refuses to alter reconciled lines or late lines in closed months. dryRun=true by default; blocked in PRIORITY_READ_ONLY.",
+      "description": "Idempotently create or append missing lines to a Priority BANKPAGES statement (+ PATCH CLOSEBAL on the latest open page only). Enforces exact-cent OPENBAL+CREDIT-DEBIT==CLOSEBAL, balance-chain continuity, credit-card OPENBAL=0 & settlementGate, and refuses to alter reconciled lines or late lines in closed months. dryRun=true by default; blocked in PRIORITY_READ_ONLY.",
+      "domain": "accounting",
+      "mode": "write",
+      "implementation": "implemented",
+      "forms": [
+        "CASH_BANKS",
+        "BANKPAGES",
+        "BANKLINESA",
+        "ACCDATES"
+      ],
+      "params": [
+        "cashName",
+        "bpYear",
+        "bpNumA",
+        "curDate",
+        "openBal",
+        "closeBal",
+        "currency",
+        "lines",
+        "isCreditCard",
+        "settlementGate",
+        "detailsPolicy",
+        "dryRun"
+      ],
+      "required": [
+        "cashName",
+        "bpYear",
+        "bpNumA",
+        "curDate",
+        "openBal",
+        "closeBal",
+        "lines"
+      ],
+      "optIn": "accounting",
+      "tier": "T2"
+    },
+    {
+      "name": "acct_je_discard",
+      "summary": "Delete ONE unposted temporary journal entry draft (^T\\d+$) from FNCTRANS after verifying FINAL is empty, FNCREF and total match exactly, and no acct_je_post attempt is quarantined. Refuses permanent entries (use acct_je_reverse). dryRun=true by default.",
+      "description": "Delete ONE unposted temporary journal entry draft (^T\\d+$) from FNCTRANS after verifying FINAL is empty, FNCREF and total match exactly, and no acct_je_post attempt is quarantined. Refuses permanent entries (use acct_je_reverse). dryRun=true by default.",
+      "domain": "accounting",
+      "mode": "write",
+      "implementation": "implemented",
+      "forms": [
+        "FNCTRANS"
+      ],
+      "params": [
+        "fncnum",
+        "expectedFncRef",
+        "expectedTotal",
+        "dryRun"
+      ],
+      "required": [
+        "fncnum",
+        "expectedFncRef",
+        "expectedTotal"
+      ],
+      "optIn": "accounting",
+      "tier": "T2"
+    },
+    {
+      "name": "acct_je_draft",
+      "summary": "Create a reversible temporary Priority journal entry draft (T<digits> in FNCTRANS + FNCITEMS_SUBFORM / Web SDK FNCITEMS) in modes: local | vatSplit | fx | transfer | deposit | payroll | recurring | opening | lateMemo | swapReversal. Enforces exact-cent balance, deterministic 16-char FNCREF + 48-char BOOKNUM idempotency across all years, reserved-pattern blocking, ERECONNUM>0 bank-line lock, zero-P&L inter-bank transfers, FX CODE3/DEBIT5/CREDIT5 validation, opening-bank-line refusal, and physical-cheque deposit refusal. dryRun=true by default.",
+      "description": "Create a reversible temporary Priority journal entry draft (T<digits> in FNCTRANS + FNCITEMS_SUBFORM / Web SDK FNCITEMS) in modes: local | vatSplit | fx | transfer | deposit | payroll | recurring | opening | lateMemo | swapReversal. Enforces exact-cent balance, deterministic 16-char FNCREF + 48-char BOOKNUM idempotency across all years, reserved-pattern blocking, ERECONNUM>0 bank-line lock, zero-P&L inter-bank transfers, FX CODE3/DEBIT5/CREDIT5 validation, opening-bank-line refusal, and physical-cheque deposit refusal. dryRun=true by default.",
+      "domain": "accounting",
+      "mode": "write",
+      "implementation": "implemented",
+      "forms": [
+        "FNCTRANS",
+        "ACCOUNTS",
+        "ACCDATES"
+      ],
+      "params": [
+        "mode",
+        "balDate",
+        "curDate",
+        "vatDate",
+        "pattern",
+        "details",
+        "detailsPolicy",
+        "lines",
+        "fx",
+        "bankLine",
+        "transfer",
+        "deposit",
+        "payroll",
+        "recurring",
+        "opening",
+        "swapReversal",
+        "explicitRef",
+        "allowReconciledMemo",
+        "dryRun"
+      ],
+      "required": [
+        "mode",
+        "balDate",
+        "details"
+      ],
+      "optIn": "accounting",
+      "tier": "T2"
+    },
+    {
+      "name": "acct_je_find",
+      "summary": "Find journal entries in FNCTRANS (+ optional FNCITEMS_SUBFORM lines) across ALL years — drafts (T*) and posted finals — by FNCNUM, FNCREF (including alternate/legacy refs), BOOKNUM/BOOKNUM2, pattern, or BALDATE range. Flags half-state drafts and computes exact-cent totals.",
+      "description": "Find journal entries in FNCTRANS (+ optional FNCITEMS_SUBFORM lines) across ALL years — drafts (T*) and posted finals — by FNCNUM, FNCREF (including alternate/legacy refs), BOOKNUM/BOOKNUM2, pattern, or BALDATE range. Flags half-state drafts and computes exact-cent totals.",
+      "domain": "accounting",
+      "mode": "read",
+      "implementation": "implemented",
+      "forms": [
+        "FNCTRANS"
+      ],
+      "params": [
+        "fncnum",
+        "fncRef",
+        "altFncRefs",
+        "booknum",
+        "fromDate",
+        "toDate",
+        "pattern",
+        "draftsOnly",
+        "finalOnly",
+        "includeLines",
+        "maxPages"
+      ],
+      "required": [],
+      "optIn": "accounting",
+      "tier": "T1"
+    },
+    {
+      "name": "acct_je_post",
+      "summary": "IRREVERSIBLE Tier 3: Post temporary journal draft(s) (^T\\d+$) to permanent posted entries via CLOSEFNC in the isolated Web SDK worker. Enforces strict single-field FNCTRANS.FNCNUM dialog contract (replaces wildcard default with exact ^T\\d+$ + op:0), PRIORITY_ACCOUNTING_JE_BATCH_MAX cap (default 1, max 15), Approval v2, ACCDATES open period, stop-on-first-non-done batching, and uncached OData readback. dryRun=true by default.",
+      "description": "IRREVERSIBLE Tier 3: Post temporary journal draft(s) (^T\\d+$) to permanent posted entries via CLOSEFNC in the isolated Web SDK worker. Enforces strict single-field FNCTRANS.FNCNUM dialog contract (replaces wildcard default with exact ^T\\d+$ + op:0), PRIORITY_ACCOUNTING_JE_BATCH_MAX cap (default 1, max 15), Approval v2, ACCDATES open period, stop-on-first-non-done batching, and uncached OData readback. dryRun=true by default.",
+      "domain": "accounting",
+      "mode": "write",
+      "implementation": "implemented",
+      "forms": [
+        "FNCTRANS",
+        "ACCDATES"
+      ],
+      "params": [
+        "items",
+        "dryRun",
+        "approvalCode"
+      ],
+      "required": [
+        "items"
+      ],
+      "optIn": "accounting",
+      "tier": "T3"
+    },
+    {
+      "name": "acct_je_reverse",
+      "summary": "IRREVERSIBLE Tier 3: Reverse a permanently posted journal entry via Priority native storno preserving STORNOFLAG=\"Y\" and STOFNCNUM link. Enforces ACCDATES open period, explicit vatDate when original touches VAT, and bankLineLocked refusal when linked bank line has ERECONNUM > 0. For unposted drafts use acct_je_discard; for draft swap fallback use acct_je_draft(mode=\"swapReversal\"). dryRun=true by default.",
+      "description": "IRREVERSIBLE Tier 3: Reverse a permanently posted journal entry via Priority native storno preserving STORNOFLAG=\"Y\" and STOFNCNUM link. Enforces ACCDATES open period, explicit vatDate when original touches VAT, and bankLineLocked refusal when linked bank line has ERECONNUM > 0. For unposted drafts use acct_je_discard; for draft swap fallback use acct_je_draft(mode=\"swapReversal\"). dryRun=true by default.",
+      "domain": "accounting",
+      "mode": "write",
+      "implementation": "implemented",
+      "forms": [
+        "FNCTRANS",
+        "BANKLINESA",
+        "ACCDATES"
+      ],
+      "params": [
+        "originalFncnum",
+        "reversalDate",
+        "vatDate",
+        "linkedBankLine",
+        "dryRun",
+        "approvalCode"
+      ],
+      "required": [
+        "originalFncnum",
+        "reversalDate"
+      ],
+      "optIn": "accounting",
+      "tier": "T3"
+    },
+    {
+      "name": "acct_je_round",
+      "summary": "Balance a temporary FX journal draft (^T\\d+$) whose local-currency rounding gap is strictly <= 0.05 on PRIORITY_FX_ROUNDING_ACCOUNT. Forbidden when explicit DEBIT1/CREDIT1 amounts were supplied; verifies DEBIT5/CREDIT5 remain unchanged on readback. dryRun=true by default.",
+      "description": "Balance a temporary FX journal draft (^T\\d+$) whose local-currency rounding gap is strictly <= 0.05 on PRIORITY_FX_ROUNDING_ACCOUNT. Forbidden when explicit DEBIT1/CREDIT1 amounts were supplied; verifies DEBIT5/CREDIT5 remain unchanged on readback. dryRun=true by default.",
+      "domain": "accounting",
+      "mode": "write",
+      "implementation": "implemented",
+      "forms": [
+        "FNCTRANS"
+      ],
+      "params": [
+        "fncnum",
+        "expectedFncRef",
+        "roundingAccount",
+        "explicitLocalAmountsProvided",
+        "details",
+        "dryRun"
+      ],
+      "required": [
+        "fncnum",
+        "expectedFncRef"
+      ],
+      "optIn": "accounting",
+      "tier": "T2"
+    },
+    {
+      "name": "acct_ledger",
+      "summary": "Read multi-year GL or sub-ledger movements and monthly balances for any Priority account (ACCOUNTS). Uses multi-year ACCFNCITEMS2_SUBFORM (never single-year ACCFNCITEMS_SUBFORM), ARFNCITEMS3_SUBFORM (open), ARFNCITEMS4_SUBFORM (reconciled), and FNCBAL_SUBFORM (monthly balances) with exact integer-cent totals.",
+      "description": "Read multi-year GL or sub-ledger movements and monthly balances for any Priority account (ACCOUNTS). Uses multi-year ACCFNCITEMS2_SUBFORM (never single-year ACCFNCITEMS_SUBFORM), ARFNCITEMS3_SUBFORM (open), ARFNCITEMS4_SUBFORM (reconciled), and FNCBAL_SUBFORM (monthly balances) with exact integer-cent totals.",
+      "domain": "accounting",
+      "mode": "read",
+      "implementation": "implemented",
+      "forms": [
+        "ACCOUNTS"
+      ],
+      "params": [
+        "accName",
+        "view",
+        "fromDate",
+        "toDate",
+        "includeFx",
+        "maxPages"
+      ],
+      "required": [
+        "accName"
+      ],
+      "optIn": "accounting",
+      "tier": "T1"
+    },
+    {
+      "name": "acct_master_data_create",
+      "summary": "Idempotently create a Priority SUPPLIERS vendor or ACCOUNTS GL card. For suppliers, checks exact SUPNAME plus live tax-ID and normalized-name collisions (refuses DUPLICATE_CANDIDATE rather than auto-merging). For GL accounts, requires an explicit section and checks ACCNAME/OLDNAME. dryRun=true by default.",
+      "description": "Idempotently create a Priority SUPPLIERS vendor or ACCOUNTS GL card. For suppliers, checks exact SUPNAME plus live tax-ID and normalized-name collisions (refuses DUPLICATE_CANDIDATE rather than auto-merging). For GL accounts, requires an explicit section and checks ACCNAME/OLDNAME. dryRun=true by default.",
+      "domain": "accounting",
+      "mode": "write",
+      "implementation": "implemented",
+      "forms": [
+        "SUPPLIERS",
+        "ACCOUNTS"
+      ],
+      "params": [
+        "kind",
+        "supName",
+        "supDes",
+        "vatNum",
+        "countryName",
+        "accName",
+        "accDes",
+        "section",
+        "oldName",
+        "cashName",
+        "currency",
+        "dryRun"
+      ],
+      "required": [
+        "kind"
+      ],
+      "optIn": "accounting",
+      "tier": "T2"
+    },
+    {
+      "name": "acct_period_status",
+      "summary": "Uncached read of Priority accounting periods (ACCDATES). Classifies each requested date as open | closed | unknown (failing closed on unknown) and optionally runs a read-only month-end closing checklist (checklist=true: open T* drafts, unreconciled bank lines, trial balance diff, and VAT workpaper/GL cross-check).",
+      "description": "Uncached read of Priority accounting periods (ACCDATES). Classifies each requested date as open | closed | unknown (failing closed on unknown) and optionally runs a read-only month-end closing checklist (checklist=true: open T* drafts, unreconciled bank lines, trial balance diff, and VAT workpaper/GL cross-check).",
+      "domain": "accounting",
+      "mode": "read",
+      "implementation": "implemented",
+      "forms": [
+        "ACCDATES"
+      ],
+      "params": [
+        "dates",
+        "year",
+        "checklist",
+        "fromDate",
+        "toDate",
+        "cashNames"
+      ],
+      "required": [],
+      "optIn": "accounting",
+      "tier": "T1"
+    },
+    {
+      "name": "acct_readiness",
+      "summary": "Live read-only accounting readiness probe. Checks FORMLIMITED OData availability on accounting forms ($top=1), optional $metadata maxLength overrides, sanitized accounting configuration, local quarantine/attempt state, and optional read-only Web SDK connectivity. Never mutates Priority and never runs procStart.",
+      "description": "Live read-only accounting readiness probe. Checks FORMLIMITED OData availability on accounting forms ($top=1), optional $metadata maxLength overrides, sanitized accounting configuration, local quarantine/attempt state, and optional read-only Web SDK connectivity. Never mutates Priority and never runs procStart.",
+      "domain": "accounting",
+      "mode": "read",
+      "implementation": "implemented",
+      "forms": [],
+      "params": [
+        "sections",
+        "forms",
+        "attemptLimit"
+      ],
+      "required": [],
+      "optIn": "accounting",
+      "tier": "T1"
+    },
+    {
+      "name": "acct_recon_workspace",
+      "summary": "Read Priority's shared reconciliation workspace under the short cross-process workspace mutex (kind='bank' reads BANKRECONSP and normalizes SDK sign inversion to canonical OData sign; kind='account' reads ACCRECON filtered by required accName). Returns staged groups and a deterministic 64-hex workspaceFingerprint.",
+      "description": "Read Priority's shared reconciliation workspace under the short cross-process workspace mutex (kind='bank' reads BANKRECONSP and normalizes SDK sign inversion to canonical OData sign; kind='account' reads ACCRECON filtered by required accName). Returns staged groups and a deterministic 64-hex workspaceFingerprint.",
+      "domain": "accounting",
+      "mode": "read",
+      "implementation": "implemented",
+      "forms": [
+        "BANKRECONSP"
+      ],
+      "params": [
+        "kind",
+        "accName",
+        "maxPages"
+      ],
+      "required": [
+        "kind"
+      ],
+      "optIn": "accounting",
+      "tier": "T1"
+    },
+    {
+      "name": "acct_reference_data",
+      "summary": "Read accounting master catalogs (accounts, cashbooks, patterns, btcodes, reconMethods, reconTypes) with exact-cent balances and automatic Web SDK fallback when FORMLIMITED is OFF.",
+      "description": "Read accounting master catalogs (accounts, cashbooks, patterns, btcodes, reconMethods, reconTypes) with exact-cent balances and automatic Web SDK fallback when FORMLIMITED is OFF.",
+      "domain": "accounting",
+      "mode": "read",
+      "implementation": "implemented",
+      "forms": [
+        "ACCOUNTS",
+        "CASH_BANKS"
+      ],
+      "params": [
+        "catalog",
+        "prefix",
+        "maxPages"
+      ],
+      "required": [
+        "catalog"
+      ],
+      "optIn": "accounting",
+      "tier": "T1"
+    },
+    {
+      "name": "acct_trial_balance",
+      "summary": "Read exact-cent trial balance for a period: tries native TRIALBAL (OData -> SDK), then derived period aggregation from FNCBAL_SUBFORM/FNCBAL2_SUBFORM (explicitly marked mode='derived'). Refuses with NEED_PERIOD_BALANCE rather than substituting current ACCOUNTS.BALANCE1 for historical periods.",
+      "description": "Read exact-cent trial balance for a period: tries native TRIALBAL (OData -> SDK), then derived period aggregation from FNCBAL_SUBFORM/FNCBAL2_SUBFORM (explicitly marked mode='derived'). Refuses with NEED_PERIOD_BALANCE rather than substituting current ACCOUNTS.BALANCE1 for historical periods.",
+      "domain": "accounting",
+      "mode": "read",
+      "implementation": "implemented",
+      "forms": [
+        "ACCOUNTS"
+      ],
+      "params": [
+        "fromDate",
+        "toDate",
+        "section",
+        "includeZeroBalances",
+        "allowDerived",
+        "maxPages"
+      ],
+      "required": [
+        "fromDate",
+        "toDate"
+      ],
+      "optIn": "accounting",
+      "tier": "T1"
+    },
+    {
+      "name": "acct_vat_export",
+      "summary": "IRREVERSIBLE Tier 3: Export PCN874 + HTML VAT report via NVATINTERFACE inside the isolated Web SDK worker using active netfiles session cookies. Saves files privately to PRIORITY_ACCOUNTING_EXPORT_DIR (outside Git), returns relative path/size/SHA-256, and cross-checks exact integer-cent totals against acct_vat_workpaper (any 0.01 gap returns incomplete). Never submits to the Tax Authority. dryRun=true by default.",
+      "description": "IRREVERSIBLE Tier 3: Export PCN874 + HTML VAT report via NVATINTERFACE inside the isolated Web SDK worker using active netfiles session cookies. Saves files privately to PRIORITY_ACCOUNTING_EXPORT_DIR (outside Git), returns relative path/size/SHA-256, and cross-checks exact integer-cent totals against acct_vat_workpaper (any 0.01 gap returns incomplete). Never submits to the Tax Authority. dryRun=true by default.",
+      "domain": "accounting",
+      "mode": "write",
+      "implementation": "implemented",
+      "forms": [
+        "AINVOICES",
+        "EINVOICES",
+        "CINVOICES",
+        "PINVOICES",
+        "FNCTRANS"
+      ],
+      "params": [
+        "fromDate",
+        "toDate",
+        "dryRun",
+        "approvalCode"
+      ],
+      "required": [
+        "fromDate",
+        "toDate"
+      ],
+      "optIn": "accounting",
+      "tier": "T3"
+    },
+    {
+      "name": "acct_vat_workpaper",
+      "summary": "Exact integer-cent VAT workpaper across final AINVOICES, EINVOICES, CINVOICES, PINVOICES, and configured VAT GL accounts (ACCFNCITEMS2_SUBFORM). If ANY source fails or is truncated, returns status='incomplete' (isError=true) and sets reportableNetVat=null — never reports a net VAT figure on partial data.",
+      "description": "Exact integer-cent VAT workpaper across final AINVOICES, EINVOICES, CINVOICES, PINVOICES, and configured VAT GL accounts (ACCFNCITEMS2_SUBFORM). If ANY source fails or is truncated, returns status='incomplete' (isError=true) and sets reportableNetVat=null — never reports a net VAT figure on partial data.",
+      "domain": "accounting",
+      "mode": "read",
+      "implementation": "implemented",
+      "forms": [
+        "AINVOICES",
+        "EINVOICES",
+        "CINVOICES",
+        "PINVOICES",
+        "FNCTRANS"
+      ],
+      "params": [
+        "fromDate",
+        "toDate",
+        "vatAccounts",
+        "maxPages"
+      ],
+      "required": [
+        "fromDate",
+        "toDate"
+      ],
+      "optIn": "accounting",
+      "tier": "T1"
+    },
     {
       "name": "priority_create_activity",
       "summary": "[UNAVAILABLE: no validated implementation; returns explanation only] Log a new CRM activity (call, email, meeting) against a customer.",
@@ -2506,6 +3242,33 @@
       ]
     }
   ],
+  "accountingResources": [
+    {
+      "uri": "priority://accounting/ap-workflow",
+      "name": "acct-sop-ap-workflow",
+      "description": "Accounts Payable supplier invoice, partial/full payment, and sub-ledger reconciliation workflow"
+    },
+    {
+      "uri": "priority://accounting/ar-workflow",
+      "name": "acct-sop-ar-workflow",
+      "description": "Accounts Receivable customer receipt, printing, clearing deposits, and reconciliation workflow"
+    },
+    {
+      "uri": "priority://accounting/bank-cycle",
+      "name": "acct-sop-bank-cycle",
+      "description": "End-to-end daily bank and credit-card statement & reconciliation workflow"
+    },
+    {
+      "uri": "priority://accounting/reversals-and-recovery",
+      "name": "acct-sop-reversals-and-recovery",
+      "description": "Storno reversals, draft discard, payroll/opening JEs, and quarantine recovery workflow"
+    },
+    {
+      "uri": "priority://accounting/vat-close",
+      "name": "acct-sop-vat-close",
+      "description": "Monthly/bi-monthly VAT reconciliation, closing checklist, and PCN874 export workflow"
+    }
+  ],
   "snapshots": {
     "whoami": {
       "tool": "priority_get_current_user",
@@ -2668,7 +3431,7 @@
         "orders": [
           {
             "ORDNAME": "SO2600103",
-            "CURDATE": "2026-11-28T00:00:00Z",
+            "CURDATE": "2026-11-29T00:00:00Z",
             "CUSTNAME": "C1003",
             "CDES": "Crestline Hospitality",
             "ORDSTATUSDES": "Confirmed",
@@ -2678,7 +3441,7 @@
           },
           {
             "ORDNAME": "SO2600102",
-            "CURDATE": "2026-11-27T00:00:00Z",
+            "CURDATE": "2026-11-28T00:00:00Z",
             "CUSTNAME": "C1002",
             "CDES": "Beacon Retail Group (HQ)",
             "ORDSTATUSDES": "Draft",
@@ -2688,7 +3451,7 @@
           },
           {
             "ORDNAME": "SO2600101",
-            "CURDATE": "2026-11-25T00:00:00Z",
+            "CURDATE": "2026-11-26T00:00:00Z",
             "CUSTNAME": "C1001",
             "CDES": "Acme Industrial Supply",
             "ORDSTATUSDES": "Confirmed",
@@ -2698,7 +3461,7 @@
           },
           {
             "ORDNAME": "SO2600104",
-            "CURDATE": "2026-11-23T00:00:00Z",
+            "CURDATE": "2026-11-24T00:00:00Z",
             "CUSTNAME": "C1004",
             "CDES": "Delta Construction Co.",
             "ORDSTATUSDES": "On Hold",
@@ -2770,12 +3533,12 @@
         "meta": {
           "source": "Priority read observations",
           "complete": null,
-          "traceId": "e4534e40-e6d1-4291-a9dd-58e24b7c4ffe",
+          "traceId": "0763649a-0c51-4c06-8b3f-5a63dbfacb9e",
           "nextCursor": null,
           "warnings": [],
-          "observedAt": "2026-11-29T21:13:46.870Z",
-          "firstObservedAt": "2026-11-29T21:13:46.870Z",
-          "lastObservedAt": "2026-11-29T21:13:46.870Z",
+          "observedAt": "2026-11-30T10:08:30.035Z",
+          "firstObservedAt": "2026-11-30T10:08:30.035Z",
+          "lastObservedAt": "2026-11-30T10:08:30.035Z",
           "freshness": "live",
           "ageMs": 0,
           "liveReads": 1,
@@ -2811,12 +3574,12 @@
         "meta": {
           "source": "Priority read observations",
           "complete": null,
-          "traceId": "48030ef2-673e-41e0-8282-8ef15e08b64c",
+          "traceId": "7c367de2-9bbe-448c-a9fa-49ac3c7815e1",
           "nextCursor": null,
           "warnings": [],
-          "observedAt": "2026-11-29T21:13:46.871Z",
-          "firstObservedAt": "2026-11-29T21:13:46.871Z",
-          "lastObservedAt": "2026-11-29T21:13:46.871Z",
+          "observedAt": "2026-11-30T10:08:30.035Z",
+          "firstObservedAt": "2026-11-30T10:08:30.035Z",
+          "lastObservedAt": "2026-11-30T10:08:30.035Z",
           "freshness": "live",
           "ageMs": 0,
           "liveReads": 1,
@@ -2852,12 +3615,12 @@
         "meta": {
           "source": "Priority read observations",
           "complete": null,
-          "traceId": "a40bbd1e-5e71-4f52-9959-fe9fa703146f",
+          "traceId": "43941d04-2dc7-4347-a6dd-ff550ec569fb",
           "nextCursor": null,
           "warnings": [],
-          "observedAt": "2026-11-29T21:13:46.871Z",
-          "firstObservedAt": "2026-11-29T21:13:46.871Z",
-          "lastObservedAt": "2026-11-29T21:13:46.871Z",
+          "observedAt": "2026-11-30T10:08:30.035Z",
+          "firstObservedAt": "2026-11-30T10:08:30.035Z",
+          "lastObservedAt": "2026-11-30T10:08:30.035Z",
           "freshness": "live",
           "ageMs": 0,
           "liveReads": 1,
@@ -2886,12 +3649,12 @@
         "meta": {
           "source": "Priority read observations",
           "complete": null,
-          "traceId": "670c23b9-d6ee-4da1-9bbf-b2a7880083ec",
+          "traceId": "12be9ab8-eef6-4eb8-b31b-0cb04f37526d",
           "nextCursor": null,
           "warnings": [],
-          "observedAt": "2026-11-29T21:13:46.871Z",
-          "firstObservedAt": "2026-11-29T21:13:46.871Z",
-          "lastObservedAt": "2026-11-29T21:13:46.871Z",
+          "observedAt": "2026-11-30T10:08:30.035Z",
+          "firstObservedAt": "2026-11-30T10:08:30.035Z",
+          "lastObservedAt": "2026-11-30T10:08:30.035Z",
           "freshness": "live",
           "ageMs": 0,
           "liveReads": 1,
@@ -2907,8 +3670,8 @@
           "PUMP-100",
           "PUMP-250"
         ],
-        "fromDate": "2026-09-30",
-        "toDate": "2026-11-29",
+        "fromDate": "2026-10-01",
+        "toDate": "2026-11-30",
         "bucket": "month"
       },
       "response": {
@@ -2917,8 +3680,8 @@
           "PUMP-250"
         ],
         "range": {
-          "from": "2026-09-30",
-          "to": "2026-11-29"
+          "from": "2026-10-01",
+          "to": "2026-11-30"
         },
         "bucket": "month",
         "metric": "quantity",
@@ -2946,83 +3709,83 @@
           "coverageComplete": true,
           "consistency": "multi-observation",
           "snapshotConsistent": false,
-          "firstObservedAt": "2026-11-29T21:13:46.875Z",
-          "lastObservedAt": "2026-11-29T21:13:46.876Z",
+          "firstObservedAt": "2026-11-30T10:08:30.039Z",
+          "lastObservedAt": "2026-11-30T10:08:30.039Z",
           "retainedWindows": [],
           "recomputedWindows": [
             {
               "source": "AINVOICES",
-              "from": "2026-09-30",
-              "to": "2026-10-30"
+              "from": "2026-10-01",
+              "to": "2026-10-31"
             },
             {
               "source": "AINVOICES",
-              "from": "2026-10-31",
-              "to": "2026-11-29"
+              "from": "2026-11-01",
+              "to": "2026-11-30"
             },
             {
               "source": "DOCUMENTS_D",
-              "from": "2026-09-30",
-              "to": "2026-10-30"
+              "from": "2026-10-01",
+              "to": "2026-10-31"
             },
             {
               "source": "DOCUMENTS_D",
-              "from": "2026-10-31",
-              "to": "2026-11-29"
+              "from": "2026-11-01",
+              "to": "2026-11-30"
             }
           ],
           "missingWindows": [],
           "scans": [
             {
               "source": "AINVOICES",
-              "from": "2026-09-30",
-              "to": "2026-10-30",
+              "from": "2026-10-01",
+              "to": "2026-10-31",
               "complete": true,
               "stopReason": "exhausted",
               "rows": 1,
               "pages": 2,
-              "observedAt": "2026-11-29T21:13:46.875Z",
-              "endedAt": "2026-11-29T21:13:46.875Z",
-              "scanStartedAt": "2026-11-29T21:13:46.874Z",
+              "observedAt": "2026-11-30T10:08:30.039Z",
+              "endedAt": "2026-11-30T10:08:30.039Z",
+              "scanStartedAt": "2026-11-30T10:08:30.038Z",
               "expandedLinesComplete": true
             },
             {
               "source": "AINVOICES",
-              "from": "2026-10-31",
-              "to": "2026-11-29",
+              "from": "2026-11-01",
+              "to": "2026-11-30",
               "complete": true,
               "stopReason": "exhausted",
               "rows": 3,
               "pages": 2,
-              "observedAt": "2026-11-29T21:13:46.875Z",
-              "endedAt": "2026-11-29T21:13:46.875Z",
-              "scanStartedAt": "2026-11-29T21:13:46.874Z",
+              "observedAt": "2026-11-30T10:08:30.039Z",
+              "endedAt": "2026-11-30T10:08:30.039Z",
+              "scanStartedAt": "2026-11-30T10:08:30.038Z",
               "expandedLinesComplete": true
             },
             {
               "source": "DOCUMENTS_D",
-              "from": "2026-09-30",
-              "to": "2026-10-30",
+              "from": "2026-10-01",
+              "to": "2026-10-31",
               "complete": true,
               "stopReason": "exhausted",
               "rows": 0,
               "pages": 1,
-              "observedAt": "2026-11-29T21:13:46.876Z",
-              "endedAt": "2026-11-29T21:13:46.876Z",
-              "scanStartedAt": "2026-11-29T21:13:46.875Z",
+              "observedAt": "2026-11-30T10:08:30.039Z",
+              "endedAt": "2026-11-30T10:08:30.039Z",
+              "scanStartedAt": "2026-11-30T10:08:30.039Z",
               "expandedLinesComplete": true
             },
             {
               "source": "DOCUMENTS_D",
-              "from": "2026-10-31",
-              "to": "2026-11-29",
+              "from": "2026-11-01",
+              "to": "2026-11-30",
               "complete": true,
               "stopReason": "exhausted",
               "rows": 1,
               "pages": 2,
-              "observedAt": "2026-11-29T21:13:46.876Z",
-              "endedAt": "2026-11-29T21:13:46.876Z",
-              "scanStartedAt": "2026-11-29T21:13:46.875Z",
+              "observedAt": "2026-11-30T10:08:30.039Z",
+              "endedAt": "2026-11-30T10:08:30.039Z",
+              "scanStartedAt": "2026-11-30T10:08:30.039Z",
               "expandedLinesComplete": true
             }
           ],
@@ -3034,20 +3797,20 @@
           "timezone": "Date-only ranges use UTC day boundaries; buckets preserve the Priority source calendar date.",
           "note": "Coverage is best effort across multiple observations, not one database snapshot. Earlier retained windows may have changed since they were read.",
           "resumable": true,
-          "resumeHandle": "-DhI7Cx7vJnp4gkB1DpMPp7bNhjAqoq4WLR_rMnCLyk",
-          "queryHash": "71fd37a1a77915e02a1cf0aa136eb163fda90d89f6086f9f4b52d04552471c9f",
+          "resumeHandle": "sVXXOMvU9XSmHkkCBT5OaoJx2Y47qlXyo0ioJkpWLRo",
+          "queryHash": "1eb7a1c1b3198218db756f8b55dcc3ef27b8c3c0b81444103c01e8b822e258ea",
           "detail": {
             "totalRows": 2,
             "returnedRows": 2,
             "pageSize": 100,
             "nextPage": null,
-            "resourceUri": "priority://results/-DhI7Cx7vJnp4gkB1DpMPp7bNhjAqoq4WLR_rMnCLyk/71fd37a1a77915e02a1cf0aa136eb163fda90d89f6086f9f4b52d04552471c9f/0",
+            "resourceUri": "priority://results/sVXXOMvU9XSmHkkCBT5OaoJx2Y47qlXyo0ioJkpWLRo/1eb7a1c1b3198218db756f8b55dcc3ef27b8c3c0b81444103c01e8b822e258ea/0",
             "nextOffset": null,
             "outputComplete": true
           }
         },
         "warnings": [
-          "Delivery note DLV260501 (2026-11-24) is not yet invoiced; verify it is not a superseded duplicate."
+          "Delivery note DLV260501 (2026-11-25) is not yet invoiced; verify it is not a superseded duplicate."
         ]
       }
     },
@@ -3059,7 +3822,7 @@
       },
       "response": {
         "mode": "list",
-        "asOfDate": "2026-11-29",
+        "asOfDate": "2026-11-30",
         "filters": {
           "minAccDebit": 0.01,
           "overdueOnly": true,
@@ -3101,8 +3864,8 @@
             "items": [
               {
                 "ivnum": "SI260041",
-                "dueDate": "2026-08-13",
-                "docDate": "2026-07-14",
+                "dueDate": "2026-08-14",
+                "docDate": "2026-07-15",
                 "amount": 14200,
                 "currency": "USD",
                 "pattern": "SI",
@@ -3112,8 +3875,8 @@
               },
               {
                 "ivnum": "SI260067",
-                "dueDate": "2026-09-16",
-                "docDate": "2026-08-17",
+                "dueDate": "2026-09-17",
+                "docDate": "2026-08-18",
                 "amount": 12500,
                 "currency": "USD",
                 "pattern": "SI",
@@ -3123,8 +3886,8 @@
               },
               {
                 "ivnum": "SI260098",
-                "dueDate": "2026-10-18",
-                "docDate": "2026-09-18",
+                "dueDate": "2026-10-19",
+                "docDate": "2026-09-19",
                 "amount": 8200,
                 "currency": "USD",
                 "pattern": "SI",
@@ -3168,8 +3931,8 @@
             "items": [
               {
                 "ivnum": "SI260101",
-                "dueDate": "2026-10-22",
-                "docDate": "2026-09-22",
+                "dueDate": "2026-10-23",
+                "docDate": "2026-09-23",
                 "amount": 5400,
                 "currency": "USD",
                 "pattern": "SI",
@@ -3179,8 +3942,8 @@
               },
               {
                 "ivnum": "SI260118",
-                "dueDate": "2026-11-10",
-                "docDate": "2026-10-11",
+                "dueDate": "2026-11-11",
+                "docDate": "2026-10-12",
                 "amount": 4250,
                 "currency": "USD",
                 "pattern": "SI",
@@ -3190,8 +3953,8 @@
               },
               {
                 "ivnum": "SI260132",
-                "dueDate": "2026-11-22",
-                "docDate": "2026-10-23",
+                "dueDate": "2026-11-23",
+                "docDate": "2026-10-24",
                 "amount": 3800,
                 "currency": "USD",
                 "pattern": "SI",
@@ -3201,8 +3964,8 @@
               },
               {
                 "ivnum": "SI260145",
-                "dueDate": "2026-12-13",
-                "docDate": "2026-11-13",
+                "dueDate": "2026-12-14",
+                "docDate": "2026-11-14",
                 "amount": 5000,
                 "currency": "USD",
                 "pattern": "SI",
@@ -3246,8 +4009,8 @@
             "items": [
               {
                 "ivnum": "SI260112",
-                "dueDate": "2026-11-07",
-                "docDate": "2026-09-23",
+                "dueDate": "2026-11-08",
+                "docDate": "2026-09-24",
                 "amount": 5200,
                 "currency": "USD",
                 "pattern": "SI",
@@ -3257,8 +4020,8 @@
               },
               {
                 "ivnum": "SI260149",
-                "dueDate": "2026-12-19",
-                "docDate": "2026-11-04",
+                "dueDate": "2026-12-20",
+                "docDate": "2026-11-05",
                 "amount": 4000,
                 "currency": "USD",
                 "pattern": "SI",
@@ -3302,8 +4065,8 @@
             "items": [
               {
                 "ivnum": "SI260125",
-                "dueDate": "2026-11-18",
-                "docDate": "2026-10-04",
+                "dueDate": "2026-11-19",
+                "docDate": "2026-10-05",
                 "amount": 4850,
                 "currency": "USD",
                 "pattern": "SI",
@@ -3347,8 +4110,8 @@
             "items": [
               {
                 "ivnum": "SI260109",
-                "dueDate": "2026-11-04",
-                "docDate": "2026-10-05",
+                "dueDate": "2026-11-05",
+                "docDate": "2026-10-06",
                 "amount": 4500,
                 "currency": "USD",
                 "pattern": "SI",
@@ -3358,8 +4121,8 @@
               },
               {
                 "ivnum": "CM260012",
-                "dueDate": "2026-11-17",
-                "docDate": "2026-11-17",
+                "dueDate": "2026-11-18",
+                "docDate": "2026-11-18",
                 "amount": -2400,
                 "currency": "USD",
                 "pattern": "CM",
@@ -3394,12 +4157,12 @@
         "meta": {
           "source": "Priority read observations",
           "complete": null,
-          "traceId": "dff02a06-a5c1-4f23-b84f-6ec4a62ef5f6",
+          "traceId": "4ce1d4ed-b0af-4f9b-a79f-274c019b8b44",
           "nextCursor": null,
           "warnings": [],
-          "observedAt": "2026-11-29T21:13:46.877Z",
-          "firstObservedAt": "2026-11-29T21:13:46.877Z",
-          "lastObservedAt": "2026-11-29T21:13:46.877Z",
+          "observedAt": "2026-11-30T10:08:30.041Z",
+          "firstObservedAt": "2026-11-30T10:08:30.041Z",
+          "lastObservedAt": "2026-11-30T10:08:30.041Z",
           "freshness": "live",
           "ageMs": 0,
           "liveReads": 1,
@@ -3416,7 +4179,7 @@
       "response": {
         "mode": "single",
         "custname": "C1001",
-        "asOfDate": "2026-11-29",
+        "asOfDate": "2026-11-30",
         "found": true,
         "customer": {
           "custname": "C1001",
@@ -3437,8 +4200,8 @@
           "items": [
             {
               "ivnum": "SI260101",
-              "dueDate": "2026-10-22",
-              "docDate": "2026-09-22",
+              "dueDate": "2026-10-23",
+              "docDate": "2026-09-23",
               "amount": 5400,
               "currency": "USD",
               "pattern": "SI",
@@ -3448,8 +4211,8 @@
             },
             {
               "ivnum": "SI260118",
-              "dueDate": "2026-11-10",
-              "docDate": "2026-10-11",
+              "dueDate": "2026-11-11",
+              "docDate": "2026-10-12",
               "amount": 4250,
               "currency": "USD",
               "pattern": "SI",
@@ -3459,8 +4222,8 @@
             },
             {
               "ivnum": "SI260132",
-              "dueDate": "2026-11-22",
-              "docDate": "2026-10-23",
+              "dueDate": "2026-11-23",
+              "docDate": "2026-10-24",
               "amount": 3800,
               "currency": "USD",
               "pattern": "SI",
@@ -3470,8 +4233,8 @@
             },
             {
               "ivnum": "SI260145",
-              "dueDate": "2026-12-13",
-              "docDate": "2026-11-13",
+              "dueDate": "2026-12-14",
+              "docDate": "2026-11-14",
               "amount": 5000,
               "currency": "USD",
               "pattern": "SI",
@@ -3500,7 +4263,7 @@
               {
                 "docNo": "RET260088",
                 "docCode": "RET",
-                "date": "2026-11-26",
+                "date": "2026-11-27",
                 "amount": -850,
                 "vat": -144.5,
                 "currency": "USD"
@@ -3508,7 +4271,7 @@
               {
                 "docNo": "DLV260501",
                 "docCode": "DLV",
-                "date": "2026-11-24",
+                "date": "2026-11-25",
                 "amount": 2400,
                 "vat": 408,
                 "currency": "USD"
@@ -3521,7 +4284,7 @@
             "openOrders": [
               {
                 "ordName": "SO2600101",
-                "date": "2026-11-25",
+                "date": "2026-11-26",
                 "status": "Confirmed",
                 "amount": 4800,
                 "currency": "USD"
@@ -3534,12 +4297,12 @@
         "meta": {
           "source": "Priority read observations",
           "complete": null,
-          "traceId": "b17da8aa-610d-4e11-bfad-aa8516d25499",
+          "traceId": "a2c1debb-d016-4db9-8455-73b3c562b6ed",
           "nextCursor": null,
           "warnings": [],
-          "observedAt": "2026-11-29T21:13:46.878Z",
-          "firstObservedAt": "2026-11-29T21:13:46.878Z",
-          "lastObservedAt": "2026-11-29T21:13:46.878Z",
+          "observedAt": "2026-11-30T10:08:30.042Z",
+          "firstObservedAt": "2026-11-30T10:08:30.042Z",
+          "lastObservedAt": "2026-11-30T10:08:30.042Z",
           "freshness": "live",
           "ageMs": 0,
           "liveReads": 3,
@@ -3556,7 +4319,7 @@
       "response": {
         "mode": "single",
         "custname": "C1004",
-        "asOfDate": "2026-11-29",
+        "asOfDate": "2026-11-30",
         "found": true,
         "customer": {
           "custname": "C1004",
@@ -3577,8 +4340,8 @@
           "items": [
             {
               "ivnum": "SI260041",
-              "dueDate": "2026-08-13",
-              "docDate": "2026-07-14",
+              "dueDate": "2026-08-14",
+              "docDate": "2026-07-15",
               "amount": 14200,
               "currency": "USD",
               "pattern": "SI",
@@ -3588,8 +4351,8 @@
             },
             {
               "ivnum": "SI260067",
-              "dueDate": "2026-09-16",
-              "docDate": "2026-08-17",
+              "dueDate": "2026-09-17",
+              "docDate": "2026-08-18",
               "amount": 12500,
               "currency": "USD",
               "pattern": "SI",
@@ -3599,8 +4362,8 @@
             },
             {
               "ivnum": "SI260098",
-              "dueDate": "2026-10-18",
-              "docDate": "2026-09-18",
+              "dueDate": "2026-10-19",
+              "docDate": "2026-09-19",
               "amount": 8200,
               "currency": "USD",
               "pattern": "SI",
@@ -3633,7 +4396,7 @@
             "openOrders": [
               {
                 "ordName": "SO2600104",
-                "date": "2026-11-23",
+                "date": "2026-11-24",
                 "status": "On Hold",
                 "amount": 6200,
                 "currency": "USD"
@@ -3646,14 +4409,14 @@
         "meta": {
           "source": "Priority read observations",
           "complete": null,
-          "traceId": "8ce857a5-2d4f-4966-95c2-3ad37025eae6",
+          "traceId": "4f13cca3-5b94-425c-aec6-2b00f0da8abf",
           "nextCursor": null,
           "warnings": [],
-          "observedAt": "2026-11-29T21:13:46.878Z",
-          "firstObservedAt": "2026-11-29T21:13:46.878Z",
-          "lastObservedAt": "2026-11-29T21:13:46.878Z",
+          "observedAt": "2026-11-30T10:08:30.042Z",
+          "firstObservedAt": "2026-11-30T10:08:30.042Z",
+          "lastObservedAt": "2026-11-30T10:08:30.042Z",
           "freshness": "live",
-          "ageMs": 1,
+          "ageMs": 0,
           "liveReads": 3,
           "cachedReads": 0,
           "sensitiveReads": 2
@@ -3668,18 +4431,18 @@
       },
       "response": {
         "custname": "C1004",
-        "asOfDate": "2026-11-29",
+        "asOfDate": "2026-11-30",
         "window": {
           "sinceDays": 90,
-          "sinceDate": "2026-08-31"
+          "sinceDate": "2026-09-01"
         },
         "draftReceipts": [
           {
             "ivnum": "T260991",
             "debit": "C",
             "ivtype": "T",
-            "ivDate": "2026-11-27",
-            "payDate": "2026-11-27",
+            "ivDate": "2026-11-28",
+            "payDate": "2026-11-28",
             "avrgDate": null,
             "total": 8000,
             "currency": "USD",
@@ -3694,9 +4457,9 @@
             "ivnum": "RC260215",
             "debit": "C",
             "ivtype": "T",
-            "ivDate": "2026-10-25",
-            "payDate": "2026-09-30",
-            "avrgDate": "2026-10-28",
+            "ivDate": "2026-10-26",
+            "payDate": "2026-10-01",
+            "avrgDate": "2026-10-29",
             "daysLate": 28,
             "total": 5500,
             "currency": "USD",
@@ -3712,13 +4475,13 @@
             "bankCode": "10",
             "branch": "802",
             "account": "330199",
-            "payDate": "2026-10-30",
+            "payDate": "2026-10-31",
             "amount": 5500,
             "currency": "USD",
             "paymentCode": "CHQ",
             "paymentName": "Cheque",
             "receiptIvnum": "RC260215",
-            "receiptDate": "2026-10-25",
+            "receiptDate": "2026-10-26",
             "receiptFinal": true,
             "stornoFlag": "Y"
           }
@@ -3743,14 +4506,14 @@
         "meta": {
           "source": "Priority read observations",
           "complete": null,
-          "traceId": "48873e16-1fea-4cbb-8b91-fdd0f17205d7",
+          "traceId": "5d9c24a5-e8da-4dcd-8405-db7d358b33e6",
           "nextCursor": null,
           "warnings": [],
-          "observedAt": "2026-11-29T21:13:46.879Z",
-          "firstObservedAt": "2026-11-29T21:13:46.879Z",
-          "lastObservedAt": "2026-11-29T21:13:46.879Z",
+          "observedAt": "2026-11-30T10:08:30.042Z",
+          "firstObservedAt": "2026-11-30T10:08:30.042Z",
+          "lastObservedAt": "2026-11-30T10:08:30.042Z",
           "freshness": "live",
-          "ageMs": 0,
+          "ageMs": 1,
           "liveReads": 1,
           "cachedReads": 0,
           "sensitiveReads": 1
@@ -3765,10 +4528,10 @@
       },
       "response": {
         "custname": "C1001",
-        "asOfDate": "2026-11-29",
+        "asOfDate": "2026-11-30",
         "window": {
           "sinceDays": 90,
-          "sinceDate": "2026-08-31"
+          "sinceDate": "2026-09-01"
         },
         "draftReceipts": [],
         "hasDraftReceipts": false,
@@ -3777,9 +4540,9 @@
             "ivnum": "RC260301",
             "debit": "C",
             "ivtype": "T",
-            "ivDate": "2026-11-15",
-            "payDate": "2026-11-09",
-            "avrgDate": "2026-11-15",
+            "ivDate": "2026-11-16",
+            "payDate": "2026-11-10",
+            "avrgDate": "2026-11-16",
             "daysLate": 6,
             "total": 6200,
             "currency": "USD",
@@ -3790,9 +4553,9 @@
             "ivnum": "RC260260",
             "debit": "C",
             "ivtype": "T",
-            "ivDate": "2026-10-15",
-            "payDate": "2026-10-10",
-            "avrgDate": "2026-10-14",
+            "ivDate": "2026-10-16",
+            "payDate": "2026-10-11",
+            "avrgDate": "2026-10-15",
             "daysLate": 4,
             "total": 9500,
             "currency": "USD",
@@ -3806,13 +4569,13 @@
             "bankCode": "12",
             "branch": "610",
             "account": "882011",
-            "payDate": "2026-12-14",
+            "payDate": "2026-12-15",
             "amount": 3100,
             "currency": "USD",
             "paymentCode": "CHQ",
             "paymentName": "Post-dated Cheque",
             "receiptIvnum": "RC260301",
-            "receiptDate": "2026-11-15",
+            "receiptDate": "2026-11-16",
             "receiptFinal": true
           },
           {
@@ -3820,13 +4583,13 @@
             "bankCode": "12",
             "branch": "610",
             "account": "882011",
-            "payDate": "2027-01-13",
+            "payDate": "2027-01-14",
             "amount": 3100,
             "currency": "USD",
             "paymentCode": "CHQ",
             "paymentName": "Post-dated Cheque",
             "receiptIvnum": "RC260301",
-            "receiptDate": "2026-11-15",
+            "receiptDate": "2026-11-16",
             "receiptFinal": true
           }
         ],
@@ -3852,12 +4615,12 @@
         "meta": {
           "source": "Priority read observations",
           "complete": null,
-          "traceId": "40014f8c-30a7-4cd1-8465-76756fd26f7a",
+          "traceId": "35fa97bf-d301-4177-8403-7cee8ec2b548",
           "nextCursor": null,
           "warnings": [],
-          "observedAt": "2026-11-29T21:13:46.879Z",
-          "firstObservedAt": "2026-11-29T21:13:46.879Z",
-          "lastObservedAt": "2026-11-29T21:13:46.879Z",
+          "observedAt": "2026-11-30T10:08:30.043Z",
+          "firstObservedAt": "2026-11-30T10:08:30.043Z",
+          "lastObservedAt": "2026-11-30T10:08:30.043Z",
           "freshness": "live",
           "ageMs": 0,
           "liveReads": 1,
@@ -3876,7 +4639,7 @@
       "response": {
         "mode": "single",
         "custname": "C1002",
-        "asOfDate": "2026-11-29",
+        "asOfDate": "2026-11-30",
         "found": true,
         "customer": {
           "custname": "C1002",
@@ -3897,8 +4660,8 @@
           "items": [
             {
               "ivnum": "SI260112",
-              "dueDate": "2026-11-07",
-              "docDate": "2026-09-23",
+              "dueDate": "2026-11-08",
+              "docDate": "2026-09-24",
               "amount": 5200,
               "currency": "USD",
               "pattern": "SI",
@@ -3908,8 +4671,8 @@
             },
             {
               "ivnum": "SI260149",
-              "dueDate": "2026-12-19",
-              "docDate": "2026-11-04",
+              "dueDate": "2026-12-20",
+              "docDate": "2026-11-05",
               "amount": 4000,
               "currency": "USD",
               "pattern": "SI",
@@ -3954,8 +4717,8 @@
             "items": [
               {
                 "ivnum": "SI260125",
-                "dueDate": "2026-11-18",
-                "docDate": "2026-10-04",
+                "dueDate": "2026-11-19",
+                "docDate": "2026-10-05",
                 "amount": 4850,
                 "currency": "USD",
                 "pattern": "SI",
@@ -3999,8 +4762,8 @@
             "items": [
               {
                 "ivnum": "SI260152",
-                "dueDate": "2026-12-17",
-                "docDate": "2026-11-02",
+                "dueDate": "2026-12-18",
+                "docDate": "2026-11-03",
                 "amount": 3100,
                 "currency": "USD",
                 "pattern": "SI",
@@ -4031,14 +4794,14 @@
         "meta": {
           "source": "Priority read observations",
           "complete": null,
-          "traceId": "a274790c-ce57-42f5-b005-bccc3a99e928",
+          "traceId": "b184aa56-bcf3-4c56-851e-523e8eff884f",
           "nextCursor": null,
           "warnings": [],
-          "observedAt": "2026-11-29T21:13:46.879Z",
-          "firstObservedAt": "2026-11-29T21:13:46.879Z",
-          "lastObservedAt": "2026-11-29T21:13:46.880Z",
+          "observedAt": "2026-11-30T10:08:30.043Z",
+          "firstObservedAt": "2026-11-30T10:08:30.043Z",
+          "lastObservedAt": "2026-11-30T10:08:30.043Z",
           "freshness": "live",
-          "ageMs": 1,
+          "ageMs": 0,
           "liveReads": 4,
           "cachedReads": 0,
           "sensitiveReads": 3
@@ -4054,7 +4817,7 @@
       "response": {
         "mode": "single",
         "custname": "C1005",
-        "asOfDate": "2026-11-29",
+        "asOfDate": "2026-11-30",
         "found": true,
         "customer": {
           "custname": "C1005",
@@ -4075,8 +4838,8 @@
           "items": [
             {
               "ivnum": "SI260109",
-              "dueDate": "2026-11-04",
-              "docDate": "2026-10-05",
+              "dueDate": "2026-11-05",
+              "docDate": "2026-10-06",
               "amount": 4500,
               "currency": "USD",
               "pattern": "SI",
@@ -4086,8 +4849,8 @@
             },
             {
               "ivnum": "CM260012",
-              "dueDate": "2026-11-17",
-              "docDate": "2026-11-17",
+              "dueDate": "2026-11-18",
+              "docDate": "2026-11-18",
               "amount": -2400,
               "currency": "USD",
               "pattern": "CM",
@@ -4115,12 +4878,12 @@
         "meta": {
           "source": "Priority read observations",
           "complete": null,
-          "traceId": "fe13d96a-8f7b-48cf-a589-5e2954f92bf8",
+          "traceId": "67fabad4-dccb-4bb6-b530-5f7e51fd07ff",
           "nextCursor": null,
           "warnings": [],
-          "observedAt": "2026-11-29T21:13:46.880Z",
-          "firstObservedAt": "2026-11-29T21:13:46.880Z",
-          "lastObservedAt": "2026-11-29T21:13:46.880Z",
+          "observedAt": "2026-11-30T10:08:30.044Z",
+          "firstObservedAt": "2026-11-30T10:08:30.044Z",
+          "lastObservedAt": "2026-11-30T10:08:30.044Z",
           "freshness": "live",
           "ageMs": 0,
           "liveReads": 1,
@@ -4137,7 +4900,7 @@
       "response": {
         "header": {
           "IMPFNUM": "IM99000101",
-          "CURDATE": "2026-11-09T00:00:00Z",
+          "CURDATE": "2026-11-10T00:00:00Z",
           "SUPNAME": "S2001",
           "SUPDES": "EuroPump GmbH",
           "STATDES": "Open",
@@ -4244,12 +5007,12 @@
         "meta": {
           "source": "Priority read observations",
           "complete": null,
-          "traceId": "a240eedd-37cc-4711-8c84-afaf813a9cb9",
+          "traceId": "0bd86177-16c3-4263-85cb-99031ef0e5c0",
           "nextCursor": null,
           "warnings": [],
-          "observedAt": "2026-11-29T21:13:46.880Z",
-          "firstObservedAt": "2026-11-29T21:13:46.880Z",
-          "lastObservedAt": "2026-11-29T21:13:46.880Z",
+          "observedAt": "2026-11-30T10:08:30.044Z",
+          "firstObservedAt": "2026-11-30T10:08:30.044Z",
+          "lastObservedAt": "2026-11-30T10:08:30.044Z",
           "freshness": "live",
           "ageMs": 0,
           "liveReads": 1,
@@ -4418,12 +5181,12 @@
         "meta": {
           "source": "Priority read observations",
           "complete": null,
-          "traceId": "aff04b4b-6a15-4af0-871e-5005e8e7bce1",
+          "traceId": "3f00f607-4c6a-4230-8aad-0a48b4981395",
           "nextCursor": null,
           "warnings": [],
-          "observedAt": "2026-11-29T21:13:46.881Z",
-          "firstObservedAt": "2026-11-29T21:13:46.881Z",
-          "lastObservedAt": "2026-11-29T21:13:46.881Z",
+          "observedAt": "2026-11-30T10:08:30.044Z",
+          "firstObservedAt": "2026-11-30T10:08:30.044Z",
+          "lastObservedAt": "2026-11-30T10:08:30.045Z",
           "freshness": "live",
           "ageMs": 1,
           "liveReads": 5,
@@ -4460,14 +5223,14 @@
           ]
         },
         "costing": {
-          "lastRunAt": "2026-11-19T00:00:00Z",
+          "lastRunAt": "2026-11-20T00:00:00Z",
           "afterLastChange": true
         },
         "releases": [
           {
             "docno": "BD99000102",
             "status": "סופית",
-            "date": "2026-11-13T00:00:00Z",
+            "date": "2026-11-14T00:00:00Z",
             "declaration": "DEC-2026-71204",
             "lines": 2,
             "linesWithoutCost": 0
@@ -4491,7 +5254,7 @@
             "movementCostILS": 41000,
             "movementMatches": true,
             "itemCostILS": 820,
-            "costingDate": "2026-11-19T00:00:00Z"
+            "costingDate": "2026-11-20T00:00:00Z"
           },
           {
             "part": "PUMP-250",
@@ -4504,7 +5267,7 @@
             "movementCostILS": 36500,
             "movementMatches": true,
             "itemCostILS": 1825,
-            "costingDate": "2026-11-19T00:00:00Z"
+            "costingDate": "2026-11-20T00:00:00Z"
           }
         ],
         "warnings": [],
@@ -4578,12 +5341,12 @@
         "meta": {
           "source": "Priority read observations",
           "complete": null,
-          "traceId": "c89dd22a-b53c-40dd-a22c-eb9895b818de",
+          "traceId": "de617649-24a8-4435-89bb-3446fecbcfef",
           "nextCursor": null,
           "warnings": [],
-          "observedAt": "2026-11-29T21:13:46.882Z",
-          "firstObservedAt": "2026-11-29T21:13:46.882Z",
-          "lastObservedAt": "2026-11-29T21:13:46.882Z",
+          "observedAt": "2026-11-30T10:08:30.046Z",
+          "firstObservedAt": "2026-11-30T10:08:30.046Z",
+          "lastObservedAt": "2026-11-30T10:08:30.046Z",
           "freshness": "live",
           "ageMs": 1,
           "liveReads": 6,
@@ -4597,10 +5360,10 @@
       "args": {},
       "response": {
         "mutates": false,
-        "since": "2025-11-29",
+        "since": "2025-11-30",
         "readyToRun": true,
         "costingNeeded": false,
-        "lastCostingAt": "2026-11-19T00:00:00Z",
+        "lastCostingAt": "2026-11-20T00:00:00Z",
         "blockers": [],
         "pendingFiles": [],
         "ambiguousFiles": [],
@@ -4612,12 +5375,12 @@
         "meta": {
           "source": "Priority read observations",
           "complete": null,
-          "traceId": "4ddee15f-fd23-4b1a-b460-7c50eea547d5",
+          "traceId": "5915e852-469f-41c2-a132-9060d73ee4b2",
           "nextCursor": null,
           "warnings": [],
-          "observedAt": "2026-11-29T21:13:46.883Z",
-          "firstObservedAt": "2026-11-29T21:13:46.883Z",
-          "lastObservedAt": "2026-11-29T21:13:46.883Z",
+          "observedAt": "2026-11-30T10:08:30.047Z",
+          "firstObservedAt": "2026-11-30T10:08:30.047Z",
+          "lastObservedAt": "2026-11-30T10:08:30.048Z",
           "freshness": "live",
           "ageMs": 1,
           "liveReads": 3,
@@ -4740,6 +5503,256 @@
             "TQUANT": 5
           }
         ]
+      }
+    },
+    "acctBankSnapshot": {
+      "tool": "acct_bank_snapshot",
+      "args": {
+        "cashName": "CASH01",
+        "year": 2026,
+        "sections": [
+          "pages",
+          "unreconciledBank",
+          "openBooks",
+          "reconciledSummary"
+        ]
+      },
+      "response": {
+        "status": "done",
+        "step": "acct_bank_snapshot",
+        "verified": true,
+        "cashName": "CASH01",
+        "glAccount": "1010",
+        "totals": {
+          "latestCloseBal": "142850.40",
+          "unreconciledBankNet": "-1200.00",
+          "openBooksNet": "1200.00",
+          "reconciledBankCount": 48
+        },
+        "counts": {
+          "pages": 4,
+          "chainBreaks": 0,
+          "equationMismatches": 0,
+          "unreconciledBankLines": 1,
+          "openBookLines": 1
+        },
+        "completeness": {
+          "complete": true,
+          "displayTruncated": false,
+          "source": "BANKPAGES+BANKLINESA+ARFNCITEMS3"
+        },
+        "nextAction": "none",
+        "pages": [
+          {
+            "bpNumA": "260430",
+            "openBal": "118400.00",
+            "closeBal": "142850.40",
+            "equationOk": true,
+            "chainOk": true
+          }
+        ],
+        "unreconciledBank": [
+          {
+            "bpNumA": "260430",
+            "kline": 14,
+            "curDate": "2026-04-28",
+            "debit": "1200.00",
+            "credit": "0.00",
+            "ereconNum": 0,
+            "details": "Cloud hosting invoice"
+          }
+        ],
+        "openBooks": [
+          {
+            "fncnum": "GI260041",
+            "balDate": "2026-04-28",
+            "debit": "0.00",
+            "credit": "1200.00",
+            "fncRef": "BL7Q4M2K9P8X3V1A"
+          }
+        ]
+      }
+    },
+    "acctBankReconApprovePreview": {
+      "tool": "acct_bank_recon_approve",
+      "args": {
+        "cashName": "CASH01",
+        "expectedWorkspaceFingerprint": "a4f9c2e1b8034d1765f0e2c9a1b3d5f78901c2d4e6f8a0b2c4d6e8f0a1b3c5d7",
+        "expectedStagedGroupNums": [
+          10
+        ],
+        "expectedBankLines": [
+          {
+            "bankPage": "260430",
+            "kline": 14
+          }
+        ],
+        "expectedJournalFncnums": [
+          "GI260041"
+        ],
+        "dryRun": true
+      },
+      "response": {
+        "status": "preview",
+        "step": "acct_bank_recon_approve",
+        "verified": false,
+        "nextAction": "needs-approval",
+        "programName": "CLOSEBANKRECON",
+        "cashName": "CASH01",
+        "stagedGroups": [
+          10
+        ],
+        "totals": {
+          "booksSum": "1200.00",
+          "bankSum": "-1200.00",
+          "stagedGroupCount": 1,
+          "unbalancedStagedGroups": 0
+        },
+        "approval": {
+          "delivery": "outofband",
+          "fingerprint": "a4f9c2e1b8034d1765f0e2c9a1b3d5f78901c2d4e6f8a0b2c4d6e8f0a1b3c5d7",
+          "hint": "Approval code withheld from chat output; owner verifies on private out-of-band channel."
+        }
+      }
+    },
+    "acctVatWorkpaper": {
+      "tool": "acct_vat_workpaper",
+      "args": {
+        "fromDate": "2026-04-01",
+        "toDate": "2026-04-30"
+      },
+      "response": {
+        "status": "done",
+        "step": "acct_vat_workpaper",
+        "verified": true,
+        "period": {
+          "fromDate": "2026-04-01",
+          "toDate": "2026-04-30"
+        },
+        "totals": {
+          "outputTaxableBase": "185000.00",
+          "outputExemptBase": "12400.00",
+          "outputVatFromInvoices": "33300.00",
+          "inputTaxableBase": "74200.00",
+          "inputZeroVatBase": "6150.00",
+          "inputVatFromInvoices": "13356.00",
+          "reportableNetVat": "19944.00",
+          "glOutputVatDiff": "0.00",
+          "glInputVatDiff": "0.00"
+        },
+        "counts": {
+          "salesDocuments": 34,
+          "purchaseDocuments": 29,
+          "sourcesComplete": 4,
+          "sourcesTotal": 4
+        },
+        "completeness": {
+          "complete": true,
+          "source": "AINVOICES + EINVOICES + CINVOICES + PINVOICES + VAT GL"
+        },
+        "nextAction": "none"
+      }
+    },
+    "acctClosingChecklist": {
+      "tool": "acct_period_status",
+      "args": {
+        "checklist": true,
+        "fromDate": "2026-04-01",
+        "toDate": "2026-04-30"
+      },
+      "response": {
+        "status": "done",
+        "step": "acct_period_status",
+        "verified": true,
+        "counts": {
+          "openDrafts": 0,
+          "unreconciledBankLines": 0,
+          "blockers": 0,
+          "incompleteChecks": 0
+        },
+        "closingChecklist": {
+          "complete": true,
+          "readyToClose": true,
+          "items": [
+            {
+              "check": "open_journal_drafts",
+              "status": "passed",
+              "detail": "0 unposted temporary journal drafts remain."
+            },
+            {
+              "check": "unreconciled_bank_lines",
+              "status": "passed",
+              "detail": "All bank/card lines have ERECONNUM > 0."
+            },
+            {
+              "check": "trial_balance",
+              "status": "passed",
+              "detail": "Trial balance balances exactly (diff=0.00)."
+            },
+            {
+              "check": "vat_workpaper",
+              "status": "passed",
+              "detail": "VAT workpaper complete with 0.00 GL variance (net=19944.00)."
+            }
+          ]
+        },
+        "nextAction": "none"
+      }
+    },
+    "acctJeRound": {
+      "tool": "acct_je_round",
+      "args": {
+        "fncnum": "T10001",
+        "expectedFncRef": "FX20260428",
+        "dryRun": false
+      },
+      "response": {
+        "status": "done",
+        "step": "acct_je_round",
+        "verified": true,
+        "fncnum": "T10001",
+        "roundingAccount": "7990",
+        "plugSide": "credit",
+        "plugAmount": "0.03",
+        "totalDebitLocal": "3700.03",
+        "totalCreditLocal": "3700.03",
+        "totalDebitFx": "1000.00",
+        "totalCreditFx": "1000.00",
+        "nextAction": "none"
+      }
+    },
+    "acctJePostPreview": {
+      "tool": "acct_je_post",
+      "args": {
+        "items": [
+          {
+            "fncnum": "T10001",
+            "expectedFncRef": "FX20260428",
+            "expectedTotal": "3700.03"
+          }
+        ],
+        "dryRun": true
+      },
+      "response": {
+        "status": "preview",
+        "step": "acct_je_post",
+        "verified": false,
+        "nextAction": "needs-approval",
+        "programName": "CLOSEFNC",
+        "dialogContract": "Single editable field FNCTRANS.FNCNUM (op:0, exact ^T\\d+$ replaces wildcard *)",
+        "totals": {
+          "batchTotal": "3700.03",
+          "itemCount": 1
+        },
+        "periodProof": {
+          "source": "ACCDATES",
+          "allOpen": true
+        },
+        "approval": {
+          "delivery": "outofband",
+          "fingerprint": "8f12e9b47c30a6d19e5f23a8b7c4d0e2f1a3b5c7d9e1f3a5b7c9d1e3f5a7b9c1",
+          "hint": "Owner confirms exact SHA-256 fingerprint via out-of-band / elicit channel."
+        }
       }
     }
   }

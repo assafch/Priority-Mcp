@@ -8,12 +8,12 @@
   <meta name="theme-color" content="#090c12" />
   <meta
     name="description"
-    content="Open-source MCP server for Priority ERP: chat live with 128 tools, 12-step bonded import files, AR aging & cheques, dry-run previews, and approval codes."
+    content="Open-source MCP server for Priority ERP: 154 tools (128 core ERP + 26 opt-in Automated Bookkeeping), bank/card reconciliation, PCN874 VAT export, 12-step bonded import files, dry-run previews, and Approval v2."
   />
-  <meta property="og:title" content="Priority MCP Server — Live Interactive AI Chatbot for Priority ERP" />
+  <meta property="og:title" content="Priority MCP Server — Live Interactive AI Chatbot &amp; Automated Bookkeeping for Priority ERP" />
   <meta
     property="og:description"
-    content="Try the live interactive chatbot for Priority ERP: AR collections, 12-step import files, landed cost reports, and dryRun/approval-code safety rails."
+    content="Try the live interactive chatbot for Priority ERP: 128 core ERP tools + 26 automated bookkeeping tools (bank recon, FX JEs, AP/AR, PCN874 VAT export), 12-step import files, and Approval v2 safety rails."
   />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://assafch.github.io/Priority-Mcp/" />
@@ -23,13 +23,13 @@
   <meta property="og:image:height" content="630" />
   <meta
     property="og:image:alt"
-    content="Priority MCP Server interactive chatbot preview showing AR aging reconciliation, pre-dunning holds, and 128 Priority ERP tools."
+    content="Priority MCP Server interactive chatbot preview showing AR aging reconciliation, automated bookkeeping, and 154 Priority ERP tools."
   />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Priority MCP Server — Live Interactive AI Chatbot for Priority ERP" />
+  <meta name="twitter:title" content="Priority MCP Server — Live Interactive AI Chatbot &amp; Automated Bookkeeping for Priority ERP" />
   <meta
     name="twitter:description"
-    content="Chat live with 128 Priority ERP MCP tools: reconciled AR aging, 12-step bonded import files, dryRun previews, and approval codes."
+    content="Chat live with 154 Priority ERP MCP tools (128 core + 26 opt-in accounting): bank recon, FX JEs, PCN874 VAT export, 12-step import files, and Approval v2."
   />
   <meta name="twitter:image" content="https://assafch.github.io/Priority-Mcp/og-preview.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -941,6 +941,93 @@
       color: var(--text-muted);
     }
 
+    /* Automated Bookkeeping Layer */
+    .acct-tiers-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .acct-tier-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .acct-tier-card h3 {
+      font-size: 0.96rem;
+      font-weight: 800;
+    }
+
+    .acct-tier-card p {
+      font-size: 0.81rem;
+      color: var(--text-muted);
+    }
+
+    .acct-tool-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: auto;
+    }
+
+    .acct-tool-pill {
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--teal);
+      direction: ltr;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .acct-tool-pill:hover {
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .acct-flows-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+
+    .acct-flow-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .acct-flow-card h4 {
+      font-size: 0.83rem;
+      font-weight: 700;
+    }
+
+    .acct-flow-card p {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .acct-sop-uri {
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      color: var(--accent);
+      direction: ltr;
+      margin-top: auto;
+      word-break: break-all;
+    }
+
     /* 12-Step Pipeline */
     .pipeline-grid {
       display: grid;
@@ -1253,7 +1340,11 @@
         border-bottom: 1px solid var(--border);
       }
       .pipeline-grid,
-      .safety-grid {
+      .safety-grid,
+      .acct-tiers-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .acct-flows-grid {
         grid-template-columns: repeat(2, 1fr);
       }
       .tools-grid {
@@ -1267,6 +1358,8 @@
       }
       .pipeline-grid,
       .safety-grid,
+      .acct-tiers-grid,
+      .acct-flows-grid,
       .tools-grid {
         grid-template-columns: 1fr;
       }
@@ -1285,8 +1378,9 @@
       </a>
       <nav class="nav-links">
         <a href="#chatbot" data-i18n="nav_chat">Live Chatbot</a>
+        <a href="#accounting" data-i18n="nav_acct">Bookkeeping (26)</a>
         <a href="#pipeline" data-i18n="nav_pipe">12-Step Import</a>
-        <a href="#explorer" data-i18n="nav_tools">128 Tools</a>
+        <a href="#explorer" data-i18n="nav_tools">154 Tools</a>
         <a href="#setup" data-i18n="nav_setup">Quick Start</a>
       </nav>
       <div class="nav-actions">
@@ -1394,6 +1488,26 @@
       </div>
     </section>
 
+    <!-- Automated Bookkeeping Connectivity Layer (26 Opt-In Tools) -->
+    <section class="band" id="accounting">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-tag" data-i18n="acct_tag">Automated Bookkeeping Layer (Opt-In · 26 Tools + 5 SOPs)</div>
+            <h2 data-i18n="acct_title">Full routine bookkeeping in Priority ERP — with zero baseline regressions</h2>
+            <p class="section-desc" data-i18n="acct_desc">
+              Enabled via PRIORITY_ACCOUNTING_MODE=read|write (off by default, keeping the 128-tool
+              baseline byte-identical). Runs exact bigint agorot arithmetic, lexical OData decimals,
+              an isolated fork Web SDK worker, cross-process locks, 180s quarantine, and Approval v2.
+            </p>
+          </div>
+          <a class="btn-secondary" href="#explorer" id="acctJumpBtn" data-i18n="acct_jump">Browse 26 acct_* tools →</a>
+        </div>
+        <div class="acct-tiers-grid" id="acctTiersGrid"></div>
+        <div class="acct-flows-grid" id="acctFlowsGrid"></div>
+      </div>
+    </section>
+
     <!-- 12-Step Import Pipeline -->
     <section class="band" id="pipeline">
       <div class="container">
@@ -1482,6 +1596,10 @@
                 <label class="field-label" for="cfgReadOnly">PRIORITY_READ_ONLY</label>
                 <div class="seg-group" id="cfgRoTabs"></div>
               </div>
+              <div>
+                <span class="field-label" data-i18n="cfg_acct_mode">PRIORITY_ACCOUNTING_MODE</span>
+                <div class="seg-group" id="cfgAcctTabs"></div>
+              </div>
             </div>
             <div class="viz-box" id="cfgHint"></div>
           </div>
@@ -1527,41 +1645,49 @@
       const I18N = {
         en: {
           nav_chat: 'Live Chatbot',
+          nav_acct: 'Bookkeeping (26)',
           nav_pipe: '12-Step Import',
-          nav_tools: '128 Tools',
+          nav_tools: '154 Tools',
           nav_setup: 'Quick Start',
-          eyebrow: 'Open Source · MIT · Live --demo Sandbox · Ask Anything Below',
+          eyebrow: 'Open Source · MIT · 128 Core + 26 Automated Bookkeeping Tools · Live --demo Sandbox',
           hero_title_1: 'Chat live with Priority ERP —',
           hero_title_2: 'without risking your ledger.',
           hero_sub:
-            'Type any question in English or Hebrew (or click a quick prompt) to watch real Priority MCP tool calls, reconciled AR aging, 12-step import checks, and dryRun approval flows run live against the democo sandbox.',
+            'Type any question in English or Hebrew (or click a quick prompt) to watch real Priority MCP tool calls, automated bank/VAT/FX bookkeeping, reconciled AR aging, 12-step import checks, and Approval v2 flows run live.',
           chat_title: 'Priority MCP Assistant',
           chat_status: 'Connected to Horizon Distribution (democo · sandbox)',
           chat_reset: 'Reset',
           chat_send: 'Send',
           chat_ph:
-            "Ask Priority in English or Hebrew... e.g. 'Who is overdue?' or 'Create order for C1001 8 PUMP-100'",
+            "Ask Priority in English or Hebrew... e.g. 'Check CASH01 bank recon', 'Run VAT workpaper', or 'Who is overdue?'",
           safe_tag: 'ERP-Grade Safety Rails',
           safe_title: 'Built so CFOs and Priority admins can sleep at night',
+          acct_tag: 'Automated Bookkeeping Layer (Opt-In · 26 Tools + 5 SOPs)',
+          acct_title: 'Full routine bookkeeping in Priority ERP — with zero baseline regressions',
+          acct_desc:
+            'Enabled via PRIORITY_ACCOUNTING_MODE=read|write (off by default, keeping the 128-tool baseline byte-identical). Runs exact bigint agorot arithmetic, lexical OData decimals, an isolated fork Web SDK worker, cross-process locks, 180s quarantine, and Approval v2.',
+          acct_jump: 'Browse 26 acct_* tools →',
           pipe_tag: 'Import Files (תיקי יבוא)',
           pipe_title: 'All 12 official Priority SOP steps — one tool per step',
           pipe_desc:
             "Follows Priority's official import-file and bonded-warehouse SOPs in strict order: each step verifies earlier steps in Priority before running and never invents answers to Web SDK prompts.",
           exp_tag: 'Complete Tool Catalog',
           exp_desc:
-            'Click any tool to inspect its full description, backing Priority forms, and input parameters.',
+            'Click any tool to inspect its full description, backing Priority forms, tier, and input parameters.',
           setup_tag: 'Try It Yourself',
           setup_title: 'Connect in 30 seconds — Demo or Live ERP',
           setup_desc:
-            'Start in --demo mode with zero credentials to test every workflow safely, or generate a ready-to-paste config for your Priority installation.',
+            'Start in --demo mode with zero credentials to test every workflow safely, or generate a ready-to-paste config (including opt-in Accounting Mode) for your Priority installation.',
           cfg_client: 'MCP Client',
           cfg_mode: 'Mode',
+          cfg_acct_mode: 'PRIORITY_ACCOUNTING_MODE',
           stat_tools: 'MCP Tools',
+          stat_acct: 'Accounting Tools',
           stat_steps: 'Import Steps',
           stat_tests: 'Tests',
-          stat_safety: 'Write Mode',
+          stat_safety: 'Safety Rails',
           search_ph:
-            'Search by tool name, Priority form (OBLIGO, IMPFILES, AINVOICES...), or keyword...',
+            'Search by tool name, Priority form (BANKPAGES, FNCTRANS, NVATINTERFACE, OBLIGO, IMPFILES...), or keyword...',
           copied: 'Copied!',
           copy_json: 'Copy JSON',
           copy_snippet: 'Copy Snippet',
@@ -1570,39 +1696,47 @@
         },
         he: {
           nav_chat: 'צ׳אטבוט חי',
+          nav_acct: 'הנה״ח אוטומטית (26)',
           nav_pipe: 'תיקי יבוא (12 שלבים)',
-          nav_tools: '128 כלים',
+          nav_tools: '154 כלים',
           nav_setup: 'התחלה מהירה',
-          eyebrow: 'קוד פתוח · MIT · סנדבוקס חי --demo · שאל כל דבר כאן למטה',
+          eyebrow: 'קוד פתוח · MIT · 128 כלי ליבה + 26 כלי הנה״ח אוטומטית · סנדבוקס חי --demo',
           hero_title_1: 'צ׳אט חי מול פריוריטי ERP —',
           hero_title_2: 'בלי לסכן את הספרים.',
           hero_sub:
-            'הקלד שאלה חופשית בעברית או באנגלית (או לחץ על דוגמה מהירה) וראה בזמן אמת קריאות MCP אמיתיות, גיול חובות מאוזן, 12 שלבי תיק יבוא וכתיבה מוגנת עם dryRun וקוד אישור.',
+            'הקלד שאלה חופשית בעברית או באנגלית (או לחץ על דוגמה מהירה) וראה בזמן אמת קריאות MCP אמיתיות: התאמות בנקים, מע״מ ו-PCN874, פקודות מט״ח, גיול חובות, 12 שלבי תיק יבוא וכתיבה מוגנת עם Approval v2.',
           chat_title: 'עוזר ה-MCP של פריוריטי',
           chat_status: 'מחובר לחברת הדמו Horizon Distribution (democo · sandbox)',
           chat_reset: 'איפוס',
           chat_send: 'שלח',
           chat_ph:
-            "שאל את פריוריטי בעברית או אנגלית... לדוגמה: 'מי בפיגור בגבייה?' או 'צור הזמנה ל-C1001 של 8 PUMP-100'",
+            "שאל את פריוריטי בעברית או אנגלית... לדוגמה: 'בצע התאמת בנק CASH01', 'דוח מע״מ ו-PCN874', או 'מי בפיגור בגבייה?'",
           safe_tag: 'מנגנוני בטיחות ל-ERP',
           safe_title: 'בנוי כדי שסמנכ"לי כספים ומנהלי פריוריטי יישנו בשקט',
+          acct_tag: 'שכבת הנהלת חשבונות אוטומטית (Opt-In · 26 כלים + 5 נהלי SOP)',
+          acct_title: 'החלפת הנה״ח שוטפת בפריוריטי ERP — באפס רגרסיה ל-128 כלי הבסיס',
+          acct_desc:
+            'מופעל רק דרך PRIORITY_ACCOUNTING_MODE=read|write (כבוי כברירת מחדל — 128 כלי הבסיס נשארים זהים בייט-לבייט). עובד באגורות bigint מדויקות, Worker מבודד ל-Web SDK (fork + SIGKILL), נעילות בין-תהליכיות, הסגר 180 שנ׳ ו-Approval v2.',
+          acct_jump: 'עבור ל-26 כלי acct_* ←',
           pipe_tag: 'תיקי יבוא ומחסן ערובה',
           pipe_title: 'כל 12 השלבים הרשמיים של פריוריטי — כלי ייעודי לכל שלב',
           pipe_desc:
             'אוכף את סדר השלבים הרשמי לפי נהלי פריוריטי: כל שלב מאמת שהשלבים הקודמים הושלמו בפריוריטי לפני ריצה, ולעולם לא ממציא תשובות לחלונות של ה-Web SDK.',
           exp_tag: 'קטלוג הכלים המלא',
-          exp_desc: 'לחץ על כל כלי כדי לראות תיאור מלא, מסכי פריוריטי נדרשים ופרמטרים.',
+          exp_desc: 'לחץ על כל כלי כדי לראות תיאור מלא, דרגת בטיחות (T1/T2/T3), מסכי פריוריטי נדרשים ופרמטרים.',
           setup_tag: 'נסה בעצמך',
           setup_title: 'חיבור תוך 30 שניות — דמו או פריוריטי אמיתית',
           setup_desc:
-            'התחל במצב --demo בלי סיסמאות ובלי שרת פריוריטי, או צור קונפיג מוכן להדבקה לחברה שלך.',
+            'התחל במצב --demo בלי סיסמאות ובלי שרת פריוריטי, או צור קונפיג מוכן להדבקה (כולל הפעלת שכבת הנה״ח) לחברה שלך.',
           cfg_client: 'לקוח MCP',
           cfg_mode: 'מצב חיבור',
+          cfg_acct_mode: 'PRIORITY_ACCOUNTING_MODE',
           stat_tools: 'כלי MCP',
+          stat_acct: 'כלי הנה״ח',
           stat_steps: 'שלבי יבוא',
           stat_tests: 'טסטים',
-          stat_safety: 'כתיבה',
-          search_ph: 'חפש לפי שם כלי, מסך פריוריטי (OBLIGO, IMPFILES, AINVOICES...) או מילת מפתח...',
+          stat_safety: 'בטיחות',
+          search_ph: 'חפש לפי שם כלי, מסך פריוריטי (BANKPAGES, FNCTRANS, NVATINTERFACE, OBLIGO...) או מילת מפתח...',
           copied: 'הועתק!',
           copy_json: 'העתק JSON',
           copy_snippet: 'העתק קונפיג',
@@ -1613,6 +1747,9 @@
 
       const QUICK_PROMPTS = {
         en: [
+          { label: 'Bank Recon (CASH01)', text: 'Inspect CASH01 bank snapshot and approve staged reconciliation via CLOSEBANKRECON' },
+          { label: 'VAT Close & PCN874', text: 'Run April month-end closing checklist, VAT workpaper, and PCN874 export' },
+          { label: 'FX Plug + Post JE (CLOSEFNC)', text: 'Round FX draft T10001 by 0.03 and post via CLOSEFNC with Approval v2' },
           { label: 'AR Overdue & C1004 Cheques', text: 'Who is overdue in AR? Check C1004 for draft receipts or bounced cheques.' },
           { label: 'C1002 Branches & C1005 Netting', text: 'Inspect C1002 branches separately and check C1005 credit netting.' },
           { label: 'Import IM99000101 (12 Steps)', text: 'Where does import file IM99000101 stand on the 12 official steps?' },
@@ -1620,10 +1757,11 @@
           { label: 'Create Order (dryRun → Execute)', text: 'Create a sales order for C1001 with 5 units of PUMP-100' },
           { label: 'Finalize Receipt (Approval Code)', text: 'Finalize bonded receipt GR99000101 for import file IM99000101' },
           { label: 'Warehouse Stock', text: 'Check warehouse stock for PUMP-100 and VALVE-24' },
-          { label: 'Sales Report (60d)', text: 'Show product sales report for PUMP-100 and PUMP-250' },
-          { label: 'Open Orders', text: 'List open sales orders' },
         ],
         he: [
+          { label: 'התאמת בנק (CASH01)', text: 'בדוק צילום מצב בנק CASH01 ואשר התאמה ב-CLOSEBANKRECON' },
+          { label: 'סגירת מע״מ ו-PCN874', text: 'הרץ צ׳קליסט סגירת חודש, גיליון עבודה למע״מ ויצוא PCN874' },
+          { label: 'מט״ח + רישום פקודה (CLOSEFNC)', text: 'אזן הפרש עיגול 0.03 בטיוטת מט״ח T10001 ורשום סופית ב-CLOSEFNC' },
           { label: 'גבייה + שיקים C1004', text: 'מי הלקוחות בפיגור בגבייה? בדוק את C1004 לקבלות טיוטה ושיקים חוזרים.' },
           { label: 'סניפים C1002 וקיזוז C1005', text: 'בדוק את הסניפים של C1002 בנפרד ואת קיזוז הזיכוי של C1005.' },
           { label: 'תיק יבוא IM99000101', text: 'איפה עומד תיק היבוא IM99000101 ב-12 השלבים הרשמיים?' },
@@ -1631,8 +1769,6 @@
           { label: 'צור הזמנה (dryRun ← ביצוע)', text: 'צור הזמנת לקוח ל-C1001 של 5 יחידות PUMP-100' },
           { label: 'סגור קבלת ערובה (קוד אישור)', text: 'סגור קבלת ערובה GR99000101 לתיק IM99000101' },
           { label: 'מלאי במחסנים', text: 'בדוק מלאי ל-PUMP-100 ול-VALVE-24' },
-          { label: 'דוח מכירות (60 יום)', text: 'תראה דוח מכירות תקופתי ל-PUMP-100 ו-PUMP-250' },
-          { label: 'הזמנות פתוחות', text: 'הצג הזמנות לקוח פתוחות' },
         ],
       };
 
@@ -1640,48 +1776,145 @@
         en: [
           {
             icon: '👁',
-            title: 'dryRun: true by Default',
-            desc: 'Every write tool previews the exact Priority payload first and sends nothing until explicitly confirmed.',
+            title: 'dryRun: true & BigInt Agorot',
+            desc: 'Every write previews first with exact bigint integer-cent math, lexical JSON decimals, ACCDATES period checks, and retryMode:"never" (no blind 429 retries).',
           },
           {
             icon: '🔑',
-            title: 'Approval Codes for Final Steps',
-            desc: 'Irreversible steps (finalize receipt, close file, costing run) require a 10-minute single-use approval code bound to the exact document.',
+            title: 'Approval v2 (elicit / outofband / issuer)',
+            desc: 'All irreversible Tier 3 closers bind a 64-hex SHA-256 fingerprint over live state & period proof, single-use spent atomically — never echoed in chat or errors.',
           },
           {
             icon: '🛡',
-            title: 'FINAL Write Guard',
-            desc: 'Direct OData writes to FINAL are blocked at the client layer; finalizing only runs through Priority’s official Web SDK procedure.',
+            title: 'Isolated Web SDK Worker & FINAL Guard',
+            desc: 'Direct OData FINAL writes are blocked globally. Priority procedures run inside a supervised child process (fork + SIGKILL poison recovery) with strict dialog contracts.',
           },
           {
             icon: '✓',
-            title: 'Done Means Re-Read',
-            desc: 'Write tools re-read Priority after execution and check stock/document deltas. Unproven mutations report unverified, never done.',
+            title: 'Locks, 180s Quarantine & Zero-PII CI',
+            desc: 'Cross-process locks serialize shared recon workspaces; unverified dispatches quarantine for 180s+ without auto-resend; automated privacy scanner guards every commit.',
           },
         ],
         he: [
           {
             icon: '👁',
-            title: 'dryRun: true כברירת מחדל',
-            desc: 'כל פעולת כתיבה מחזירה קודם תצוגה מקדימה של הבקשה המדויקת ולא משנה כלום עד לאישור מפורש.',
+            title: 'dryRun: true ואריתמטיקת אגורות BigInt',
+            desc: 'כל כתיבה מציגה תצוגה מקדימה בחישוב אגורות מדויק, פרסור עשרוני לקסיקלי, אימות תקופה ב-ACCDATES וללא retry אוטומטי על 429.',
           },
           {
             icon: '🔑',
-            title: 'קוד אישור לשלבים בלתי הפיכים',
-            desc: 'סגירת קבלה, סגירת תיק יבוא או הרצת תמחיר דורשים קוד חד-פעמי התקף ל-10 דקות, צמוד למצב המסמך שנבדק.',
+            title: 'Approval v2 (elicit / outofband / issuer)',
+            desc: 'כל כלי סגירה בלתי-הפיך (Tier 3) כרוך בטביעת אצבע SHA-256 מלאה על מצב ה-ERP ותקופה פתוחה, בשימוש חד-פעמי אטומי — בלי להדפיס את הקוד בצ׳אט.',
           },
           {
             icon: '🛡',
-            title: 'חסימת כתיבה ישירה ל-FINAL',
-            desc: 'כתיבה ישירה לשדה FINAL ב-OData חסומה ברמת הלקוח; סגירת מסמכים עוברת רק דרך פרוצדורת ה-Web SDK הרשמית.',
+            title: 'Worker מבודד ל-Web SDK וחסימת FINAL',
+            desc: 'כתיבת FINAL ישירה ב-OData חסומה גלובלית. פרוצדורות רצות בתהליך בן מבודד (fork + SIGKILL) עם חוזה דיאלוג קשיח המחליף wildcard ב-CLOSEFNC.',
           },
           {
             icon: '✓',
-            title: 'בוצע = נקרא מחדש מפריוריטי',
-            desc: 'כלי הכתיבה קוראים מחדש את פריוריטי אחרי הביצוע ומאמתים תנועות מלאי; בלי הוכחה חוזרת התשובה היא unverified.',
+            title: 'נעילות, הסגר 180 שנ׳ ו-0 מידע אישי ב-CI',
+            desc: 'נעילות בין-תהליכיות מונעות התנגשות במשטחי התאמה; תוצאות לא ודאיות נכנסות להסגר ללא שידור חוזר; סורק פרטיות אוטומטי מגן על כל קומיט.',
           },
         ],
       };
+
+      const ACCT_TIERS = [
+        {
+          tier: 'T1',
+          badgeClass: 'badge-green',
+          enTitle: 'Tier 1 · 9 Read & Diagnostic Tools',
+          heTitle: 'דרגה 1 · 9 כלי קריאה ודיאגנוסטיקה',
+          enDesc: 'Strictly read-only (PRIORITY_ACCOUNTING_MODE=read). Core-protected 24KB serializer locks totals & completeness.',
+          heDesc: 'קריאה בלבד (PRIORITY_ACCOUNTING_MODE=read). שומר טוטאלים ושלמות מעבר לתקרת 24KB.',
+          tools: [
+            'acct_readiness',
+            'acct_period_status',
+            'acct_reference_data',
+            'acct_bank_snapshot',
+            'acct_ledger',
+            'acct_je_find',
+            'acct_recon_workspace',
+            'acct_trial_balance',
+            'acct_vat_workpaper',
+          ],
+        },
+        {
+          tier: 'T2',
+          badgeClass: 'badge-amber',
+          enTitle: 'Tier 2 · 10 Reversible Draft & Workspace Tools',
+          heTitle: 'דרגה 2 · 10 כלי טיוטות ועבודה במשטח',
+          enDesc: 'dryRun=true default, retryMode:"never", deterministic 16-char FNCREF + 48-char BOOKNUM idempotency, uncached readback.',
+          heDesc: 'ברירת מחדל dryRun=true, אידמפוטנטיות כל השנים (FNCREF/BOOKNUM), ללא retry על 429 וקריאה חוזרת מאמתת.',
+          tools: [
+            'acct_bank_statement_sync',
+            'acct_je_draft',
+            'acct_je_round',
+            'acct_je_discard',
+            'acct_ap_invoice_draft',
+            'acct_ap_payment_draft',
+            'acct_ar_receipt_draft',
+            'acct_master_data_create',
+            'acct_bank_recon',
+            'acct_account_recon',
+          ],
+        },
+        {
+          tier: 'T3',
+          badgeClass: 'badge-red',
+          enTitle: 'Tier 3 · 7 Irreversible Closers & PCN874',
+          heTitle: 'דרגה 3 · 7 סוגרים בלתי-הפיכים ו-PCN874',
+          enDesc: 'Separate tool per irreversible action. Approval v2 + isolated fork SDK worker + bounded batches (stop-on-first-non-done).',
+          heDesc: 'כלי נפרד לכל פעולה בלתי-הפיכה. Approval v2 + Worker מבודד + אצוות עוקבות שעוצרות בתקלה ראשונה.',
+          tools: [
+            'acct_je_post',
+            'acct_je_reverse',
+            'acct_bank_recon_approve',
+            'acct_account_recon_approve',
+            'acct_ap_payment_close',
+            'acct_ar_receipt_close',
+            'acct_vat_export',
+          ],
+        },
+      ];
+
+      const ACCT_FLOWS = [
+        {
+          enTitle: 'Daily Bank & Card Cycle',
+          heTitle: 'מחזור בנקים וכרטיסים יומי',
+          enDesc: 'Balance-chain sync, N:M card settlementGate, 1-journal inter-bank transfers, zero-sum recon & BANKLINESA proof.',
+          heDesc: 'רצף דפי בנק, סליקת אשראי N:M, העברה בין-בנקאית בפקודה אחת, התאמות אפס והוכחת BANKLINESA.',
+          uri: 'priority://accounting/bank-cycle',
+        },
+        {
+          enTitle: 'Monthly VAT & PCN874',
+          heTitle: 'סגירת מע״מ ו-PCN874',
+          enDesc: 'Month-end checklist, exact-agorot VAT workpaper + GL cross-check, NVATINTERFACE export with 0.00-tolerance check.',
+          heDesc: 'צ׳קליסט סגירת חודש, גיליון מע״מ מדויק באגורות ויצוא NVATINTERFACE בהצלבה ללא סטייה של אגורה.',
+          uri: 'priority://accounting/vat-close',
+        },
+        {
+          enTitle: 'AP Invoices & Payments',
+          heTitle: 'חשבוניות ותשלומי ספקים (AP)',
+          enDesc: 'SDINUMIT 9-digit allocation, partial VAT splits, QINVOICES PAYFLAG→DEBIT two-step partial payments & ACCRECON.',
+          heDesc: 'אימות מספר הקצאה, פיצולי מע״מ, תשלומים חלקיים דו-שלביים ב-QINVOICES וניתוח כרטיסים.',
+          uri: 'priority://accounting/ap-workflow',
+        },
+        {
+          enTitle: 'AR Receipts & Clearing',
+          heTitle: 'קבלות לקוחות וסליקה (AR)',
+          enDesc: 'Live cheque-tuple duplicate guard, CLOSETIV CUSTNAME+draft locate workaround, PDF print & non-cheque deposits.',
+          heDesc: 'מגן כפילות שיקים חי, עקיפת באג חיפוש T... ב-CLOSETIV, הדפסת קבלה והעברות קופות סליקה.',
+          uri: 'priority://accounting/ar-workflow',
+        },
+        {
+          enTitle: 'Storno, FX & Special JEs',
+          heTitle: 'סטורנו ילידי, מט״ח ושכר',
+          enDesc: 'Native STORNOFLAG/STOFNCNUM reversal with ERECONNUM bank-line lock, ≤0.05 FX rounding, payroll/opening JEs.',
+          heDesc: 'סטורנו ילידי עם חסימת שורת בנק מותאמת, עיגול מט״ח עד 0.05 ₪, פקודות שכר ויתרות פתיחה.',
+          uri: 'priority://accounting/reversals-and-recovery',
+        },
+      ];
 
       const IMPORT_STEPS = [
         { n: '1', en: 'Open import file', he: 'פתיחת תיק יבוא', tool: 'impfile_open', prog: 'IMPFILES', tier: 'write' },
@@ -1752,6 +1985,7 @@
         cfgClient: 'claude-desktop',
         cfgMode: 'demo',
         cfgReadOnly: 'true',
+        cfgAcctMode: 'off',
       };
 
       const $ = (id) => document.getElementById(id);
@@ -2033,6 +2267,107 @@
         `;
       }
 
+      function vizAcctBankRecon(lang) {
+        const snap = S.acctBankSnapshot.response;
+        const p = snap.pages[0];
+        const bl = snap.unreconciledBank[0];
+        const bk = snap.openBooks[0];
+        return `
+          <div class="viz-box">
+            <div class="viz-title">
+              <span>${lang === 'he' ? 'צילום מצב קופה CASH01 (חשבון 1010)' : 'Cashbook CASH01 Snapshot (GL 1010)'}</span>
+              <span class="badge badge-green">${lang === 'he' ? 'שרשרת דפים תקינה (0 שברים)' : 'Chain & Equation OK (0 breaks)'}</span>
+            </div>
+            <table class="mini-table">
+              <thead><tr>
+                <th>${lang === 'he' ? 'צד' : 'Side'}</th>
+                <th>${lang === 'he' ? 'מזהה' : 'Ref'}</th>
+                <th>${lang === 'he' ? 'סכום (₪)' : 'Amount (ILS)'}</th>
+                <th>${lang === 'he' ? 'סטטוס' : 'Status'}</th>
+              </tr></thead>
+              <tbody>
+                <tr>
+                  <td>${lang === 'he' ? 'בנק' : 'Bank'}</td>
+                  <td class="num">${p.bpNumA} #${bl.kline}</td>
+                  <td class="num">-${bl.debit}</td>
+                  <td><span class="badge badge-amber">ERECONNUM=0</span></td>
+                </tr>
+                <tr>
+                  <td>${lang === 'he' ? 'ספרים' : 'Books'}</td>
+                  <td class="num">${bk.fncnum}</td>
+                  <td class="num">+${bk.credit}</td>
+                  <td><span class="badge badge-teal">Group #10 · Net 0.00</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout-pill callout-danger">
+            <strong>${lang === 'he' ? 'Tier 3 · Approval v2 (קוד חוץ-ערוצי)' : 'Tier 3 · Out-of-Band Approval v2 Required'}</strong>
+            <span class="num">CLOSEBANKRECON</span> · ${lang === 'he' ? 'טביעת אצבע SHA-256 על כל קבוצות המשטח (חוסם WORKSPACE_EXTRA_GROUPS)' : '64-hex SHA-256 fingerprint over ALL staged workspace groups'}
+          </div>
+        `;
+      }
+
+      function vizAcctVat(lang) {
+        const wp = S.acctVatWorkpaper.response;
+        const t = wp.totals;
+        const cl = S.acctClosingChecklist.response.closingChecklist;
+        return `
+          <div class="viz-box">
+            <div class="viz-title">
+              <span>${lang === 'he' ? 'גיליון עבודה למע״מ (אפריל 2026 · אגורות מדויקות)' : 'April 2026 VAT Workpaper (Exact BigInt Agorot)'}</span>
+              <span class="badge badge-green">${lang === 'he' ? 'הצלבת GL: פער 0.00' : 'GL Cross-Check: 0.00 diff'}</span>
+            </div>
+            <table class="mini-table">
+              <thead><tr>
+                <th>${lang === 'he' ? 'סעיף' : 'Category'}</th>
+                <th>${lang === 'he' ? 'בסיס חייב (₪)' : 'Taxable Base (ILS)'}</th>
+                <th>${lang === 'he' ? 'מע״מ (₪)' : 'VAT (ILS)'}</th>
+              </tr></thead>
+              <tbody>
+                <tr>
+                  <td>${lang === 'he' ? 'עסקאות (AINVOICES/EINVOICES)' : 'Sales Outputs'}</td>
+                  <td class="num">${t.outputTaxableBase}</td>
+                  <td class="num">${t.outputVatFromInvoices}</td>
+                </tr>
+                <tr>
+                  <td>${lang === 'he' ? 'תשומות (PINVOICES)' : 'Purchase Inputs'}</td>
+                  <td class="num">${t.inputTaxableBase}</td>
+                  <td class="num">-${t.inputVatFromInvoices}</td>
+                </tr>
+                <tr>
+                  <td><strong>${lang === 'he' ? 'נטו לתשלום' : 'Reportable Net VAT'}</strong></td>
+                  <td class="num">${cl.readyToClose ? '✓ Checklist 4/4' : ''}</td>
+                  <td class="num"><span class="badge badge-orange">₪${t.reportableNetVat}</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      function vizAcctFxPost(lang) {
+        const r = S.acctJeRound.response;
+        return `
+          <div class="viz-box">
+            <div class="viz-title">
+              <span>${lang === 'he' ? 'טיוטת מט״ח T10001 · עיגול שקלי + CLOSEFNC' : 'FX Draft T10001 · 0.03 Local Plug + CLOSEFNC'}</span>
+              <span class="badge badge-green">${lang === 'he' ? 'מט״ח 1000.00 USD ללא שינוי' : 'FX 1000.00 USD untouched'}</span>
+            </div>
+            <div class="alert-row">
+              <div class="callout-pill callout-ok">
+                <strong>${lang === 'he' ? 'עיגול מותר (≤ 0.05 ₪)' : 'Plug Applied (≤ 0.05 cap)'}</strong>
+                <span class="num">ACC ${r.roundingAccount} · Credit ₪${r.plugAmount}</span> → <span class="num">₪${r.totalDebitLocal} == ₪${r.totalCreditLocal}</span>
+              </div>
+              <div class="callout-pill callout-warn">
+                <strong>${lang === 'he' ? 'הגנת Wildcard ב-CLOSEFNC' : 'CLOSEFNC Wildcard Guard'}</strong>
+                <span class="num">FNCTRANS.FNCNUM = T10001 (op:0)</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
       // ---- Chatbot Intent Engine ----
 
       function handleUserQuery(rawText) {
@@ -2189,7 +2524,162 @@
         renderWire();
       }
 
+      function executeAcctSandboxAction(kind, lang) {
+        if (kind === 'approve-bank-recon') {
+          const execCall = {
+            tool: 'acct_bank_recon_approve',
+            args: {
+              cashName: 'CASH01',
+              expectedStagedGroupNums: [10],
+              expectedBankLines: [{ bankPage: '260430', kline: 14 }],
+              dryRun: false,
+              approvalCode: 'OOB-VERIFIED',
+            },
+            response: {
+              status: 'done',
+              step: 'acct_bank_recon_approve',
+              verified: true,
+              cashName: 'CASH01',
+              ereconNums: [4201],
+              verifiedBankLines: [{ bankPage: '260430', kline: 14, ereconNum: 4201 }],
+              verifiedJournals: [{ fncnum: 'GI260041', reconciledLines: 1 }],
+              proofSource: 'BANKLINESA.ERECONNUM',
+              nextAction: 'none',
+            },
+          };
+          state.sandbox.mcpCallCount += 1;
+          state.messages.push({
+            role: 'bot',
+            calls: [execCall],
+            text:
+              lang === 'he'
+                ? 'אישור CLOSEBANKRECON בוצע ואומת! שורת הבנק 260430 #14 קיבלה ERECONNUM=4201 ב-BANKLINESA (הוכחה סמכותית), והפקודה GI260041 עודכנה בהתאם.'
+                : 'CLOSEBANKRECON executed & verified! Bank line 260430 #14 now carries ERECONNUM=4201 in BANKLINESA (authoritative proof), and journal GI260041 is reconciled.',
+            vizHtml: `<div class="callout-pill callout-ok"><strong>${lang === 'he' ? 'התאמת בנק אומתה (BANKLINESA.ERECONNUM)' : 'Verified via BANKLINESA.ERECONNUM'}</strong><span class="num">CASH01 · 260430 #14 → ERECONNUM=4201</span> · <span class="num">GI260041</span></div>`,
+          });
+          state.activeWire = execCall;
+        } else if (kind === 'approve-vat-export') {
+          const execCall = {
+            tool: 'acct_vat_export',
+            args: { fromDate: '2026-04-01', toDate: '2026-04-30', dryRun: false, approvalCode: 'OOB-VERIFIED' },
+            response: {
+              status: 'done',
+              step: 'acct_vat_export',
+              verified: true,
+              submittedToTaxAuthority: false,
+              artifacts: [
+                { kind: 'pcn874', relativePath: 'pcn874-20260401-20260430/pcn874_2026-04-01_2026-04-30.txt', mode: '0600', byteLength: 4820, sha256: 'c9e4a1f28b037d65...' },
+                { kind: 'html', relativePath: 'pcn874-20260401-20260430/vat_report_2026-04-01_2026-04-30_2.html', mode: '0600', byteLength: 14210, sha256: '71b0d5a42e89c312...' },
+              ],
+              crossCheck: { matched: true, outputVatDiff: '0.00', inputVatDiff: '0.00', netVatDiff: '0.00' },
+              nextAction: 'none',
+            },
+          };
+          state.sandbox.mcpCallCount += 1;
+          state.messages.push({
+            role: 'bot',
+            calls: [execCall],
+            text:
+              lang === 'he'
+                ? 'קובץ PCN874 + דוח HTML הופקו ב-Worker דרך NVATINTERFACE, נשמרו בהרשאות 0600 מחוץ ל-Git, והוצלבו מול גיליון המע״מ בפער 0.00 ₪ (submittedToTaxAuthority: false).'
+                : 'PCN874 + HTML report exported in the isolated SDK worker via NVATINTERFACE, saved privately (0600, outside Git), and cross-checked to 0.00 diff against acct_vat_workpaper (submittedToTaxAuthority: false).',
+            vizHtml: `<div class="callout-pill callout-ok"><strong>${lang === 'he' ? 'PCN874 הוצלב לאגורה (פער 0.00)' : 'PCN874 Cross-Checked (0.00 Diff)'}</strong><span class="num">pcn874_2026-04-01_2026-04-30.txt</span> · <span class="num">mode 0600</span> · <span class="num">submittedToTaxAuthority: false</span></div>`,
+          });
+          state.activeWire = execCall;
+        } else if (kind === 'approve-je-post') {
+          const execCall = {
+            tool: 'acct_je_post',
+            args: {
+              items: [{ fncnum: 'T10001', expectedFncRef: 'FX20260428', expectedTotal: '3700.03' }],
+              dryRun: false,
+              approvalCode: 'OOB-VERIFIED',
+            },
+            response: {
+              status: 'done',
+              step: 'acct_je_post',
+              verified: true,
+              draftFncnum: 'T10001',
+              finalFncnum: 'GI260001',
+              fncRef: 'FX20260428',
+              total: '3700.03',
+              nextAction: 'none',
+            },
+          };
+          state.sandbox.mcpCallCount += 1;
+          state.messages.push({
+            role: 'bot',
+            calls: [execCall],
+            text:
+              lang === 'he'
+                ? 'פקודת המט״ח T10001 נרשמה סופית דרך CLOSEFNC! ה-dialog המחמיר החליף את ה-wildcard של פריוריטי ב-T10001 בלבד, והקריאה החוזרת אימתה פקודה קבועה GI260001 (FINAL="Y").'
+                : 'FX draft T10001 posted permanently via CLOSEFNC! The strict dialog replaced Priority’s wildcard default with exact T10001 (op:0), and uncached OData readback verified final GI260001 (FINAL="Y").',
+            vizHtml: `<div class="callout-pill callout-ok"><strong>${lang === 'he' ? 'נרשם סופית ואומת ב-OData' : 'Posted Permanently & OData Verified'}</strong><span class="num">T10001 → GI260001 (FINAL='Y', ₪3,700.03)</span></div>`,
+          });
+          state.activeWire = execCall;
+        }
+        state.wireTab = 'response';
+        renderChat();
+        renderWire();
+      }
+
       function computeBotTurn(text, low, lang) {
+        // 0a. Automated Bookkeeping — Bank snapshot & CLOSEBANKRECON
+        if (/(cash01|bank recon|bank snapshot|closebankrecon|התאמת בנק|בנק cash01|צילום מצב בנק|bankpages)/i.test(low)) {
+          return {
+            calls: [S.acctBankSnapshot, S.acctBankReconApprovePreview],
+            text:
+              lang === 'he'
+                ? 'קופה CASH01 נבדקה: 4 דפים רציפים ללא שברי יתרה (יתרת סגירה ₪142,850.40), שורת בנק לא מותאמת אחת (-₪1,200) מסומנת בקבוצת אפס #10 מול GI260041. אישור CLOSEBANKRECON הוא Tier 3 ודורש Approval v2.'
+                : 'CASH01 verified: 4 continuous statement pages with 0 chain breaks (closing ₪142,850.40), 1 unreconciled bank line (-₪1,200) staged in zero-sum group #10 against GI260041. CLOSEBANKRECON is Tier 3 and requires Approval v2.',
+            vizHtml: vizAcctBankRecon(lang),
+            action: {
+              kind: 'approve-bank-recon',
+              label:
+                lang === 'he'
+                  ? 'אשר CLOSEBANKRECON (הדגמת סנדבוקס)'
+                  : 'Approve CLOSEBANKRECON (Sandbox)',
+            },
+          };
+        }
+
+        // 0b. Automated Bookkeeping — VAT Close, Closing Checklist & PCN874 Export
+        if (/(pcn874|nvatinterface|vat workpaper|vat close|closing checklist|מע"מ|מע״מ|צ׳קליסט|סגירת חודש)/i.test(low)) {
+          return {
+            calls: [S.acctClosingChecklist, S.acctVatWorkpaper],
+            text:
+              lang === 'he'
+                ? 'צ׳קליסט סגירת אפריל 2026 עבר 4/4 (0 טיוטות פתוחות, 0 שורות בנק לא מותאמות, מאזן בוחן מאוזן). גיליון המע״מ שלם עם נטו ₪19,944.00 ופער 0.00 ₪ מול כרטיסי המע״מ. מוכן ליצוא PCN874 דרך NVATINTERFACE (Tier 3).'
+                : 'April 2026 closing checklist passed 4/4 (0 open T* drafts, 0 unreconciled bank lines, balanced trial balance). VAT workpaper is complete at ₪19,944.00 net payable with 0.00 GL variance. Ready for Tier 3 PCN874 export via NVATINTERFACE.',
+            vizHtml: vizAcctVat(lang),
+            action: {
+              kind: 'approve-vat-export',
+              label:
+                lang === 'he'
+                  ? 'אשר והפק PCN874 + הצלבה (סנדבוקס)'
+                  : 'Approve & Export PCN874 (Sandbox)',
+            },
+          };
+        }
+
+        // 0c. Automated Bookkeeping — FX rounding plug + CLOSEFNC post
+        if (/(closefnc|t10001|fx draft|fx plug|je_post|je_round|עיגול|פקודת מט״ח|מט״ח|רישום פקודה)/i.test(low)) {
+          return {
+            calls: [S.acctJeRound, S.acctJePostPreview],
+            text:
+              lang === 'he'
+                ? 'acct_je_round איזן הפרש עיגול שקלי של ₪0.03 (≤ תקרת 0.05) על חשבון 7990 בלי להזיז את סכום המט״ח (1,000.00 USD). התצוגה המקדימה של acct_je_post מוכנה לאישור Approval v2 עם חוזה דיאלוג קשיח לשדה בודד FNCTRANS.FNCNUM.'
+                : 'acct_je_round balanced the ₪0.03 local rounding gap (≤ 0.05 cap) on account 7990 while keeping FX (1,000.00 USD) untouched. acct_je_post preview is ready for Approval v2 with the strict single-field FNCTRANS.FNCNUM dialog contract.',
+            vizHtml: vizAcctFxPost(lang),
+            action: {
+              kind: 'approve-je-post',
+              label:
+                lang === 'he'
+                  ? 'אשר ורשום T10001 ב-CLOSEFNC (סנדבוקס)'
+                  : 'Approve & Post T10001 (Sandbox)',
+            },
+          };
+        }
+
         // 1. Finalize bonded receipt (Approval Code safety demo)
         if (/(finalize|approval|סגור קבלה|סגירת קבלה|קוד אישור|gr99000101)/i.test(low)) {
           if (state.sandbox.receiptFinalized) {
@@ -2567,6 +3057,13 @@
             if (msg) msg.action = null;
             if (btn.dataset.action === 'approve-order') executePendingOrder(state.lang);
             if (btn.dataset.action === 'approve-receipt') executePendingApproval(state.lang);
+            if (
+              btn.dataset.action === 'approve-bank-recon' ||
+              btn.dataset.action === 'approve-vat-export' ||
+              btn.dataset.action === 'approve-je-post'
+            ) {
+              executeAcctSandboxAction(btn.dataset.action, state.lang);
+            }
           });
         }
 
@@ -2606,9 +3103,10 @@
         const dict = I18N[state.lang];
         const items = [
           { v: String(DATA.stats.totalTools), l: dict.stat_tools },
+          { v: String(DATA.stats.accountingTools ?? 26), l: dict.stat_acct },
           { v: '12 / 12', l: dict.stat_steps },
-          { v: '1,050+', l: dict.stat_tests },
-          { v: 'dryRun', l: dict.stat_safety },
+          { v: '1,137', l: dict.stat_tests },
+          { v: 'Approval v2', l: dict.stat_safety },
         ];
         $('statsGrid').innerHTML = items
           .map(
@@ -2617,9 +3115,45 @@
           .join('');
         $('expTitle').textContent =
           state.lang === 'he'
-            ? `סייר ${DATA.stats.totalTools} כלי ה-MCP`
-            : `Explore all ${DATA.stats.totalTools} MCP tools`;
+            ? `סייר ${DATA.stats.totalTools} כלי ה-MCP (${DATA.stats.coreTools ?? 128} ליבה + ${DATA.stats.accountingTools ?? 26} הנה״ח)`
+            : `Explore all ${DATA.stats.totalTools} MCP tools (${DATA.stats.coreTools ?? 128} core + ${DATA.stats.accountingTools ?? 26} accounting)`;
         $('footerVersion').textContent = `v${DATA.version}`;
+      }
+
+      function renderAccounting() {
+        const isHe = state.lang === 'he';
+        $('acctTiersGrid').innerHTML = ACCT_TIERS.map(
+          (t) => `<div class="acct-tier-card">
+            <div class="step-top">
+              <span class="badge ${t.badgeClass}">${t.tier}</span>
+              <span class="badge badge-blue num">${t.tools.length} ${isHe ? 'כלים' : 'tools'}</span>
+            </div>
+            <h3>${isHe ? t.heTitle : t.enTitle}</h3>
+            <p>${isHe ? t.heDesc : t.enDesc}</p>
+            <div class="acct-tool-list">
+              ${t.tools.map((name) => `<button class="acct-tool-pill" data-acct-tool="${name}" type="button">${name}</button>`).join('')}
+            </div>
+          </div>`,
+        ).join('');
+
+        for (const btn of $('acctTiersGrid').querySelectorAll('[data-acct-tool]')) {
+          btn.addEventListener('click', () => {
+            state.domain = 'accounting';
+            state.mode = 'all';
+            state.search = btn.dataset.acctTool;
+            $('toolSearch').value = state.search;
+            renderExplorer();
+            $('explorer').scrollIntoView({ behavior: 'smooth' });
+          });
+        }
+
+        $('acctFlowsGrid').innerHTML = ACCT_FLOWS.map(
+          (f) => `<div class="acct-flow-card">
+            <h4>${isHe ? f.heTitle : f.enTitle}</h4>
+            <p>${isHe ? f.heDesc : f.enDesc}</p>
+            <div class="acct-sop-uri">${f.uri}</div>
+          </div>`,
+        ).join('');
       }
 
       function renderSafety() {
@@ -2684,6 +3218,7 @@
         }
 
         const domainOrder = [
+          'accounting',
           'debts',
           'impfiles',
           'impfiles-bonded',
@@ -2727,17 +3262,23 @@
 
         const modeCls = (m) =>
           m === 'write' ? 'badge-amber' : m === 'guide' ? 'badge-blue' : 'badge-green';
+        const tierCls = (tier) =>
+          tier === 'T3' ? 'badge-red' : tier === 'T2' ? 'badge-amber' : 'badge-teal';
 
         $('toolsGrid').innerHTML = visible
           .map(
             (t) => `<div class="tool-card" tabindex="0">
               <div class="tool-card-head">
                 <span class="tool-name">${t.name}</span>
-                <span class="badge ${modeCls(t.mode)}">${t.mode}</span>
+                <span style="display:inline-flex;gap:4px;flex-shrink:0;">
+                  ${t.tier ? `<span class="badge ${tierCls(t.tier)}">${t.tier}</span>` : ''}
+                  <span class="badge ${modeCls(t.mode)}">${t.mode}</span>
+                </span>
               </div>
               <div class="tool-summary">${escapeHtml(t.summary)}</div>
               <div class="tool-meta">
                 <span class="form-tag">${t.domain}</span>
+                ${t.optIn ? '<span class="form-tag">opt-in</span>' : ''}
                 ${t.forms.slice(0, 3).map((f) => `<span class="form-tag">${f}</span>`).join('')}
               </div>
               <div class="tool-params">
@@ -2815,8 +3356,45 @@
           });
         }
 
+        const acctOpts = [
+          { id: 'off', label: 'off (128 core)' },
+          { id: 'read', label: 'read (+9 Tier 1)' },
+          { id: 'write', label: 'write (+26 full)' },
+        ];
+        $('cfgAcctTabs').innerHTML = acctOpts
+          .map(
+            (a) =>
+              `<button class="seg-btn ${state.cfgAcctMode === a.id ? 'active' : ''}" data-am="${a.id}" type="button">${a.label}</button>`,
+          )
+          .join('');
+        for (const btn of $('cfgAcctTabs').querySelectorAll('button')) {
+          btn.addEventListener('click', () => {
+            state.cfgAcctMode = btn.dataset.am;
+            renderConfig();
+          });
+        }
+
         const urlVal = $('cfgUrl').value.trim() || 'https://priority.example.com/odata/Priority/tabula.ini';
         const compVal = $('cfgCompany').value.trim() || 'demodata';
+        const liveEnv = {
+          PRIORITY_BASE_URL: urlVal,
+          PRIORITY_COMPANY: compVal,
+          PRIORITY_PAT: 'your-pat-token',
+          PRIORITY_READ_ONLY: state.cfgReadOnly,
+          ...(state.cfgAcctMode !== 'off'
+            ? {
+                PRIORITY_ACCOUNTING_MODE: state.cfgAcctMode,
+                ...(state.cfgAcctMode === 'write'
+                  ? {
+                      PRIORITY_ACCOUNTING_STATE_DIR: '/var/lib/priority-mcp/state',
+                      PRIORITY_ACCOUNTING_EXPORT_DIR: '/var/lib/priority-mcp/exports',
+                      PRIORITY_APPROVAL_DELIVERY: 'outofband',
+                      PRIORITY_TOOL_PROFILE: 'accounting',
+                    }
+                  : {}),
+              }
+            : {}),
+        };
 
         let fileName = 'claude_desktop_config.json';
         let snippet = '';
@@ -2827,17 +3405,21 @@
           snippet =
             state.cfgMode === 'demo'
               ? 'git clone https://github.com/assafch/Priority-Mcp.git\ncd Priority-Mcp\nnpm ci\nnpm run inspect:demo'
-              : `export PRIORITY_BASE_URL="${urlVal}"\nexport PRIORITY_COMPANY="${compVal}"\nexport PRIORITY_PAT="your-pat-token"\nexport PRIORITY_READ_ONLY="${state.cfgReadOnly}"\nnpm run inspect`;
+              : `${Object.entries(liveEnv)
+                  .map(([k, v]) => `export ${k}="${v}"`)
+                  .join('\n')}\nnpm run inspect`;
           hint =
             state.lang === 'he'
-              ? 'פותח ממשק ווב אינטראקטיבי בדפדפן שבו אפשר להריץ ולבחון כל אחד מ-128 הכלים.'
-              : 'Opens an interactive browser UI where you can invoke and inspect all 128 tools.';
+              ? `פותח ממשק ווב אינטראקטיבי בדפדפן שבו אפשר להריץ ולבחון את כל ${DATA.stats.totalTools} הכלים.`
+              : `Opens an interactive browser UI where you can invoke and inspect all ${DATA.stats.totalTools} tools.`;
         } else if (state.cfgClient === 'claude-code') {
           fileName = 'terminal';
           snippet =
             state.cfgMode === 'demo'
               ? 'claude mcp add priority-demo -- node /path/to/Priority-Mcp/scripts/start.mjs --demo'
-              : `claude mcp add priority \\\n  -e PRIORITY_BASE_URL="${urlVal}" \\\n  -e PRIORITY_COMPANY="${compVal}" \\\n  -e PRIORITY_PAT="your-pat-token" \\\n  -e PRIORITY_READ_ONLY="${state.cfgReadOnly}" \\\n  -- node /path/to/Priority-Mcp/scripts/start.mjs`;
+              : `claude mcp add priority \\\n${Object.entries(liveEnv)
+                  .map(([k, v]) => `  -e ${k}="${v}" \\`)
+                  .join('\n')}\n  -- node /path/to/Priority-Mcp/scripts/start.mjs`;
           hint =
             state.lang === 'he'
               ? 'מתחבר ישירות ל-Claude Code מהטרמינל.'
@@ -2850,12 +3432,7 @@
               : {
                   command: 'node',
                   args: ['/path/to/Priority-Mcp/scripts/start.mjs'],
-                  env: {
-                    PRIORITY_BASE_URL: urlVal,
-                    PRIORITY_COMPANY: compVal,
-                    PRIORITY_PAT: 'your-pat-token',
-                    PRIORITY_READ_ONLY: state.cfgReadOnly,
-                  },
+                  env: liveEnv,
                 };
           snippet = JSON.stringify(
             { mcpServers: { [state.cfgMode === 'demo' ? 'priority-demo' : 'priority']: entry } },
@@ -2868,8 +3445,8 @@
                 ? 'מצב --demo מתעלם מ-.env, לא שולח שום בקשה החוצה, ומתאפס נקי בכל הפעלה מחדש.'
                 : '--demo ignores .env, makes zero outbound network calls, and resets cleanly on restart.'
               : state.lang === 'he'
-                ? 'החלף את your-pat-token ב-Personal Access Token שלך מפריוריטי. כל כלי כתיבה עדיין מתחיל ב-dryRun: true.'
-                : 'Replace your-pat-token with your Priority PAT. Every write tool still defaults to dryRun: true.';
+                ? 'החלף את your-pat-token ב-Personal Access Token שלך מפריוריטי. תיקיות STATE/EXPORT חייבות להיות מחוץ לכל ריפו Git.'
+                : 'Replace your-pat-token with your Priority PAT. STATE_DIR and EXPORT_DIR must reside outside any Git worktree.';
         }
 
         $('cfgFileName').textContent = fileName;
@@ -2912,12 +3489,21 @@
         renderChat();
         renderWire();
         renderSafety();
+        renderAccounting();
         renderPipeline();
         renderExplorer();
         renderConfig();
       }
 
       // Wire events
+      $('acctJumpBtn').addEventListener('click', () => {
+        state.domain = 'accounting';
+        state.mode = 'all';
+        state.search = '';
+        $('toolSearch').value = '';
+        state.showAllTools = true;
+        renderExplorer();
+      });
       $('langToggle').addEventListener('click', () => {
         state.lang = state.lang === 'en' ? 'he' : 'en';
         applyI18n(true);
