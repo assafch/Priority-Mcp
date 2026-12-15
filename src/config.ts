@@ -56,6 +56,86 @@ function parseToolList(v?: string): string[] | undefined {
   return list.length ? list : undefined;
 }
 
+/**
+ * Parse MCP_HTTP_ACTOR_TOKENS from either JSON (`{"chief-of-staff":"tok1","collections":"tok2"}`)
+ * or comma-separated `actor=token` pairs. Rejects empty actors/tokens and duplicate tokens.
+ */
+export function parseActorTokens(raw?: string): Record<string, string> | undefined {
+  const trimmed = raw?.trim();
+  if (!trimmed) return undefined;
+  const out: Record<string, string> = {};
+  const seenTokens = new Set<string>();
+  const add = (actor: string, token: string) => {
+    const a = actor.trim();
+    const t = token.trim();
+    if (!a || !t) throw new Error('MCP_HTTP_ACTOR_TOKENS entries must have non-empty actor and token');
+    if (seenTokens.has(t)) throw new Error('MCP_HTTP_ACTOR_TOKENS cannot map the same token to multiple actors');
+    seenTokens.add(t);
+    out[a] = t;
+  };
+  if (trimmed.startsWith('{')) {
+    const parsed = JSON.parse(trimmed) as unknown;
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      throw new Error('MCP_HTTP_ACTOR_TOKENS JSON must be an object mapping actor names to bearer tokens');
+    }
+    for (const [k, v] of Object.entries(parsed as Record<string, unknown>)) {
+      if (typeof v !== 'string') {
+        throw new Error(`MCP_HTTP_ACTOR_TOKENS value for "${k}" must be a string`);
+      }
+      add(k, v);
+    }
+  } else {
+    for (const pair of trimmed.split(',')) {
+      const part = pair.trim();
+      if (!part) continue;
+      const eq = part.indexOf('=');
+      if (eq <= 0 || eq === part.length - 1) {
+        throw new Error('MCP_HTTP_ACTOR_TOKENS pairs must use "actor=token" syntax');
+      }
+      add(part.slice(0, eq), part.slice(eq + 1));
+    }
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
+export interface ActorQuotaLimit {
+  reads?: number;
+  writes?: number;
+}
+
+/** Parse PRIORITY_ACTOR_LIMITS JSON: `{"collections":{"reads":500,"writes":50}}`. */
+export function parseActorLimits(raw?: string): Record<string, ActorQuotaLimit> | undefined {
+  const trimmed = raw?.trim();
+  if (!trimmed) return undefined;
+  const parsed = JSON.parse(trimmed) as unknown;
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new Error('PRIORITY_ACTOR_LIMITS must be a JSON object');
+  }
+  const out: Record<string, ActorQuotaLimit> = {};
+  for (const [actor, val] of Object.entries(parsed as Record<string, unknown>)) {
+    const a = actor.trim();
+    if (!a || !val || typeof val !== 'object' || Array.isArray(val)) {
+      throw new Error(`PRIORITY_ACTOR_LIMITS entry for "${actor}" must be an object`);
+    }
+    const rec = val as Record<string, unknown>;
+    const lim: ActorQuotaLimit = {};
+    if (rec.reads !== undefined) {
+      if (typeof rec.reads !== 'number' || !Number.isInteger(rec.reads) || rec.reads < 0) {
+        throw new Error(`PRIORITY_ACTOR_LIMITS.${a}.reads must be a non-negative integer`);
+      }
+      lim.reads = rec.reads;
+    }
+    if (rec.writes !== undefined) {
+      if (typeof rec.writes !== 'number' || !Number.isInteger(rec.writes) || rec.writes < 0) {
+        throw new Error(`PRIORITY_ACTOR_LIMITS.${a}.writes must be a non-negative integer`);
+      }
+      lim.writes = rec.writes;
+    }
+    out[a] = lim;
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
 function connectionUrl(name: string) {
   return z
     .string()
@@ -150,7 +230,44 @@ const configSchema = z
     // request; browser Origins must be allowlisted (DNS-rebinding defense).
     mcpHttpHost: z.string().min(1).default('127.0.0.1'),
     mcpHttpAuthToken: z.string().min(1).optional(),
+    mcpHttpActorTokens: z
+      .string()
+      .optional()
+      .transform((v, ctx) => {
+        try {
+          return parseActorTokens(v);
+        } catch (err) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: err instanceof Error ? err.message : String(err),
+          });
+          return z.NEVER;
+        }
+      }),
     mcpHttpAllowedOrigins: z.string().optional().transform(parseToolList),
+    // Unified write-gateway governance: actor identity, writes.jsonl, pre-create dedup, per-actor quotas.
+    priorityDefaultActor: z.string().trim().min(1).default('local'),
+    priorityWriteAuditLog: z.string().trim().optional(),
+    priorityDuplicateCheck: z
+      .enum(['true', 'false'])
+      .default('true')
+      .transform((v) => v === 'true'),
+    priorityActorDailyReadLimit: z.coerce.number().int().nonnegative().optional(),
+    priorityActorDailyWriteLimit: z.coerce.number().int().nonnegative().optional(),
+    priorityActorLimits: z
+      .string()
+      .optional()
+      .transform((v, ctx) => {
+        try {
+          return parseActorLimits(v);
+        } catch (err) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: err instanceof Error ? err.message : String(err),
+          });
+          return z.NEVER;
+        }
+      }),
   })
   .superRefine((cfg, ctx) => {
     // Need a way to build the service root.
@@ -230,7 +347,14 @@ export function loadConfig(
     mcpHttpPort: env.MCP_HTTP_PORT,
     mcpHttpHost: env.MCP_HTTP_HOST,
     mcpHttpAuthToken: env.MCP_HTTP_AUTH_TOKEN,
+    mcpHttpActorTokens: env.MCP_HTTP_ACTOR_TOKENS,
     mcpHttpAllowedOrigins: env.MCP_HTTP_ALLOWED_ORIGINS,
+    priorityDefaultActor: env.PRIORITY_DEFAULT_ACTOR,
+    priorityWriteAuditLog: env.PRIORITY_WRITE_AUDIT_LOG,
+    priorityDuplicateCheck: env.PRIORITY_DUPLICATE_CHECK,
+    priorityActorDailyReadLimit: env.PRIORITY_ACTOR_DAILY_READ_LIMIT,
+    priorityActorDailyWriteLimit: env.PRIORITY_ACTOR_DAILY_WRITE_LIMIT,
+    priorityActorLimits: env.PRIORITY_ACTOR_LIMITS,
   });
 
   if (!result.success) {

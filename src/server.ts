@@ -1,7 +1,9 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { PriorityClient } from './client/priority-client.js';
 import type { Config } from './config.js';
+import { ActorUsageTracker } from './lib/actor-quota.js';
 import { packageVersion } from './lib/connection-info.js';
+import type { ToolRegistryGovernance } from './lib/tool-registry.js';
 import type { Logger } from './logger.js';
 import { registerAllPrompts } from './prompts/index.js';
 import { registerAllResources } from './resources/index.js';
@@ -11,6 +13,7 @@ export function createServer(
   config: Config,
   logger: Logger,
   sharedClient?: PriorityClient,
+  governance?: ToolRegistryGovernance,
 ): McpServer {
   const server = new McpServer({
     name: 'priority-mcp-server',
@@ -18,6 +21,7 @@ export function createServer(
   });
 
   const client = sharedClient ?? new PriorityClient(config, logger);
+  const usage = governance?.usage ?? new ActorUsageTracker();
   if (!sharedClient) {
     // The stdio/server owner owns its client; HTTP session servers borrow their listener's.
     let released = false;
@@ -44,7 +48,7 @@ export function createServer(
     };
   }
 
-  registerAllTools(server, client, config);
+  registerAllTools(server, client, config, { ...governance, usage });
   registerAllResources(server, client, config);
   registerAllPrompts(server);
 

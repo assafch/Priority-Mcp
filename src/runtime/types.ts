@@ -14,6 +14,10 @@ export interface OperationContext {
   workClass: WorkClass;
   deadlineAt: number;
   signal: AbortSignal;
+  /** Verified caller identity (from HTTP bearer token map or PRIORITY_DEFAULT_ACTOR). */
+  actor?: string;
+  /** Caller correlation ID (X-Request-Id header or traceId fallback). */
+  requestId?: string;
   /** Local collector only; never serialized as request evidence. */
   metrics?: MetricsCollector;
   /** Authorization policy identity for scoped handles; discovery profile is not authority. */
