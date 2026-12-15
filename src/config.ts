@@ -68,15 +68,19 @@ export function parseActorTokens(raw?: string): Record<string, string> | undefin
   const add = (actor: string, token: string) => {
     const a = actor.trim();
     const t = token.trim();
-    if (!a || !t) throw new Error('MCP_HTTP_ACTOR_TOKENS entries must have non-empty actor and token');
-    if (seenTokens.has(t)) throw new Error('MCP_HTTP_ACTOR_TOKENS cannot map the same token to multiple actors');
+    if (!a || !t)
+      throw new Error('MCP_HTTP_ACTOR_TOKENS entries must have non-empty actor and token');
+    if (seenTokens.has(t))
+      throw new Error('MCP_HTTP_ACTOR_TOKENS cannot map the same token to multiple actors');
     seenTokens.add(t);
     out[a] = t;
   };
   if (trimmed.startsWith('{')) {
     const parsed = JSON.parse(trimmed) as unknown;
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-      throw new Error('MCP_HTTP_ACTOR_TOKENS JSON must be an object mapping actor names to bearer tokens');
+      throw new Error(
+        'MCP_HTTP_ACTOR_TOKENS JSON must be an object mapping actor names to bearer tokens',
+      );
     }
     for (const [k, v] of Object.entries(parsed as Record<string, unknown>)) {
       if (typeof v !== 'string') {

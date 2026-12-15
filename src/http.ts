@@ -11,7 +11,12 @@ import { isInitializeRequest } from '@modelcontextprotocol/sdk/types.js';
 import { PriorityClient } from './client/priority-client.js';
 import type { Config } from './config.js';
 import { ActorUsageTracker } from './lib/actor-quota.js';
-import { authenticateBearer, hasHttpAuth, isLoopbackHost, isOriginAllowed } from './lib/http-auth.js';
+import {
+  authenticateBearer,
+  hasHttpAuth,
+  isLoopbackHost,
+  isOriginAllowed,
+} from './lib/http-auth.js';
 import type { ToolRegistryGovernance } from './lib/tool-registry.js';
 import type { Logger } from './logger.js';
 import { createServer } from './server.js';

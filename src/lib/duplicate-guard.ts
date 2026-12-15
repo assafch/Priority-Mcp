@@ -107,7 +107,9 @@ function normalizeDate(value: unknown): string {
 function isCancelled(row: Record<string, unknown>, statusField: string): boolean {
   const status = row[statusField];
   if (typeof status !== 'string') return false;
-  return CANCELLED_STATUSES.has(status.trim().toLowerCase()) || CANCELLED_STATUSES.has(status.trim());
+  return (
+    CANCELLED_STATUSES.has(status.trim().toLowerCase()) || CANCELLED_STATUSES.has(status.trim())
+  );
 }
 
 function extractBodyAmount(body: Record<string, unknown>, spec: GuardedFormSpec): number | null {
@@ -122,7 +124,12 @@ function extractBodyAmount(body: Record<string, unknown>, spec: GuardedFormSpec)
     for (const line of lines) {
       if (!line || typeof line !== 'object') return null;
       const rec = line as Record<string, unknown>;
-      const qty = typeof rec.TQUANT === 'number' ? rec.TQUANT : typeof rec.QUANT === 'number' ? rec.QUANT : null;
+      const qty =
+        typeof rec.TQUANT === 'number'
+          ? rec.TQUANT
+          : typeof rec.QUANT === 'number'
+            ? rec.QUANT
+            : null;
       const price = typeof rec.PRICE === 'number' ? rec.PRICE : null;
       if (qty === null || price === null) return null;
       total += qty * price;
@@ -145,7 +152,8 @@ function toDuplicateMatch(row: Record<string, unknown>, spec: GuardedFormSpec): 
       break;
     }
   }
-  const status = typeof row[spec.statusField] === 'string' ? (row[spec.statusField] as string) : null;
+  const status =
+    typeof row[spec.statusField] === 'string' ? (row[spec.statusField] as string) : null;
   return { docKey, counterparty, date, booknum, amount, status };
 }
 

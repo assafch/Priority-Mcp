@@ -58,10 +58,15 @@ const TOOL_DEFAULT_FORM: Readonly<Record<string, string>> = {
 const DOC_KEY_FIELDS = ['IVNUM', 'ORDNAME', 'DOCNO', 'FNCNUM', 'IMPFILE', 'CUSTNAME', 'SUPNAME'];
 
 function asRecord(v: unknown): Record<string, unknown> | undefined {
-  return v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : undefined;
+  return v && typeof v === 'object' && !Array.isArray(v)
+    ? (v as Record<string, unknown>)
+    : undefined;
 }
 
-function pickString(obj: Record<string, unknown> | undefined, keys: readonly string[]): string | null {
+function pickString(
+  obj: Record<string, unknown> | undefined,
+  keys: readonly string[],
+): string | null {
   if (!obj) return null;
   for (const k of keys) {
     const v = obj[k];
@@ -71,7 +76,10 @@ function pickString(obj: Record<string, unknown> | undefined, keys: readonly str
   return null;
 }
 
-function pickNumber(obj: Record<string, unknown> | undefined, keys: readonly string[]): number | null {
+function pickNumber(
+  obj: Record<string, unknown> | undefined,
+  keys: readonly string[],
+): number | null {
   if (!obj) return null;
   for (const k of keys) {
     const v = obj[k];
@@ -149,11 +157,17 @@ export function extractWriteAuditEntry(params: {
 
   const status = duplicateBlocked
     ? 'duplicate_blocked'
-    : pickString(payload, ['status']) ?? (dryRun ? 'preview' : null);
+    : (pickString(payload, ['status']) ?? (dryRun ? 'preview' : null));
 
   const docNum =
     pickString(innerResult, DOC_KEY_FIELDS) ??
-    pickString(payload, ['docNum', 'documentNumber', 'orderNumber', 'invoiceNumber', ...DOC_KEY_FIELDS]) ??
+    pickString(payload, [
+      'docNum',
+      'documentNumber',
+      'orderNumber',
+      'invoiceNumber',
+      ...DOC_KEY_FIELDS,
+    ]) ??
     pickString(args, ['invoiceNumber', 'orderNumber', 'documentNumber', 'impfile', 'key']);
 
   const counterparty =
@@ -174,8 +188,7 @@ export function extractWriteAuditEntry(params: {
 
   let errorStr: string | null = null;
   if (params.error !== undefined && params.error !== null) {
-    errorStr =
-      params.error instanceof Error ? params.error.message : String(params.error);
+    errorStr = params.error instanceof Error ? params.error.message : String(params.error);
   } else if (typeof payload?.error === 'string') {
     errorStr = payload.error;
   } else if (duplicateBlocked) {

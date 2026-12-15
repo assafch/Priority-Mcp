@@ -44,13 +44,13 @@ export interface BearerAuthOptions {
   defaultActor?: string;
 }
 
-export type BearerAuthResult =
-  | { authorized: true; actor: string }
-  | { authorized: false };
+export type BearerAuthResult = { authorized: true; actor: string } | { authorized: false };
 
 /** True when any HTTP bearer authentication token (single or per-actor) is configured. */
 export function hasHttpAuth(opts: BearerAuthOptions): boolean {
-  return Boolean(opts.singleToken || (opts.actorTokens && Object.keys(opts.actorTokens).length > 0));
+  return Boolean(
+    opts.singleToken || (opts.actorTokens && Object.keys(opts.actorTokens).length > 0),
+  );
 }
 
 /**

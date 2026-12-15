@@ -79,7 +79,9 @@ export function toolRegistry(
             },
           },
           async (...args) => {
-            const extra = args[1] as { signal?: AbortSignal; requestId?: string | number } | undefined;
+            const extra = args[1] as
+              | { signal?: AbortSignal; requestId?: string | number }
+              | undefined;
             const rawArgs = args[0];
             const dryRunCall = isWrite ? isDryRunCall(name, rawArgs) : false;
             const providedRequestId =

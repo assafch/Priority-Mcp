@@ -12,7 +12,11 @@ import { authenticateBearer, hasHttpAuth } from '../src/lib/http-auth.js';
 import { verifyRecordCreate } from '../src/lib/write-verification.js';
 import { createLogger } from '../src/logger.js';
 
-const sink = new Writable({ write(_c, _e, cb) { cb(); } });
+const sink = new Writable({
+  write(_c, _e, cb) {
+    cb();
+  },
+});
 const makeLogger = (cfg: ReturnType<typeof loadConfig>) => createLogger(cfg, sink);
 
 describe('parseActorTokens & authenticateBearer', () => {
@@ -202,8 +206,8 @@ describe('HTTP write gateway: actor tokens, writes.jsonl, session binding, /usag
   const dirs: string[] = [];
   afterEach(async () => {
     while (dirs.length) {
-      const d = dirs.pop()!;
-      await rm(d, { recursive: true, force: true });
+      const d = dirs.pop();
+      if (d) await rm(d, { recursive: true, force: true });
     }
   });
 
@@ -256,11 +260,12 @@ describe('HTTP write gateway: actor tokens, writes.jsonl, session binding, /usag
       expect(initRes.status).toBe(200);
       const sid = initRes.headers.get('mcp-session-id');
       expect(sid).toBeTruthy();
+      if (!sid) throw new Error('missing mcp-session-id');
 
       // 2. Another actor (collections) cannot hijack chief-of-staff's session
       const hijackRes = await fetch(`${srv.url}/mcp`, {
         method: 'POST',
-        headers: mcpHeaders('tok-col', sid!),
+        headers: mcpHeaders('tok-col', sid),
         body: JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} }),
       });
       expect(hijackRes.status).toBe(403);
@@ -268,7 +273,7 @@ describe('HTTP write gateway: actor tokens, writes.jsonl, session binding, /usag
       // 3. chief-of-staff invokes a dry-run write tool with X-Request-Id
       const callRes = await fetch(`${srv.url}/mcp`, {
         method: 'POST',
-        headers: mcpHeaders('tok-cos', sid!, 'req-cos-123'),
+        headers: mcpHeaders('tok-cos', sid, 'req-cos-123'),
         body: JSON.stringify({
           jsonrpc: '2.0',
           id: 3,

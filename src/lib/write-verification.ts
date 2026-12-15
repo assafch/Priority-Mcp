@@ -111,7 +111,10 @@ export async function verifyRecordCreate(
   if (dedupEnabled) {
     const dup = await checkDuplicateBeforeCreate(client, form, body);
     if (dup.duplicate && dup.matches?.length) {
-      const keys = dup.matches.map((m) => m.docKey).filter(Boolean).join(', ');
+      const keys = dup.matches
+        .map((m) => m.docKey)
+        .filter(Boolean)
+        .join(', ');
       return {
         status: 'failed',
         acknowledged: false,
