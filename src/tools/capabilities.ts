@@ -2,11 +2,17 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import type { PriorityClient } from '../client/priority-client.js';
 import type { Config } from '../config.js';
+import type { ActorUsageTracker } from '../lib/actor-quota.js';
 import { CapabilityCatalog } from '../lib/capabilities.js';
 import { toolHelp } from '../lib/tool-help.js';
 import { textResult } from '../lib/tool-result.js';
 
-export function registerCapabilityTools(server: McpServer, client: PriorityClient, config: Config) {
+export function registerCapabilityTools(
+  server: McpServer,
+  client: PriorityClient,
+  config: Config,
+  usage?: ActorUsageTracker,
+) {
   const catalog = new CapabilityCatalog(client, config);
   server.tool(
     'priority_get_capabilities',
@@ -85,7 +91,12 @@ export function registerCapabilityTools(server: McpServer, client: PriorityClien
         backend,
         serverReadOnly: config.priorityReadOnly,
         registeredDefinitions: catalog.list().length,
-        ...(p.diagnostics ? { diagnostics: client.metrics.snapshot() } : {}),
+        ...(p.diagnostics
+          ? {
+              diagnostics: client.metrics.snapshot(),
+              ...(usage ? { actorUsage: usage.snapshot() } : {}),
+            }
+          : {}),
         meta: {
           schemaVersion: 1,
           source: 'healthcheck',

@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { createHash, randomUUID } from 'node:crypto';
 import {
   type IncomingMessage,
@@ -9,9 +10,18 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { isInitializeRequest } from '@modelcontextprotocol/sdk/types.js';
 import { PriorityClient } from './client/priority-client.js';
 import type { Config } from './config.js';
-import { isAuthorized, isLoopbackHost, isOriginAllowed } from './lib/http-auth.js';
+import { ActorUsageTracker } from './lib/actor-quota.js';
+import {
+  authenticateBearer,
+  hasHttpAuth,
+  isLoopbackHost,
+  isOriginAllowed,
+} from './lib/http-auth.js';
+import type { ToolRegistryGovernance } from './lib/tool-registry.js';
 import type { Logger } from './logger.js';
 import { createServer } from './server.js';
+
+const httpRequestId = new AsyncLocalStorage<string | undefined>();
 
 export const SESSION_TTL_MS = 30 * 60_000;
 export const MAX_SESSIONS = 100;
@@ -47,11 +57,18 @@ function acquireBackend(config: Config, logger: Logger) {
 export interface HttpOptions {
   client?: PriorityClient;
   now?: () => number;
-  createMcpServer?: (config: Config, logger: Logger, client: PriorityClient) => McpServer;
+  usage?: ActorUsageTracker;
+  createMcpServer?: (
+    config: Config,
+    logger: Logger,
+    client: PriorityClient,
+    governance?: ToolRegistryGovernance,
+  ) => McpServer;
 }
 interface Session {
   transport: StreamableHTTPServerTransport;
   server?: McpServer;
+  actor: string;
   lastUsed: number;
   active: number;
   closing?: Promise<void>;
@@ -84,13 +101,21 @@ async function readJsonBody(req: IncomingMessage) {
 
 /** Start a closeable, bounded HTTP runtime. No Priority request is made during startup. */
 export async function startHttpServer(config: Config, logger: Logger, options: HttpOptions = {}) {
-  if (!isLoopbackHost(config.mcpHttpHost) && !config.mcpHttpAuthToken) {
-    throw new Error('Non-loopback HTTP binding requires MCP_HTTP_AUTH_TOKEN (bearer token).');
+  const authOpts = {
+    singleToken: config.mcpHttpAuthToken,
+    actorTokens: config.mcpHttpActorTokens,
+    defaultActor: config.priorityDefaultActor,
+  };
+  if (!isLoopbackHost(config.mcpHttpHost) && !hasHttpAuth(authOpts)) {
+    throw new Error(
+      'Non-loopback HTTP binding requires MCP_HTTP_AUTH_TOKEN or MCP_HTTP_ACTOR_TOKENS (bearer token).',
+    );
   }
   const shared = options.client
     ? { client: options.client, release: () => {} }
     : acquireBackend(config, logger);
   const now = options.now ?? Date.now;
+  const usage = options.usage ?? new ActorUsageTracker(now);
   const sessions = new Map<string, Session>();
   const records = new Set<Session>(); // Includes pending initializes so concurrent init cannot exceed the cap.
   const origins = new Set(config.mcpHttpAllowedOrigins ?? []);
@@ -134,7 +159,7 @@ export async function startHttpServer(config: Config, logger: Logger, options: H
       sendJson(res, 200, { status: 'ok', server: 'priority-mcp-server' });
       return;
     }
-    if (pathname !== '/mcp') {
+    if (pathname !== '/mcp' && pathname !== '/usage') {
       sendJson(res, 404, { error: 'Not found' });
       return;
     }
@@ -142,15 +167,31 @@ export async function startHttpServer(config: Config, logger: Logger, options: H
       sendJson(res, 403, { error: 'Forbidden origin' });
       return;
     }
-    if (!isAuthorized(req.headers.authorization, config.mcpHttpAuthToken)) {
+    const auth = authenticateBearer(req.headers.authorization, authOpts);
+    if (!auth.authorized) {
       sendJson(res, 401, { error: 'Unauthorized' }, { 'WWW-Authenticate': 'Bearer' });
       return;
     }
+    if (pathname === '/usage') {
+      if (req.method !== 'GET') {
+        sendJson(res, 405, { error: 'Method not allowed' }, { Allow: 'GET' });
+        return;
+      }
+      sendJson(res, 200, usage.snapshot());
+      return;
+    }
+    const rawReqId = req.headers['x-request-id'];
+    const reqId =
+      typeof rawReqId === 'string' && rawReqId.trim() ? rawReqId.trim().slice(0, 128) : undefined;
     await cleanupSessions();
     const sid = req.headers['mcp-session-id'];
     const record = typeof sid === 'string' ? sessions.get(sid) : undefined;
     if (sid && !record) {
       sendJson(res, 404, { error: 'Unknown session id' });
+      return;
+    }
+    if (record && record.actor !== auth.actor) {
+      sendJson(res, 403, { error: 'Session actor mismatch' });
       return;
     }
     if (!['POST', 'GET', 'DELETE'].includes(req.method ?? '')) {
@@ -170,7 +211,7 @@ export async function startHttpServer(config: Config, logger: Logger, options: H
       record.active++;
       record.lastUsed = now();
       try {
-        await record.transport.handleRequest(req, res, body);
+        await httpRequestId.run(reqId, () => record.transport.handleRequest(req, res, body));
       } finally {
         record.active--;
         record.lastUsed = now();
@@ -194,12 +235,23 @@ export async function startHttpServer(config: Config, logger: Logger, options: H
           sessions.set(sid, fresh);
         },
       }),
+      actor: auth.actor,
       lastUsed: now(),
       active: 1,
     };
     records.add(fresh);
     try {
-      fresh.server = (options.createMcpServer ?? createServer)(config, logger, shared.client);
+      const governance: ToolRegistryGovernance = {
+        actor: auth.actor,
+        usage,
+        requestIdProvider: () => httpRequestId.getStore(),
+      };
+      fresh.server = (options.createMcpServer ?? createServer)(
+        config,
+        logger,
+        shared.client,
+        governance,
+      );
       await fresh.server.connect(fresh.transport);
       if (stopping) {
         await dispose(fresh);
@@ -212,7 +264,7 @@ export async function startHttpServer(config: Config, logger: Logger, options: H
         forget(fresh);
         protocolClose?.();
       };
-      await fresh.transport.handleRequest(req, res, body);
+      await httpRequestId.run(reqId, () => fresh.transport.handleRequest(req, res, body));
       if (!fresh.transport.sessionId || res.statusCode >= 400) await dispose(fresh);
     } catch (err) {
       await dispose(fresh);
@@ -272,7 +324,8 @@ export async function startHttpServer(config: Config, logger: Logger, options: H
     {
       host: config.mcpHttpHost,
       port: address.port,
-      authRequired: Boolean(config.mcpHttpAuthToken),
+      authRequired: hasHttpAuth(authOpts),
+      actorTokensConfigured: Object.keys(config.mcpHttpActorTokens ?? {}).length,
     },
     'Priority MCP server running on HTTP',
   );
@@ -283,6 +336,9 @@ export async function startHttpServer(config: Config, logger: Logger, options: H
     cleanupSessions,
     get sessionCount() {
       return records.size;
+    },
+    get usageSnapshot() {
+      return usage.snapshot();
     },
   };
 }

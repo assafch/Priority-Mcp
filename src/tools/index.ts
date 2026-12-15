@@ -1,7 +1,7 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { PriorityClient } from '../client/priority-client.js';
 import type { Config } from '../config.js';
-import { toolRegistry } from '../lib/tool-registry.js';
+import { type ToolRegistryGovernance, toolRegistry } from '../lib/tool-registry.js';
 import { registerAccountingTools } from './accounting/index.js';
 import { registerActivityTools } from './activities.js';
 import { registerArCollectionsTools } from './ar-collections.js';
@@ -31,10 +31,15 @@ import { registerSupplierTools } from './suppliers.js';
 import { registerWarehouseTools } from './warehouses.js';
 import { registerReadWorkflowTools } from './workflows.js';
 
-export function registerAllTools(server: McpServer, client: PriorityClient, config: Config) {
-  const gated = toolRegistry(server, config, client.metrics);
+export function registerAllTools(
+  server: McpServer,
+  client: PriorityClient,
+  config: Config,
+  governance?: ToolRegistryGovernance,
+) {
+  const gated = toolRegistry(server, config, client.metrics, governance);
 
-  registerCapabilityTools(gated, client, config);
+  registerCapabilityTools(gated, client, config, governance?.usage);
   registerQueryPlanningTools(gated, client);
   registerEntityResolutionTools(gated, client, config);
   registerReadWorkflowTools(gated, client, config);

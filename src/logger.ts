@@ -27,6 +27,7 @@ export function createLogger(config: Config, destination?: DestinationStream) {
         '*.err',
         'priorityUsername',
         'mcpHttpAuthToken',
+        'mcpHttpActorTokens',
         'token',
         'accessToken',
         'refreshToken',

@@ -1,5 +1,6 @@
 import { PriorityError } from '../client/errors.js';
 import type { PriorityClient } from '../client/priority-client.js';
+import { type DuplicateMatch, checkDuplicateBeforeCreate } from './duplicate-guard.js';
 import { getSchema } from './priority-schema.js';
 import type { NamedKeys, RecordKey } from './record-key.js';
 
@@ -9,6 +10,9 @@ export interface WriteOutcome {
   acknowledged: boolean;
   verified: boolean;
   result?: unknown;
+  duplicateDetected?: boolean;
+  duplicateMatchType?: 'booknum' | 'counterparty_date_amount';
+  duplicates?: DuplicateMatch[];
   verification: { expected: unknown; observed?: unknown; reason?: string };
 }
 /** Match requested public fields recursively, without coercing false/null/empty values. */
@@ -93,11 +97,39 @@ export function verifyRecordUpdate(
     body,
   );
 }
-export function verifyRecordCreate(
+export async function verifyRecordCreate(
   client: PriorityClient,
   form: string,
   body: Record<string, unknown>,
-) {
+  options?: { skipDuplicateCheck?: boolean },
+): Promise<WriteOutcome> {
+  const clientConfig = (client as unknown as { config?: { priorityDuplicateCheck?: boolean } })
+    .config;
+  const dedupEnabled =
+    options?.skipDuplicateCheck !== true && clientConfig?.priorityDuplicateCheck !== false;
+
+  if (dedupEnabled) {
+    const dup = await checkDuplicateBeforeCreate(client, form, body);
+    if (dup.duplicate && dup.matches?.length) {
+      const keys = dup.matches
+        .map((m) => m.docKey)
+        .filter(Boolean)
+        .join(', ');
+      return {
+        status: 'failed',
+        acknowledged: false,
+        verified: false,
+        duplicateDetected: true,
+        duplicateMatchType: dup.matchType,
+        duplicates: dup.matches,
+        verification: {
+          expected: body,
+          reason: `Blocked potential duplicate ${form} (${dup.matchType}): existing document(s) ${keys || '(matched)'}.`,
+        },
+      };
+    }
+  }
+
   return verifyWrite(
     () => client.create(form, body),
     async (result) => {
